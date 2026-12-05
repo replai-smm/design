@@ -7,16 +7,20 @@
  *   (растущая `flex-1` только добавляет ширину сверху; правило — в ds.css); не влезли — значит, лишнее
  *   уходит выше (что меняет обе колонки — в шапку страницы) или в меню. Полосы над колонками во всю ширину нет — места для
  *   неё в свойствах нет. Тело колонки прокручивается само, шапка стоит; `FilterBar` в теле колонки — ошибка в разработке.
+ * - Вид списка — второй ряд шапки (`views`, исключение В6 от 05.12): одно поле `SelectGroup` во всю ширину колонки
+ *   («Все темы | Новые сверху»). Всё, что меняет весь список, стоит в нём, а не у одной секции; в ряду вида — только
+ *   `SelectGroup`, а `SelectGroup` в первом ряду или в теле — ошибка в разработке.
  * `phone="sheets"` — рабочее место: на телефоне видна лента, первая колонка — шторкой слева, третья — снизу
  * (`sheet`, `onSheetChange`); шторка — то же окно ДС (`Modal` без кнопок; слева — его внутренняя шторка `LeftSheet`).
  */
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
+import { isValidElement, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { FOCUS } from '../lib/anatomy'
-import { cx } from '../lib/cx'
-import { ColumnBodyContext, ColumnHeaderContext } from '../lib/place'
+import { cx, rule } from '../lib/cx'
+import { ColumnBodyContext, ColumnHeaderContext, ColumnViewContext } from '../lib/place'
 import { Button } from './Button'
 import { Icon } from './Icon'
 import { LeftSheet, Modal } from './Modal'
+import { SelectGroup } from './Select'
 
 export type ColumnIndex = 0 | 1 | 2
 
@@ -37,12 +41,26 @@ export interface ThreeColumnProps {
   thirdWidth?: 'lg' | 'xl'
   /** Шапки колонок по порядку (В4): у списка — его фильтр и порядок; у открытого — его заголовок. Один ряд, части — детьми (фрагментом). */
   headers?: Array<ReactNode | undefined>
+  /** Вид списка по колонкам — второй ряд шапки: одно поле `SelectGroup` во всю ширину (тема и порядок всего списка). */
+  views?: Array<ReactNode | undefined>
   /** Телефон: stack — по одной с «← назад»; sheets — лента, первая и третья — шторками. */
   phone?: 'stack' | 'sheets'
   /** sheets: какая шторка открыта (0 — слева, 2 — снизу). */
   sheet?: 0 | 2 | null
   onSheetChange?: (sheet: 0 | 2 | null) => void
   className?: string
+}
+
+/** Второй ряд шапки колонки: в нём только поле вида списка, во всю ширину. */
+function ColumnView({ children }: { children: ReactNode }) {
+  rule(isValidElement(children) && children.type === SelectGroup, 'в ряду вида списка (views) — только SelectGroup: второй ряд шапки не для кнопок и вкладок (В6)')
+  return (
+    <div data-part="column-view" className="flex min-w-0 shrink-0 border-b border-line px-blocks pb-items">
+      <ColumnHeaderContext.Provider value>
+        <ColumnViewContext.Provider value>{children}</ColumnViewContext.Provider>
+      </ColumnHeaderContext.Provider>
+    </div>
+  )
 }
 
 const FIRST = { sm: 'lg:w-rail', md: 'lg:w-narrow', lg: 'lg:w-list' } as const
@@ -62,7 +80,7 @@ function usePhone(): boolean {
   return phone
 }
 
-export function ThreeColumn({ first, second, third, labels, active, onBack, firstWidth = 'sm', thirdWidth = 'lg', headers = [], phone: phoneMode = 'stack', sheet = null, onSheetChange, className }: ThreeColumnProps) {
+export function ThreeColumn({ first, second, third, labels, active, onBack, firstWidth = 'sm', thirdWidth = 'lg', headers = [], views = [], phone: phoneMode = 'stack', sheet = null, onSheetChange, className }: ThreeColumnProps) {
   const phone = usePhone()
   const sheets = phoneMode === 'sheets' && phone
   const two = third === undefined
@@ -121,10 +139,11 @@ export function ThreeColumn({ first, second, third, labels, active, onBack, firs
                 </div>
               )}
               {headers[i] && (
-                <div data-part="column-header" className="flex min-w-0 shrink-0 flex-nowrap items-center gap-compact overflow-x-auto border-b border-line px-blocks py-items">
+                <div data-part="column-header" className={cx('flex min-w-0 shrink-0 flex-nowrap items-center gap-compact overflow-x-auto px-blocks py-items', !views[i] && 'border-b border-line')}>
                   <ColumnHeaderContext.Provider value>{headers[i]}</ColumnHeaderContext.Provider>
                 </div>
               )}
+              {views[i] && <ColumnView>{views[i]}</ColumnView>}
               <div data-part="column-body" className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
                 <ColumnBodyContext.Provider value>{content}</ColumnBodyContext.Provider>
               </div>

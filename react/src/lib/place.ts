@@ -9,3 +9,6 @@ export const ColumnBodyContext = createContext(false)
 
 /** Внутри шапки колонки `ThreeColumn`: там голый значок не ставится (Е2) — порядок, «Клавиши» и прочее видны словом. */
 export const ColumnHeaderContext = createContext(false)
+
+/** Во втором ряду шапки колонки — ряду вида списка (`ThreeColumn views`): там стоит только `SelectGroup`. */
+export const ColumnViewContext = createContext(false)

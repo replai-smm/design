@@ -2,8 +2,8 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
-import { Header, HeaderGlobalAction, HeaderGlobalBar, HeaderMenuButton, HeaderName, HeaderPanel, SideNav, SideNavDivider, SideNavItems, SideNavLink, SideNavPanel, SkipToContent } from '../index'
+import { render, screen, fireEvent, within } from '@testing-library/react'
+import { Header, HeaderGlobalAction, HeaderGlobalBar, HeaderMenuButton, HeaderMenuItem, HeaderName, HeaderNavigation, HeaderPanel, SideNav, SideNavDivider, SideNavItems, SideNavLink, SideNavPanel, SkipToContent } from '../index'
 import { User as UserIcon } from '../lib/icons.gen'
 
 describe('шапка', () => {
@@ -38,7 +38,7 @@ describe('шапка', () => {
   it('системная кнопка: имя и «нажата», открывает панель, а не ведёт в раздел', () => {
     render(
       <HeaderGlobalBar>
-        <HeaderGlobalAction aria-label="Профиль" isActive>
+        <HeaderGlobalAction aria-label="Профиль" aria-controls="profile" isActive>
           <UserIcon />
         </HeaderGlobalAction>
       </HeaderGlobalBar>,
@@ -49,10 +49,31 @@ describe('шапка', () => {
     // Выбор — правилом CSS по aria-pressed: классом bg-selected он проигрывал прозрачному фону кнопки без рамки,
     // и «Платформа», открытая значком, не была отмечена (повторное ревью пачки 1, 07-1).
     const css = readFileSync(resolve(import.meta.dirname, '..', 'ds.css'), 'utf8')
-    const rule = /\[data-slot='header-global-action'\]\[aria-pressed='true'\] \{([^}]*)\}/.exec(css)
+    const rule = /\[data-slot='header-global-action'\]\[aria-pressed='true'\][^{]*\{([^}]*)\}/.exec(css)
     expect(rule, 'наживка: выбранный значок верхней полосы ничем не отмечен — не видно, где я').not.toBeNull()
     expect(rule![1]).toContain('background: var(--ds-selected)')
     expect(rule![1]).toContain('box-shadow: inset 0 -3px 0 var(--ds-inverse)')
+  })
+
+  it('раздел в шапке — словом (HeaderMenuItem), открытый выбран, как значок; значок шапки обязан назвать свою панель', () => {
+    const onClick = vi.fn()
+    render(
+      <HeaderNavigation aria-label="Разделы шапки">
+        <HeaderMenuItem isActive onClick={onClick}>
+          Все организации
+        </HeaderMenuItem>
+      </HeaderNavigation>,
+    )
+    const nav = screen.getByRole('navigation', { name: 'Разделы шапки' })
+    const item = within(nav).getByRole('button', { name: 'Все организации' })
+    expect(item.getAttribute('aria-current')).toBe('page')
+    fireEvent.click(item)
+    expect(onClick).toHaveBeenCalledTimes(1)
+    const css = readFileSync(resolve(import.meta.dirname, '..', 'ds.css'), 'utf8')
+    expect(css, 'наживка: открытый раздел шапки ничем не отмечен').toMatch(/\[data-slot='header-menu-item'\]\[aria-current='page'\] \{[^}]*background: var\(--ds-selected\)/)
+    // Раздел значком — то, что читалось как «настройки» (повтор 2 ревью пачки 1, Н6): без панели значок шапки не собрать
+    // @ts-expect-error aria-controls обязателен — значок шапки открывает панель, раздел — слово HeaderMenuItem
+    void (<HeaderGlobalAction aria-label="Платформа"><UserIcon /></HeaderGlobalAction>)
   })
 
   it('правая панель: закрытой в странице нет; Esc закрывает через onClose', () => {

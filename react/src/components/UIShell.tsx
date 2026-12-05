@@ -1,9 +1,11 @@
 /**
- * Оболочка продукта (Carbon: UI Shell — Header, HeaderName, HeaderMenuButton, HeaderGlobalBar, HeaderGlobalAction, HeaderPanel,
+ * Оболочка продукта (Carbon: UI Shell — Header, HeaderName, HeaderMenuButton, HeaderNavigation, HeaderMenuItem, HeaderGlobalBar, HeaderGlobalAction, HeaderPanel,
  * SideNav, SideNavItems, SideNavLink, SideNavDivider, SkipToContent). Конфигурация «шапка с левой панелью» (паттерн «Шапка и
  * навигация»): одна строка шапки на любой ширине, навигация продукта — столбиком слева.
- * - `Header` — шапка, всегда видна (липкая): слева кнопка меню · название · контекст продукта, справа (`HeaderGlobalBar`) — системное:
- *   кнопки-значки (`HeaderGlobalAction`) открывают панель (`HeaderPanel`), а не ведут в раздел.
+ * - `Header` — шапка, всегда видна (липкая): слева кнопка меню · название · контекст продукта · разделы шапки словами
+ *   (`HeaderNavigation`, `HeaderMenuItem`: раздел вне левой панели, например платформа над всеми организациями; открытый —
+ *   `isActive`, `aria-current`), справа (`HeaderGlobalBar`) — системное: кнопки-значки (`HeaderGlobalAction`) открывают панель
+ *   (`HeaderPanel`), а не ведут в раздел, — поэтому значок обязан назвать свою панель (`aria-controls`, держит тип).
  * - `SideNav` — левая панель продукта: от ширины `lg` (1024) стоит постоянно рядом с содержимым, уже — скрыта и открывается поверх
  *   страницы по `expanded` (затемнение под ней, Esc и нажатие мимо закрывают: `onOverlayClick`). Открытая поверх — забирает фокус на
  *   первый пункт и держит Tab внутри, закрытая — возвращает фокус туда, откуда её открыли. `HeaderMenuButton isCollapsible` в шапке
@@ -89,6 +91,34 @@ export function HeaderName({ href, prefix, onClick, children, className }: Heade
   )
 }
 
+/** Разделы шапки словами (Carbon: HeaderNavigation): после названия и контекста продукта. */
+export function HeaderNavigation({ 'aria-label': label, className, children }: { 'aria-label': string; className?: string; children?: ReactNode }) {
+  return (
+    <nav data-slot="header-navigation" aria-label={label} className={cx('flex h-touch shrink-0', className)}>
+      <ul className="m-0 flex list-none items-stretch p-0">{children}</ul>
+    </nav>
+  )
+}
+
+export interface HeaderMenuItemProps {
+  /** Переход; без него — действие `onClick` (`<button>`). */
+  href?: string
+  /** Раздел открыт: выбран, как вкладка (`aria-current="page"`). */
+  isActive?: boolean
+  onClick?(event: MouseEvent<HTMLElement>): void
+  /** Слово раздела. */
+  children: ReactNode
+  className?: string
+}
+
+const MENU_ITEM = `inline-flex h-touch cursor-pointer items-center px-compact text-body text-fg no-underline hover:bg-hover ${FAST} ${FOCUS}`
+
+/** Раздел в шапке (Carbon: HeaderMenuItem): слово, открытый — выбран заливкой и полоской снизу. */
+export function HeaderMenuItem({ href, isActive = false, onClick, children, className }: HeaderMenuItemProps) {
+  const props = { 'data-slot': 'header-menu-item', 'aria-current': isActive ? ('page' as const) : undefined, onClick, className: cx(MENU_ITEM, className) }
+  return <li className="flex">{href !== undefined ? <a href={href} {...props}>{children}</a> : <button type="button" {...props}>{children}</button>}</li>
+}
+
 /** Правая часть шапки (Carbon: HeaderGlobalBar): системные кнопки, прижаты к правому краю. */
 export function HeaderGlobalBar({ className, children, ...rest }: HTMLAttributes<HTMLDivElement>) {
   return (
@@ -101,6 +131,8 @@ export function HeaderGlobalBar({ className, children, ...rest }: HTMLAttributes
 export interface HeaderGlobalActionProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>, 'children'> {
   /** Имя кнопки для читалки и подсказка — обязательно. */
   'aria-label': string
+  /** `id` панели (`HeaderPanel`), которую кнопка открывает, — обязательно: значок шапки открывает панель, а раздел — `HeaderMenuItem`. */
+  'aria-controls': string
   /** Открытая ею панель видна: кнопка выбрана. */
   isActive?: boolean
   /** Значок — компонент из входа пакета `/icons`, ребёнком: `<User />`. */
@@ -108,9 +140,10 @@ export interface HeaderGlobalActionProps extends Omit<ButtonHTMLAttributes<HTMLB
 }
 
 /** Системное действие в шапке (Carbon: HeaderGlobalAction): значок, который открывает панель. */
-export function HeaderGlobalAction({ 'aria-label': label, isActive = false, className, children, ...rest }: HeaderGlobalActionProps) {
+export function HeaderGlobalAction({ 'aria-label': label, 'aria-controls': panel, isActive = false, className, children, ...rest }: HeaderGlobalActionProps) {
+  // Закрытой панели в странице нет — ссылка на неё только у открытой (иначе читалка ведёт в пустоту)
   return (
-    <IconButton kind="ghost" size="lg" label={label} data-slot="header-global-action" aria-pressed={isActive} className={className} {...rest}>
+    <IconButton kind="ghost" size="lg" label={label} data-slot="header-global-action" aria-pressed={isActive} aria-controls={isActive ? panel : undefined} className={className} {...rest}>
       {children}
     </IconButton>
   )

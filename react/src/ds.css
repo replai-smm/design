@@ -284,9 +284,32 @@
   min-width: max-content;
 }
 
+/* составное поле (SelectGroup): части встык, общий край между ними один — скругление только у внешних углов; поле в
+   фокусе встаёт над соседом, чтобы синий край был виден со всех сторон */
+[data-slot='select-group'] > [data-slot='select']:not(:first-child) select {
+  margin-left: -1px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+[data-slot='select-group'] > [data-slot='select']:not(:last-child) select {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+[data-slot='select-group'] > [data-slot='select']:first-child {
+  flex: 1 1 auto;
+}
+[data-slot='select-group'] > [data-slot='select'] {
+  min-width: max-content;
+}
+[data-slot='select-group'] select:focus {
+  position: relative;
+  z-index: 1;
+}
+
 /* выбранный значок верхней полосы («где я», когда раздел открыт значком): заливка и полоска снизу, как у вкладки;
    правило в CSS, а не классом — у кнопки без рамки свой прозрачный фон, и класс выбора ему проигрывал */
-[data-slot='header-global-action'][aria-pressed='true'] {
+[data-slot='header-global-action'][aria-pressed='true'],
+[data-slot='header-menu-item'][aria-current='page'] {
   background: var(--ds-selected);
   box-shadow: inset 0 -3px 0 var(--ds-inverse);
 }

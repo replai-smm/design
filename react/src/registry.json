@@ -348,6 +348,11 @@
       "file": "Select.tsx",
       "meaning": "группа пунктов выбора"
     },
+    "SelectGroup": {
+      "level": "Поля",
+      "file": "Select.tsx",
+      "meaning": "несколько выборов одного предмета встык в одной рамке"
+    },
     "Checkbox": {
       "level": "Поля",
       "file": "Checkbox.tsx",
@@ -724,6 +729,16 @@
       "level": "Составные",
       "file": "UIShell.tsx",
       "meaning": "название продукта в шапке: ссылка на главную страницу"
+    },
+    "HeaderNavigation": {
+      "level": "Составные",
+      "file": "UIShell.tsx",
+      "meaning": "разделы шапки словами после названия продукта"
+    },
+    "HeaderMenuItem": {
+      "level": "Составные",
+      "file": "UIShell.tsx",
+      "meaning": "раздел в шапке: слово, открытый — выбран"
     },
     "HeaderGlobalBar": {
       "level": "Составные",

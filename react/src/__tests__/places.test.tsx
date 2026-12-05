@@ -11,6 +11,7 @@ import { ClickableTile, ExpandableTile, Tile, TileAboveTheFoldContent, TileBelow
 import { ThreeColumn } from '../components/ThreeColumn'
 import { FilterBar } from '../components/FilterBar'
 import { TextInput } from '../components/TextInput'
+import { Select, SelectGroup, SelectItem } from '../components/Select'
 import { Button, IconButton } from '../components/Button'
 import { ArrowDown } from '../lib/icons.gen'
 import type { ReactNode } from 'react'
@@ -50,6 +51,35 @@ describe('В4: фильтр списка — в шапке колонки', () =
     quiet()
     expect(() => render(<ThreeColumn labels={['Список', 'Карточка']} active={0} onBack={() => {}} first={filter} second="б" />)).toThrow(/фильтр в теле колонки/)
     expect(() => render(<ThreeColumn labels={['Список', 'Карточка']} active={0} onBack={() => {}} headers={[filter]} first="а" second="б" />)).not.toThrow()
+  })
+
+  it('приманка: поле вида списка (SelectGroup) — только вторым рядом шапки (views); в теле, в первом ряду и чужое в ряду вида — ошибка', () => {
+    quiet()
+    const view = (
+      <SelectGroup aria-label="Вид списка">
+        <Select id="k" labelText="Вид" hideLabel size="sm">
+          <SelectItem value="" text="Все виды" />
+        </Select>
+        <Select id="o" labelText="Порядок" hideLabel size="sm">
+          <SelectItem value="new" text="Новые сверху" />
+        </Select>
+      </SelectGroup>
+    )
+    const cols = { labels: ['Список', 'Карточка'] as [string, string], active: 0 as const, onBack: () => {}, second: 'б' }
+    expect(() => render(<ThreeColumn {...cols} first={view} />)).toThrow(/поле вида списка в теле колонки/)
+    expect(() => render(<ThreeColumn {...cols} headers={[view]} first="а" />)).toThrow(/поле вида списка в первом ряду шапки/)
+    expect(() => render(<ThreeColumn {...cols} headers={['вкладки']} views={[<Button key="b">Ещё</Button>]} first="а" />)).toThrow(/в ряду вида списка \(views\) — только SelectGroup/)
+    cleanup()
+    render(<ThreeColumn {...cols} headers={['вкладки']} views={[view]} first="а" />)
+    const group = screen.getByRole('group', { name: 'Вид списка' })
+    const row = group.closest('[data-part="column-view"]')!
+    expect(row, 'поле вида — во втором ряду шапки').not.toBeNull()
+    expect(row.previousElementSibling?.getAttribute('data-part'), 'второй ряд стоит сразу под первым').toBe('column-header')
+    expect(row.previousElementSibling!.className, 'край один — под вторым рядом').not.toContain('border-b')
+    expect(group.className.split(' '), 'поле вида — во всю ширину колонки').toContain('flex-1')
+    // Общий край частей — правилом ds.css (скругление только у внешних углов, вторая часть заходит на край первой)
+    const css = readFileSync(resolve(import.meta.dirname, '..', 'ds.css'), 'utf8')
+    expect(css, 'наживка: части составного поля стоят двумя отдельными полями').toMatch(/\[data-slot='select-group'\] > \[data-slot='select'\]:not\(:first-child\) select \{[^}]*margin-left: -1px/)
   })
 
   it('шапка колонки — один ряд (В6): части стоят в ряд без переноса, поля ставит шапка', () => {
