@@ -25,7 +25,7 @@ const rowHeight = (size?: Size) => (size ? HEIGHT[size] : 'min-h-touch md:min-h-
 const ListContext = createContext<{ size?: Size; inset: boolean }>({ inset: false })
 
 export interface ContainedListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
-  /** Подпись списка — его имя для читалки. */
+  /** Подпись списка — его имя для читалки. Без видимой подписи имя списку даёт `aria-label`. */
   label?: ReactNode
   /** Действие у подписи: «Добавить», поиск по списку. */
   action?: ReactNode
@@ -39,7 +39,7 @@ export interface ContainedListProps extends Omit<HTMLAttributes<HTMLDivElement>,
 }
 
 /** Список строк (Carbon: ContainedList). */
-export function ContainedList({ label, action, kind = 'on-page', isInset = false, size, children, className, ...rest }: ContainedListProps) {
+export function ContainedList({ label, action, kind = 'on-page', isInset = false, size, children, className, 'aria-label': name, ...rest }: ContainedListProps) {
   const id = useId()
   return (
     <div data-slot="contained-list" data-kind={kind} data-size={size} data-inset={isInset || undefined} className={cx('flex min-w-0 flex-col gap-items', className)} {...rest}>
@@ -52,7 +52,7 @@ export function ContainedList({ label, action, kind = 'on-page', isInset = false
         </div>
       )}
       {children && (
-        <ul role="list" aria-labelledby={label ? `${id}-label` : undefined} className="m-0 list-none overflow-hidden rounded-surface border border-line bg-surface p-0">
+        <ul role="list" aria-labelledby={label ? `${id}-label` : undefined} aria-label={label ? undefined : name} className="m-0 list-none overflow-hidden rounded-surface border border-line bg-surface p-0">
           <ListContext.Provider value={{ size, inset: isInset }}>{children}</ListContext.Provider>
         </ul>
       )}

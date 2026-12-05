@@ -185,6 +185,17 @@ describe('ContainedList', () => {
     expect(cur[0].className).toContain('aria-[current=true]:bg-selected')
   })
 
+  it('без видимой подписи имя список получает от aria-label — сам список, а не обёртка', () => {
+    render(
+      <ContainedList aria-label="Клиенты в работе">
+        <ContainedListItem>Кофейня</ContainedListItem>
+      </ContainedList>,
+    )
+    const list = screen.getByRole('list', { name: 'Клиенты в работе' })
+    expect(list.tagName).toBe('UL')
+    expect(document.querySelectorAll('[aria-label="Клиенты в работе"]')).toHaveLength(1)
+  })
+
   it('без onClick — не кнопка; выключенная кнопка не нажимается', () => {
     const onClick = vi.fn()
     render(
