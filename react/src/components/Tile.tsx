@@ -3,9 +3,11 @@
  * `blocks` (16). Остальные поверхности построены на ней.
  * - `ClickableTile` — вся плитка нажимается: `href` — переход (`<a>`), без него — действие `onClick` (`<button>`).
  * - `ExpandableTile` — лицо (`TileAboveTheFoldContent`) и подробности под сгибом (`TileBelowTheFoldContent`): кнопка со
- *   знаком раскрывает за 0,6 с, соседи едут, а не прыгают (механика одна — lib/disclosure). П7 держит проверка в
+ *   знаком раскрывает за 240 мс, соседи едут, а не прыгают (механика одна — lib/disclosure). П7 держит проверка в
  *   разработке: на лице — заголовок и не больше трёх фактов (детей лица не больше четырёх); в подробностях — такие же
  *   плитки, раскрытие не глубже двух уровней.
+ * - Плитка в плитку не кладётся (А2): внутри плитки группы разделяют линия и промежуток — проверка в разработке. Исключение —
+ *   подробности `ExpandableTile` (такие же плитки, П7) и утопленное (`SUNKEN`).
  * Своей глубины (Carbon: Layer) нет: слоёв в ролях два — холст и поверхность; утопленное (код) — анатомия `SUNKEN`.
  */
 import { Children, createContext, forwardRef, useContext, useEffect, type ElementType, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
@@ -25,9 +27,18 @@ export interface TileProps extends HTMLAttributes<HTMLDivElement> {
   kind?: NotificationKind
 }
 
+/** Внутри плитки: вторая плитка здесь — коробка в коробке (А2). */
+const InTileContext = createContext(false)
+
+function useNotInTile(name: string) {
+  rule(!useContext(InTileContext), `${name} внутри плитки — коробка в коробке (А2): внутри плитки группы разделяют линия и промежуток`)
+}
+
 /** Слой с рамкой (Carbon: Tile); `kind` ставит метку тона слева. */
-export const Tile = forwardRef<HTMLDivElement, TileProps>(function Tile({ className, kind, ...rest }, ref) {
+export const Tile = forwardRef<HTMLDivElement, TileProps>(function Tile({ className, kind, children, ...rest }, ref) {
+  useNotInTile('Tile')
   return (
+    <InTileContext.Provider value>
     <div
       ref={ref}
       data-slot="tile"
@@ -35,7 +46,10 @@ export const Tile = forwardRef<HTMLDivElement, TileProps>(function Tile({ classN
       data-mark={kind ? TONE[NOTIFICATION_TONE[kind]].key : undefined}
       className={cx('flex min-w-0 flex-col p-blocks', SURFACE, kind && cx(MARK, KIND_MARK[kind]), className)}
       {...rest}
-    />
+    >
+      {children}
+    </div>
+    </InTileContext.Provider>
   )
 })
 
@@ -56,6 +70,7 @@ export const ClickableTile = forwardRef<HTMLAnchorElement & HTMLButtonElement, C
   { href, rel, disabled, renderIcon: RenderIcon, onClick, className, children, ...rest },
   ref,
 ) {
+  useNotInTile('ClickableTile')
   const cls = cx(
     'relative flex min-w-0 flex-col p-blocks text-start no-underline',
     SURFACE,
@@ -64,7 +79,7 @@ export const ClickableTile = forwardRef<HTMLAnchorElement & HTMLButtonElement, C
   )
   const body = (
     <>
-      {children}
+      <InTileContext.Provider value>{children}</InTileContext.Provider>
       {RenderIcon && <RenderIcon aria-hidden="true" className="absolute right-blocks bottom-blocks size-icon" />}
     </>
   )
@@ -112,6 +127,8 @@ export function ExpandableTile({
   ...rest
 }: ExpandableTileProps) {
   const depth = useContext(DepthContext)
+  const inTile = useContext(InTileContext)
+  rule(depth > 0 || !inTile, 'ExpandableTile внутри плитки — коробка в коробке (А2): подробности кладут под сгиб, а не в лицо')
   rule(depth < 2, 'раскрытие глубже 2 уровней (П7): плитка с подробностями внутри подробностей внутри подробностей — третий уровень выносят на отдельный экран')
   const fold = useDisclosure(expanded)
   const { setOpen } = fold
@@ -121,7 +138,7 @@ export function ExpandableTile({
   return (
     <div data-slot="expandable-tile" data-depth={String(depth)} className={cx('flex min-w-0 flex-col', SURFACE, className)} {...rest}>
       <div data-part="body" className="flex min-w-0 flex-col gap-items p-blocks">
-        {above}
+        <InTileContext.Provider value>{above}</InTileContext.Provider>
         <button
           type="button"
           {...fold.trigger}
@@ -130,7 +147,7 @@ export function ExpandableTile({
             onClick?.(e)
             fold.setOpen((o) => !o)
           }}
-          className={cx('inline-flex min-h-dense cursor-pointer items-center gap-tight self-end rounded-control px-items text-body text-accent hover:underline', FOCUS)}
+          className={cx('inline-flex min-h-dense cursor-pointer items-center gap-tight self-end rounded-control px-items text-body text-fg hover:bg-hover', FOCUS)}
         >
           {label}
           <Icon name="chevron-down" className={chevron(fold.open)} />

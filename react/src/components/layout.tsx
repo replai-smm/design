@@ -148,6 +148,26 @@ export function Section<E extends ElementType = 'section'>({ as, level, ...rest 
   )
 }
 
+/* ——— Колонка окна (В1, В2) ——— */
+
+export interface PageColumnProps {
+  /**
+   * Где стоит колонка в области работы — вопрос 4 Саши, не решён, до выбора оба: `center` — по центру области, пустота
+   * поровну по бокам; `start` — у левого края, на одной линии с заголовком страницы (как форма на сетке Carbon).
+   */
+  align: 'center' | 'start'
+  children?: ReactNode
+}
+
+/** Колонка окна (мера `window`, 672): список строк, форма, настройки — всё, что не «список → открытое» и не таблица. */
+export function PageColumn({ align, children }: PageColumnProps) {
+  return (
+    <div data-slot="page-column" data-align={align} className={cx('flex w-full min-w-0 max-w-window flex-col gap-blocks', align === 'center' && 'mx-auto')}>
+      {children}
+    </div>
+  )
+}
+
 /* ——— Область одной главной кнопки (П5) ——— */
 
 interface Surface {

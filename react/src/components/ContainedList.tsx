@@ -1,9 +1,14 @@
 /**
  * Список строк своего вида (Carbon: ContainedList, ContainedListItem): подпись списка (`label`) и действие у неё
- * (`action`), строки — `ContainedListItem` детьми, в порядке данных.
+ * (`action`), строки — `ContainedListItem` детьми, в порядке данных; группы — `ContainedListGroup`.
+ * - У строки три места (А7): заголовок (`title` — имя, кто), текст (дети — содержимое человека, основным кеглем) и сведения
+ *   (`meta` — время, состояние, метка). Кегль выбирает место, а не экран: подписью содержимое не сделать.
+ * - Строки разделяет линия всегда (А4). Группу открывает заголовок на утопленной полосе с числом (`ContainedListGroup`); у группы
+ *   нет своей прокрутки — прокрутка одна, у колонки.
  * - Строка с `onClick` — кнопка во всю строку (открыть карточку рядом или окно); открытая сейчас — `aria-current`
- *   (роль «выбрано»).
- * - Действие строки (`action`) — главной кнопки в строке нет (П5): только `kind="ghost"` и меню «…» (`OverflowMenu`).
+ *   (роль «выбрано», полоса слева).
+ * - Действие строки (`action`, Б4) — одно видимое: малая кнопка с рамкой, значком и глаголом результата
+ *   (`kind="secondary" size="sm" renderIcon`), остальное — в меню «⋯» (`OverflowMenu`). Проверка в разработке.
  * - Высота строки — `size` (sm 32 · md 40 · lg 48); без него — 48 на телефоне, 40 на ноутбуке.
  * Пусто, ошибка, загрузка и «Показать ещё» — сборкой рядом (StateView, SkeletonText, паттерн «Обрезка содержимого»).
  */
@@ -11,7 +16,8 @@ import { createContext, useContext, useId, type ElementType, type HTMLAttributes
 import { FOCUS } from '../lib/anatomy'
 import { cx } from '../lib/cx'
 import type { ContainedListKind, Size } from '../lib/vocab'
-import { RowContext } from './Button'
+import { RowActions } from './Button'
+import { Icon } from './Icon'
 
 const HEIGHT: Record<Size, string> = { sm: 'min-h-dense', md: 'min-h-control', lg: 'min-h-touch' }
 const rowHeight = (size?: Size) => (size ? HEIGHT[size] : 'min-h-touch md:min-h-control')
@@ -54,9 +60,13 @@ export function ContainedList({ label, action, kind = 'on-page', isInset = false
   )
 }
 
-export interface ContainedListItemProps extends Omit<HTMLAttributes<HTMLLIElement>, 'onClick' | 'children'> {
-  /** Тихие кнопки строки (`kind="ghost"`) или меню «…». */
+export interface ContainedListItemProps extends Omit<HTMLAttributes<HTMLLIElement>, 'onClick' | 'children' | 'title'> {
+  /** Одно видимое действие — `Button kind="secondary" size="sm" renderIcon` — и/или меню «⋯» (`OverflowMenu`). */
   action?: ReactNode
+  /** Заголовок строки: имя, кто — роль заголовка. */
+  title?: ReactNode
+  /** Сведения: время, состояние, метка — подписью справа от заголовка. */
+  meta?: ReactNode
   children?: ReactNode
   disabled?: boolean
   /** Строка — кнопка во всю ширину. */
@@ -67,15 +77,36 @@ export interface ContainedListItemProps extends Omit<HTMLAttributes<HTMLLIElemen
 }
 
 /** Строка списка (Carbon: ContainedListItem). */
-export function ContainedListItem({ action, children, disabled = false, onClick, renderIcon: RenderIcon, className, ...rest }: ContainedListItemProps) {
+export function ContainedListItem({ action, title, meta, children, disabled = false, onClick, renderIcon: RenderIcon, className, ...rest }: ContainedListItemProps) {
   const { size, inset } = useContext(ListContext)
+  const placed = title !== undefined || meta !== undefined
   const content = (
     <>
       {RenderIcon && <RenderIcon aria-hidden="true" className="size-icon shrink-0" />}
-      <div className="min-w-0 flex-1">{children}</div>
+      {placed ? (
+        <div className="flex min-w-0 flex-1 flex-col gap-tight">
+          <div className="flex min-w-0 items-baseline gap-items">
+            <span data-part="row-title" className="min-w-0 truncate text-heading">
+              {title}
+            </span>
+            {meta !== undefined && (
+              <span data-part="row-meta" className="ml-auto flex shrink-0 items-baseline gap-items text-caption tabular-nums text-fg-muted">
+                {meta}
+              </span>
+            )}
+          </div>
+          {children !== undefined && children !== null && (
+            <div data-part="row-text" className="min-w-0 text-body">
+              {children}
+            </div>
+          )}
+        </div>
+      ) : (
+        <div className="min-w-0 flex-1">{children}</div>
+      )}
     </>
   )
-  const pad = cx('flex min-w-0 flex-1 items-center gap-items px-compact py-items text-start text-body', rowHeight(size))
+  const pad = cx('flex min-w-0 flex-1 items-center gap-items px-compact py-items text-start text-body', placed && 'px-blocks', rowHeight(size))
   return (
     <li
       data-slot="contained-list-item"
@@ -91,8 +122,56 @@ export function ContainedListItem({ action, children, disabled = false, onClick,
       )}
       {action && (
         <div className="flex shrink-0 items-center gap-tight pr-items">
-          <RowContext.Provider value>{action}</RowContext.Provider>
+          <RowActions>{action}</RowActions>
         </div>
+      )}
+    </li>
+  )
+}
+
+export interface ContainedListGroupProps {
+  /** Имя группы — заголовком на утопленной полосе. */
+  label: ReactNode
+  /** Сколько строк в группе — числом справа; `null` — не знаем, числа нет. */
+  count?: number | null
+  /** Группа раскрывается нажатием на заголовок: свёрнутая показывает только его. Без `onToggle` — всегда раскрыта. */
+  expanded?: boolean
+  onToggle?: () => void
+  /** Сведения в заголовке группы после имени: срок, пояснение — подписью. */
+  meta?: ReactNode
+  children?: ReactNode
+}
+
+/**
+ * Группа строк в одном списке (А4): заголовок на утопленной полосе с числом, строки — те же `ContainedListItem`. Своей прокрутки
+ * и своей коробки у группы нет — места для них в свойствах нет (`className` не берётся): прокручивается колонка целиком.
+ */
+export function ContainedListGroup({ label, count = null, expanded = true, onToggle, meta, children }: ContainedListGroupProps) {
+  const id = useId()
+  const head = (
+    <>
+      {onToggle && <Icon name={expanded ? 'chevron-down' : 'chevron-right'} />}
+      <span id={`${id}-label`} className="min-w-0 truncate text-heading text-fg">
+        {label}
+      </span>
+      {meta !== undefined && <span className="min-w-0 truncate text-caption text-fg-muted">{meta}</span>}
+      {count !== null && <span className="ml-auto shrink-0 text-caption tabular-nums text-fg">{count}</span>}
+    </>
+  )
+  const bar = 'flex min-h-dense w-full min-w-0 items-center gap-items border-b border-line bg-canvas px-blocks text-start'
+  return (
+    <li data-slot="contained-list-group" data-expanded={expanded} className="m-0 list-none border-b border-line last:border-b-0">
+      {onToggle ? (
+        <button type="button" aria-expanded={expanded} onClick={onToggle} className={cx(bar, 'cursor-pointer hover:bg-hover', FOCUS)}>
+          {head}
+        </button>
+      ) : (
+        <div className={bar}>{head}</div>
+      )}
+      {expanded && (
+        <ul role="list" aria-labelledby={`${id}-label`} className="m-0 list-none p-0">
+          {children}
+        </ul>
       )}
     </li>
   )

@@ -18,7 +18,9 @@
   },
   "sameLevel": {
     "ChartFrame.tsx → StateView.tsx": "пусто и ошибка графика — то же состояние, что у всех, в высоте графика",
-    "Button.tsx → Tooltip.tsx": "у кнопки-значка подпись — подсказка (Carbon: IconButton держит Tooltip)"
+    "Button.tsx → Tooltip.tsx": "у кнопки-значка подпись — подсказка (Carbon: IconButton держит Tooltip)",
+    "Shortcuts.tsx → Modal.tsx": "список клавиш «?» — обычное окно ДС",
+    "AILabel.tsx → Toggletip.tsx": "объяснение метки ИИ — та же справка по нажатию, что у подписи поля"
   },
   "svg": {
     "Icon.tsx": "значки набора Carbon — данные путей из icons.gen.ts",
@@ -66,6 +68,14 @@
       "level": "Раскладка",
       "file": "layout.tsx",
       "meaning": "страница: шапка, плашка беды, содержимое"
+    },
+    "PageColumn": {
+      "level": "Раскладка",
+      "file": "layout.tsx",
+      "meaning": "колонка окна 672 в области работы: по центру или у края сетки (В1, В2)",
+      "anatomy": {
+        "slot": "page-column"
+      }
     },
     "PageHeader": {
       "level": "Раскладка",
@@ -145,6 +155,14 @@
       },
       "near": {
         "IconIndicator": "метка — слово в цветной таблетке (категория, фильтр); индикатор — знак своей формы и слово (состояние работы)"
+      }
+    },
+    "AILabel": {
+      "level": "Элементы",
+      "file": "AILabel.tsx",
+      "meaning": "метка «ИИ» словом рядом со сделанным машиной; «ИИ, поправлено» после правки человеком",
+      "anatomy": {
+        "slot": "ai-label"
       }
     },
     "DismissibleTag": {
@@ -576,6 +594,14 @@
       "file": "ContainedList.tsx",
       "meaning": "строка списка"
     },
+    "ContainedListGroup": {
+      "level": "Коллекции",
+      "file": "ContainedList.tsx",
+      "meaning": "группа строк списка: заголовок на утопленной полосе с числом, без своей прокрутки (А4)",
+      "anatomy": {
+        "slot": "contained-list-group"
+      }
+    },
     "Pagination": {
       "level": "Коллекции",
       "file": "Pagination.tsx",
@@ -594,6 +620,16 @@
         "padding": "blocks",
         "title": "title"
       }
+    },
+    "ShortcutProvider": {
+      "level": "Слои",
+      "file": "Shortcuts.tsx",
+      "meaning": "клавиши приложения: ловит нажатия, запускает действие, окно «?» со списком словами (Е1)"
+    },
+    "ShortcutListButton": {
+      "level": "Слои",
+      "file": "Shortcuts.tsx",
+      "meaning": "кнопка «Клавиши»: открыть список клавиш в шапке того, к чему они относятся"
     },
     "ConfirmProvider": {
       "level": "Слои",
@@ -718,6 +754,14 @@
       "level": "Составные",
       "file": "UIShell.tsx",
       "meaning": "пункт левой панели: переход или действие, число после слова"
+    },
+    "SideNavPanel": {
+      "level": "Составные",
+      "file": "UIShell.tsx",
+      "meaning": "панель поверх экрана у левой панели: состояние разделов без перехода (Д1)",
+      "anatomy": {
+        "slot": "side-nav-panel"
+      }
     },
     "SideNavDivider": {
       "level": "Составные",

@@ -21,7 +21,7 @@
 | Ширина | меры содержимого, не страницы (строка, форма, окно): `number` 10rem (поле числа) · `rail` 16rem · `hint` · `narrow` · `popup` · `form` · `panel` · `wide` · `window` — `max-w-window`, `w-rail`; размеров контейнеров Tailwind (`max-w-md`) нет. **Страница резиновая всегда:** предела ширины страницы нет, содержимое занимает всё место справа от левой панели на любой ширине; поля — 16 px на узком, 32 px от md | `scale.json → measure` |
 | Угол | `control` 4 · `surface` 6 · `full` — только метка, счётчик, аватар, точка | `scale.json → radius` |
 | Глубина | плоско (рамка) · всплывает (`shadow-raised`) · поверх (`shadow-overlay` и затемнение `scrim`) | `scale.json → elevation` |
-| Движение | `duration-fast` 110 мс (отклик) · `duration-move` 0,6 с (раскрытие, выезд), одна кривая; «уменьшить движение» — обе 0 | `scale.json → motion` |
+| Движение | `duration-fast` 110 мс (отклик) · `duration-move` 240 мс (раскрытие, выезд; Carbon productive), одна кривая; «уменьшить движение» — обе 0 | `scale.json → motion` |
 | Шрифт | IBM Plex Sans 400/600, IBM Plex Mono 400 — в пакете, с кириллицей | `fonts/` |
 | Значки | один набор (IBM Carbon, 16 px): `Icon` по имени и компоненты с именами Carbon для `renderIcon` (`import { Add } from '@replai-smm/design/icons'`); знаков-значков символами (◀ ▶ ×) нет | `lib/icons.mjs` → `react/src/lib/icons.gen.ts` |
 
@@ -38,13 +38,13 @@
 | Уровень | Компоненты |
 |---|---|
 | Основы | роли и шкалы (без компонентов) |
-| Раскладка | Stack, Inline, Grid, Column, Page, PageHeader, Section, SurfaceProvider, BottomBar |
-| Элементы | Icon, Button, ButtonSet, IconButton, Heading, Link, Tag, DismissibleTag, IconIndicator, CountBadge, Avatar, InlineLoading, Meter, ProgressIndicator, ProgressStep, Tooltip, Toggletip, ToggletipLabel, ToggletipButton, ToggletipContent, Accordion, AccordionItem, ContentSwitcher, Switch, Delta, SkeletonText, SkeletonPlaceholder, Prose, ProseHtml, Chart |
+| Раскладка | Stack, Inline, Grid, Column, Page, PageColumn, PageHeader, Section, SurfaceProvider, BottomBar |
+| Элементы | Icon, Button, ButtonSet, IconButton, Heading, Link, Tag, AILabel, DismissibleTag, IconIndicator, CountBadge, Avatar, InlineLoading, Meter, ProgressIndicator, ProgressStep, Tooltip, Toggletip, ToggletipLabel, ToggletipButton, ToggletipContent, Accordion, AccordionItem, ContentSwitcher, Switch, Delta, SkeletonText, SkeletonPlaceholder, Prose, ProseHtml, Chart |
 | Поля | TextInput, PasswordInput, TextArea, NumberInput, Select, SelectItem, SelectItemGroup, Checkbox, CheckboxGroup, RadioButton, RadioButtonGroup, Toggle, ComboBox, FileUploader, FileUploaderItem, Search, Form, FormGroup |
 | Поверхности | Tile, ClickableTile, ExpandableTile, TileAboveTheFoldContent, TileBelowTheFoldContent, StatTile, InlineNotification, ActionableNotification, StateView, CodeSnippet, ChartFrame |
-| Коллекции | DataTable, Table, TableContainer, TableHead, TableRow, TableHeader, TableBody, TableCell, DataTableSkeleton, ContainedList, ContainedListItem, Pagination |
-| Слои | Modal (окно и шторка), ConfirmProvider, OverflowMenu, OverflowMenuItem, Toaster |
-| Составные | Tabs, TabList, Tab, TabPanels, TabPanel, FilterBar, ThreeColumn, ChatThread, ReplyBox, Header, HeaderMenuButton, HeaderName, HeaderGlobalBar, HeaderGlobalAction, HeaderPanel, SideNav, SideNavItems, SideNavLink, SideNavDivider, SkipToContent |
+| Коллекции | DataTable, Table, TableContainer, TableHead, TableRow, TableHeader, TableBody, TableCell, DataTableSkeleton, ContainedList, ContainedListItem, ContainedListGroup, Pagination |
+| Слои | Modal (окно и шторка), ConfirmProvider, ShortcutProvider, ShortcutListButton, OverflowMenu, OverflowMenuItem, Toaster |
+| Составные | Tabs, TabList, Tab, TabPanels, TabPanel, FilterBar, ThreeColumn, ChatThread, ReplyBox, Header, HeaderMenuButton, HeaderName, HeaderGlobalBar, HeaderGlobalAction, HeaderPanel, SideNav, SideNavItems, SideNavLink, SideNavPanel, SideNavDivider, SkipToContent |
 
 Уровень, смысл и анатомия (поверхность, поля, роль заголовка, метка, форма) каждого компонента — в
 `react/src/registry.json`. ДС ничья: компонентов одного продукта в ней нет.
@@ -63,7 +63,9 @@ Carbon, которые не нужны, не сделаны; сделанные 
 | `Stack gap`, `Inline gap` | только шаги 2–7 (4–32 px), своей строки-размера нет | только роли и шкалы |
 | `Grid` + `Column` | 4 колонки до 768 px, 8 до 1024 px, 16 шире (у Carbon — 672 и 1056); промежуток 32, `narrow` — 16; `condensed`, `fullWidth`, `xlg`, `max` нет | точки перелома Tailwind — одни на всю ДС |
 | `Section` | `level` и вложенность — как у Carbon; описание и инструменты раздела — детьми (`<Inline>`), своего облика нет | — |
-| `Button kind` | главная — инверсия (не синяя): синий у нас — только ссылка и фокус; `secondary` — рамка, `tertiary` — рамка цвета главной | облик ДС |
+| `Button kind` | главная — инверсия (не синяя): синий у нас — только ссылка и фокус; `secondary` — рамка `line-strong` без заливки, `tertiary` — рамка цвета главной | облик ДС; вторичная с рамкой — её видно на белом рядом с полем (Б2) |
+| Поле (`TextInput`, `Select`, `ComboBox`, `NumberInput`, `TextArea`) | белое (`surface`) с краем `line-strong` со всех сторон (у Carbon — серая заливка и черта снизу); тон несёт край: фокус — `accent`, ошибка — `danger`, предупреждение — `warning`; только чтение — край `line` | слово Саши 05.12 (Б1): «белое с краем, как до эскиза — нравится»; край несёт цвет |
+| `Link` | подчёркнут всегда, и в строке, и отдельно (у Carbon отдельная — без черты) | слово Саши 05.12 (Б3): тихая кнопка тоже без рамки — переход от действия отличает только черта |
 | `Button`, `IconButton` | значок только компонентом (`renderIcon={Add}`); у `Button` без слова значка нет — это `IconButton` | один способ на один смысл |
 | `Tag type` | только `red` · `purple` · `green` · `gray` · `high-contrast` · `outline`; `magenta`, `blue`, `cyan`, `teal`, `cool-gray`, `warm-gray` нет | у этих цветов нет ролей с проверенной парой текста |
 | `IconIndicator` | синих видов нет: `normal` · `in-progress` · `incomplete` · `informative` — цвет текста; `caution-major` — цвет «внимание» (оранжевого нет, различает форма); `size` 20 и `compact` нет | синий — только ссылка и фокус |
@@ -77,18 +79,18 @@ Carbon, которые не нужны, не сделаны; сделанные 
 | `Toggle` | включено — инверсия (у Carbon — зелёный); слова по умолчанию «Выкл» · «Вкл» | цвет тона — только смысл |
 | `Form`, `FormGroup` | своих отступов нет: поля внутри ставит `Stack` | только роли и шкалы, как у `Section` |
 | `Tile`, `ClickableTile` | `light`, `decorator`, `slug`, `hasRoundedCorners`, `clicked` нет; `ClickableTile` без `href` — `<button>` (у Carbon — `<a>` без адреса с `tabIndex`) | у плитки-действия роль кнопки; угол у плитки один |
-| `ExpandableTile` | раскрывает всегда кнопка со знаком под лицом (вид Carbon «interactive»); есть `tileCollapsedLabel` — слово на кнопке, иначе имя для читалки — `tileCollapsedIconText`; `tileMaxHeight`, `tilePadding` нет — высоту ведёт раскрытие ДС (0,6 с); П7 — проверкой в разработке: детей `TileAboveTheFoldContent` ≤ 4 (заголовок и три факта), вложенных раскрытий ≤ 2 | раскрытие — одна механика ДС; плитка-кнопка с заголовком и кнопками внутри читалке не прочесть |
+| `ExpandableTile` | раскрывает всегда кнопка со знаком под лицом (вид Carbon «interactive»); есть `tileCollapsedLabel` — слово на кнопке, иначе имя для читалки — `tileCollapsedIconText`; `tileMaxHeight`, `tilePadding` нет — высоту ведёт раскрытие ДС (240 мс); П7 — проверкой в разработке: детей `TileAboveTheFoldContent` ≤ 4 (заголовок и три факта), вложенных раскрытий ≤ 2 | раскрытие — одна механика ДС; плитка-кнопка с заголовком и кнопками внутри читалке не прочесть |
 | Глубина (Carbon: `Layer`) | нет: слоёв в ролях два — холст и плитка; утопленное (код, своё сообщение) — анатомия `SUNKEN` | нет потребителя |
 | `InlineNotification`, `ActionableNotification`, всплывашка | `kind` — `error` · `warning` · `info` · `success` (`info-square`, `warning-alt` нет); облик один — как `lowContrast` у Carbon (плитка с меткой вида), `lowContrast` нет; `ActionableNotification` без `inline` — плашка с тенью и кнопкой с рамкой | высококонтрастный вид — инверсия, знаков тонов на ней нет среди проверенных пар ролей |
 | `CodeSnippet` | `type` — `single` · `multi` (`inline` нет); «Показать ещё» — по числу строк (у Carbon — по высоте в пикселях); `align`, `autoAlign`, `light`, `minCollapsedNumberOfRows`, `minExpandedNumberOfRows` нет | строки кода одной высоты; jsdom не меряет |
 | `DataTable` | геттеры не отдают `key` — ключ ставят сами (`key={row.id}`); выбора строк, раскрытия строк, панели инструментов (`TableToolbar…`), `TableBatchActions`, `filterRows`, `stickyHeader`, `useZebraStyles`, `experimentalAutoAlign` нет; `size` — `sm` · `md` · `lg`; первая колонка стоит при прокрутке вбок; `sortRow` по умолчанию — как у Carbon (`locale` `en`) | React 19 ругается на `key` в разворачивании; остальное не нужно примерам и продуктам |
-| `ContainedList` | `size` — `sm` · `md` · `lg` (`xl` нет); строки — в рамке с углом поверхности; открытая строка — `aria-current` на `ContainedListItem` (роль «выбрано») | одно «выбрано» на всю ДС |
+| `ContainedList` | `size` — `sm` · `md` · `lg` (`xl` нет); строки — в рамке с углом поверхности, между строками — линия всегда; открытая строка — `aria-current` на `ContainedListItem` (роль «выбрано» и полоса слева) | одно «выбрано» на всю ДС (А4, А5) |
 | `Pagination` | слова по умолчанию — русские; `renderPageSelect`, `backwardTextTooltipPosition`, `forwardTextTooltipPosition` нет | не нужны |
 | `Modal` | на телефоне — шторка снизу (у Carbon — окно); `size` по умолчанию `md`; `secondaryButtons`, `isFullWidth`, `alert`, `shouldSubmitOnEnter`, `launcherButtonRef`, `selectorsFloatingMenus`, `hasScrollingContent` нет — фокус после закрытия возвращает слой сам; шторки слева в API нет (её берёт только `ThreeColumn`) | на телефоне окно по центру закрывает палец; шторка слева — колонка раскладки, не окно |
-| `OverflowMenu` | кнопка — всегда `kind="ghost"`; `focusTrap`, `menuOffset`, `menuOffsetFlip`, `selectorPrimaryFocus`, `light` нет; пункты — `itemText` (дети не берутся) | меню стоит в строке списка (П5) |
+| `OverflowMenu` | кнопка — всегда `kind="ghost"`; `focusTrap`, `menuOffset`, `menuOffsetFlip`, `selectorPrimaryFocus`, `light` нет; пункты — `itemText` (дети не берутся) | меню стоит в строке списка рядом с её одним действием (Б4) |
 | `ContentSwitcher`, `Switch` | `size`, `lowContrast`, `light`, `IconSwitch` нет; ряд переносится по `className` (фильтры) | ряд сегментов один на ДС — тот же, что у вкладок |
 | `Tabs` | линейные по умолчанию, `contained` — сегменты в рамке (Carbon); все панели смонтированы, неактивные `hidden` (как у Carbon); `fullWidth`, `dismissable`, `IconTab`, `TabsVertical`, `secondaryLabel` нет — счётчик — `CountBadge` в слове вкладки; ряд не влезает — прокрутка без полосы, без стрелок прокрутки | счётчик тона — наш компонент |
-| П5 | «одна главная на поверхность», «опасное не рядом с главной», «в строке — только ghost» (`TableRow`, `ContainedListItem action`) — проверка в разработке (`rule()`), у Carbon её нет | правило ДС |
+| П5, Б4 | «одна главная на поверхность», «опасное не рядом с главной» — проверка в разработке (`rule()`), у Carbon её нет; в строке (`TableRow`, `ContainedListItem action`) — одно видимое действие: `Button kind="secondary" size="sm"` со значком, остальное — меню «Ещё» (`OverflowMenu`) | слово Саши 05.12 (Б4): действие строки видно и не спутать со ссылкой |
 
 ### Расширения сверх Carbon
 
@@ -96,6 +98,10 @@ Carbon, которые не нужны, не сделаны; сделанные 
 |---|---|
 | `ButtonSet` на телефоне — одним рядом поровну | столбец кнопок съел бы четверть экрана |
 | `unit` у `TextInput`, `NumberInput`, `Select` с `inline` — единица после поля («дней»); `NumberInput inline` — узкое (роль ширины `number`) | поле настройки одной строкой: `Подпись ……… [ 10 ] дней`, ошибка — у поля |
+| `ContainedListItem` `title` и `meta` — места строки: заголовок, сведения справа (число, время), текст — детьми; `ContainedListGroup` — группа строк под заголовком на утопленной полосе (`canvas`) с числом, раскрывается, без своей прокрутки | одна форма группы для очереди, разговоров и «Сделано» (А4); у Carbon групп в списке нет |
+| `ThreeColumn headers` — шапка над каждой колонкой вне прокрутки; `FilterBar` в теле колонки — ошибка в разработке | фильтр и переключатели списка — в шапке списка, к которому относятся (В4) |
+| `Button shortcut` — клавиша видна на кнопке, нажимает её и стоит в списке «?»; `useShortcut` — клавиша экрана без кнопки; `ShortcutProvider` — список «?» словами; `ShortcutListButton` — «Клавиши» в шапке того, к чему клавиши относятся; знака клавиши отдельно продукт не получает | подсказка клавиши — у действия, словом (Е1, Е2); у Carbon клавиш нет |
+| `SideNavLink status` — состояние пункта: знак `IconIndicator` и слово справа; `panelExpanded` — пункт открывает `SideNavPanel` (панель поверх экрана у левой панели, Esc и щелчок мимо закрывают) | «что где происходит» без перехода (Д1, Д2); у Carbon панель — только справа под шапкой |
 | `Toaster` без `timeout` — гаснет за 5 с (у Carbon `timeout` 0 — висит); `timeout={0}` — висит; `role` всплывашки — как объявить (`alert` — сразу) | «готово» не копится на экране |
 
 ### Без пары в Carbon
@@ -103,6 +109,7 @@ Carbon, которые не нужны, не сделаны; сделанные 
 | Компонент | Почему пары нет |
 |---|---|
 | `Inline` | ряд с переносом и выравниванием: Carbon Stack в ряд не переносится |
+| `PageColumn` | колонка окна (672) в области работы: `align="center"` — по центру, `align="start"` — у края сетки, на линии заголовка; вопрос 4 Саши не решён — до выбора оба вида, выбранный остаётся одним |
 | `Page` | шапка, плашка беды и содержимое — наша сборка (`Content` Carbon — только `<main>`) |
 | `SurfaceProvider` | область одной главной кнопки — наше правило П5 |
 | `BottomBar` | липкий низ страницы (у Carbon — только футеры в ibm-products) |
@@ -167,9 +174,10 @@ Carbon, которые не нужны, не сделаны; сделанные 
 | Облик и анатомия: каждая история × светлая и тёмная × 390 и 1280 против эталона; поля, роль заголовка, угол и метка — по реестру; текст, углы и высоты контролов — только из шкал | `react/visual/run.mjs` (`npm run test:visual`), эталоны `react/visual/baseline/` | `__tests__/visual.test.ts`: кадр со сдвигом на 1 px, снимок с полями 12 вместо 16 |
 | Контраст: текст ≥ 4,5 : 1 (и на заливке статуса), знаки, границы контролов, фокус и ряды данных ≥ 3 : 1 — обе темы | `lib/contrast.mjs`, `contrast.test.ts` | пара светло-серого текста на белом |
 | Форма ролей, шкал и матрицы облика — закрытые списки | `tokens.schema.json`, `matrix.schema.json`, `schemas.test.ts` | `__tests__/fixtures/schemas/*/invalid` |
-| Одна `kind="primary"` на поверхность и в наборе; опасное (`danger…`) не в одном `ButtonSet` с главной; в строке списка — только `kind="ghost"`; на лице `ExpandableTile` — заголовок и ≤ 3 фактов, раскрытие ≤ 2 уровней; одна липкая полоса на страницу; шагов — от трёх | сами компоненты (`rule()` бросает в разработке), тесты `react/src/__tests__` | `elements.test.tsx`: вторая главная на странице, `danger` рядом с главной, не-ghost в строке — красные |
+| Одна `kind="primary"` на поверхность и в наборе; опасное (`danger…`) не в одном `ButtonSet` с главной; в строке — одно видимое действие, малое с рамкой и значком (Б4); плитка в плитке (А2); фильтр в теле колонки (В4); клавиша без `ShortcutProvider` и без слова (Е1, Е2); состояние пункта левой панели без слова (Д2); на лице `ExpandableTile` — заголовок и ≤ 3 фактов, раскрытие ≤ 2 уровней; одна липкая полоса на страницу; шагов — от трёх | сами компоненты (`rule()` бросает в разработке), тесты `react/src/__tests__` | `elements.test.tsx`: вторая главная на странице, `danger` рядом с главной, второе действие и действие без значка в строке — красные; `places.test.tsx`: коробка в коробке, фильтр в теле колонки, клавиша без списка и без слова, пункт без слова, поле без края, ссылка без черты |
 | История на каждое обещанное состояние, теги состояний — из `matrix.yaml`; a11y axe в обеих темах | `rules.test.tsx`, `a11y.test.tsx` | — |
 | Продукт: экраны только на полке `Экраны/SCR-NN …`; своего компонента с именем компонента ДС нет; новое нарушение «только роли» — красное, старое — долг | `lint/principles.mjs --kind product --base origin/main` в `check` продукта | `principles.test.ts` |
+| Продукт: облик экрана — только компонентами ДС: своя поверхность (`bg-surface`, `rounded-surface`, `shadow-*` — А3), своя черта (`underline` — Б3), знаки-символы ← → ↗ ↳ ✦ ✗ ⚠ и эмодзи (Б5) — новое красное, старое — долг | `lint/principles.mjs` проверка «облик» | `principles.test.ts`: белая коробка в рамке, «Отправить ↗», 🔴 |
 | Ширины: каждая история `Экраны/SCR-NN …` на 360 · 1024 · 1280 · 1920 — страница не шире окна, текст не за краем, самая тяжёлая роль продукта обязана быть среди историй | `lint/widths.mjs` (`design widths`) в CI продукта, `__tests__/widths.test.ts` | экран шире окна, текст за левым краем, история не отрисовалась |
 
 ## Правила словами (машина не держит)

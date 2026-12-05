@@ -2,6 +2,7 @@ import { useState, type ReactNode } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { accounts, allWorking, many, projects, STATUS_WORD, type ProjectRow } from '../stories/fixtures'
 import { Button } from './Button'
+import { Renew } from '../lib/icons.gen'
 import { DataTable, DataTableSkeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow, type DataTableHeader } from './DataTable'
 import { IconIndicator } from './IconIndicator'
 import { Pagination } from './Pagination'
@@ -46,7 +47,7 @@ function Projects({ rows = projects, selected }: { rows?: ProjectRow[]; selected
                   ))}
                   <TableCell className="text-end">
                     {failed.has(row.id) && (
-                      <Button kind="ghost" size="sm">
+                      <Button kind="secondary" size="sm" renderIcon={Renew}>
                         Починить
                       </Button>
                     )}

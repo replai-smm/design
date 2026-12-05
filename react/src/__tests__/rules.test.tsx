@@ -1,6 +1,6 @@
 /**
  * Сторожа пакета: истории на каждое обещанное состояние (П12), теги состояний — только из матрицы облика; только роли
- * и шкалы в исходниках и историях; движение — токенами, раскрытие и выезд — 0,6 с без прыжка; классы тонов — те же
+ * и шкалы в исходниках и историях; движение — токенами, раскрытие и выезд — 240 мс без прыжка; классы тонов — те же
  * роли, что в словаре тонов tokens.json.
  */
 import { describe, it, expect } from 'vitest'
@@ -58,6 +58,8 @@ const PROMISED: Record<string, string[]> = {
   'Search.stories.tsx': ['обычное'],
   'Form.stories.tsx': ['обычное', 'ошибка'],
   'Tile.stories.tsx': ['обычное'],
+  'AILabel.stories.tsx': ['обычное'],
+  'Shortcuts.stories.tsx': ['обычное'],
   'ExpandableTile.stories.tsx': ['обычное'],
   'StatTile.stories.tsx': ['обычное'],
   'InlineNotification.stories.tsx': ['обычное', 'ошибка'],
@@ -141,7 +143,7 @@ describe('только роли и шкалы', () => {
   })
 })
 
-describe('движение: 110 мс и 0,6 с, без прыжка', () => {
+describe('движение: 110 мс и 240 мс (Carbon productive), без прыжка', () => {
   const css = read('src/ds.css')
   const tsx = files('src/components').filter((f) => !f.includes('.stories.')).map(read).join('\n')
 
@@ -153,9 +155,9 @@ describe('движение: 110 мс и 0,6 с, без прыжка', () => {
     expect(tsx).not.toMatch(/\btransition-all\b/)
   })
 
-  it('раскрытие и выезд — 0,6 с; раскрытие — переходом высоты сетки; анимируется только сдвиг, поворот и прозрачность', () => {
+  it('раскрытие и выезд — 240 мс; раскрытие — переходом высоты сетки; анимируется только сдвиг, поворот и прозрачность', () => {
     expect(css).toMatch(/\.ds-expand \{[^}]*transition: grid-template-rows var\(--ds-motion-move\) var\(--ds-ease\)/)
-    expect(read('../dist/tokens.css')).toContain('--ds-motion-move: 600ms;')
+    expect(read('../dist/tokens.css')).toContain('--ds-motion-move: 240ms;')
     const keyframes = [...css.matchAll(/@keyframes [\w-]+ \{([\s\S]*?)\n\}/g)].map((m) => m[1])
     for (const k of keyframes) expect(k.replace(/\b(?:from|to|transform|opacity)\b|[{}:;\s\d%().-]|translate[XY]|rotate|deg|var|--[\w-]+/g, '')).toBe('')
   })

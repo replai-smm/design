@@ -21,8 +21,6 @@
       "required": [
         "canvas",
         "surface",
-        "field",
-        "layer",
         "inverse",
         "inverse-hover",
         "fg",
@@ -60,12 +58,6 @@
       ],
       "properties": {
         "canvas": {
-          "$ref": "#/$defs/color"
-        },
-        "field": {
-          "$ref": "#/$defs/color"
-        },
-        "layer": {
           "$ref": "#/$defs/color"
         },
         "surface": {
@@ -241,8 +233,6 @@
       "enum": [
         "canvas",
         "surface",
-        "field",
-        "layer",
         "inverse",
         "inverse-hover",
         "fg",
@@ -547,11 +537,13 @@
             "rail",
             "hint",
             "narrow",
+            "list",
             "popup",
             "form",
             "panel",
             "wide",
-            "window"
+            "window",
+            "page"
           ],
           "properties": {
             "number": {
@@ -564,6 +556,9 @@
               "$ref": "#/$defs/space"
             },
             "narrow": {
+              "$ref": "#/$defs/space"
+            },
+            "list": {
               "$ref": "#/$defs/space"
             },
             "popup": {
@@ -579,6 +574,9 @@
               "$ref": "#/$defs/space"
             },
             "window": {
+              "$ref": "#/$defs/space"
+            },
+            "page": {
               "$ref": "#/$defs/space"
             }
           }
@@ -709,7 +707,7 @@
               ],
               "properties": {
                 "value": {
-                  "const": "600ms"
+                  "const": "240ms"
                 },
                 "role": {
                   "$ref": "#/$defs/word"

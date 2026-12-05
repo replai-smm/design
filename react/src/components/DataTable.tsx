@@ -14,7 +14,7 @@ import { createContext, forwardRef, useContext, useId, useMemo, useState, type H
 import { FOCUS } from '../lib/anatomy'
 import { cx } from '../lib/cx'
 import { SORT_STATES, type DataTableSortState, type Size } from '../lib/vocab'
-import { RowContext } from './Button'
+import { RowActions } from './Button'
 import { Icon } from './Icon'
 import { SkeletonPlaceholder, SkeletonText } from './SkeletonText'
 
@@ -225,12 +225,12 @@ export interface TableRowProps extends HTMLAttributes<HTMLTableRowElement> {
   isSelected?: boolean
 }
 
-/** Строка таблицы (Carbon: TableRow): в ней кнопки только `kind="ghost"`. */
+/** Строка таблицы (Carbon: TableRow): одно видимое действие — малая с рамкой и значком, остальное — меню «⋯» (Б4). */
 export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(function TableRow({ isSelected, className, children, ...rest }, ref) {
   const head = useContext(HeadContext)
   return (
     <tr ref={ref} data-slot="table-row" data-selected={isSelected || undefined} className={cx('border-b border-line', !head && 'last:border-b-0', isSelected ? 'bg-selected' : head ? 'bg-canvas' : 'bg-surface', className)} {...rest}>
-      <RowContext.Provider value>{children}</RowContext.Provider>
+      <RowActions>{children}</RowActions>
     </tr>
   )
 })

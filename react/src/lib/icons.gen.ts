@@ -17,6 +17,8 @@ export const ICONS = {
   "renew": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M12,10H6.78A11,11,0,0,1,27,16h2A13,13,0,0,0,6,7.68V4H4v8h8Z"}],["path",{"d":"M20,22h5.22A11,11,0,0,1,5,16H3a13,13,0,0,0,23,8.32V28h2V20H20Z"}]]},
   "trash-can": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M12 12H14V24H12z"}],["path",{"d":"M18 12H20V24H18z"}],["path",{"d":"M4,6V8H6V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V8h2V6ZM8,28V8H24V28Z"}],["path",{"d":"M12 2H20V4H12z"}]]},
   "user-multiple": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M30,30H28V25a5.0057,5.0057,0,0,0-5-5V18a7.0078,7.0078,0,0,1,7,7Z"}],["path",{"d":"M22,30H20V25a5.0059,5.0059,0,0,0-5-5H9a5.0059,5.0059,0,0,0-5,5v5H2V25a7.0082,7.0082,0,0,1,7-7h6a7.0082,7.0082,0,0,1,7,7Z"}],["path",{"d":"M20,2V4a5,5,0,0,1,0,10v2A7,7,0,0,0,20,2Z"}],["path",{"d":"M12,4A5,5,0,1,1,7,9a5,5,0,0,1,5-5m0-2a7,7,0,1,0,7,7A7,7,0,0,0,12,2Z"}]]},
+  "undo": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M20,10H7.8149l3.5874-3.5859L10,5,4,11,10,17l1.4023-1.4146L7.8179,12H20a6,6,0,0,1,0,12H12v2h8a8,8,0,0,0,0-16Z"}]]},
+  "keyboard": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M28,26H4a2,2,0,0,1-2-2V10A2,2,0,0,1,4,8H28a2,2,0,0,1,2,2V24A2,2,0,0,1,28,26ZM4,10V24H28V10Z"}],["path",{"d":"M10 20H21V22H10z"}],["path",{"d":"M6 12H8V14H6z"}],["path",{"d":"M10 12H12V14H10z"}],["path",{"d":"M14 12H16V14H14z"}],["path",{"d":"M18 12H20V14H18z"}],["path",{"d":"M6 20H8V22H6z"}],["path",{"d":"M6 16H8V18H6z"}],["path",{"d":"M10 16H12V18H10z"}],["path",{"d":"M14 16H16V18H14z"}],["path",{"d":"M22 12H26V14H22z"}],["path",{"d":"M22 16H26V18H22z"}],["path",{"d":"M18 16H20V18H18z"}],["path",{"d":"M23 20H26V22H23z"}]]},
   "arrow-up": {"viewBox":"0 0 16 16","parts":[["path",{"d":"M3.7 6.7 7.5 2.9 7.5 15 8.5 15 8.5 2.9 12.3 6.7 13 6 8 1 3 6z"}]]},
   "caret-down": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M24 12 16 22 8 12z"}]]},
   "caret-left": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M20 24 10 16 20 8z"}]]},
@@ -90,6 +92,8 @@ export const Launch = icon("launch", 'Launch')
 export const Renew = icon("renew", 'Renew')
 export const TrashCan = icon("trash-can", 'TrashCan')
 export const UserMultiple = icon("user-multiple", 'UserMultiple')
+export const Undo = icon("undo", 'Undo')
+export const Keyboard = icon("keyboard", 'Keyboard')
 export const ArrowUp = icon("arrow-up", 'ArrowUp')
 export const CaretDown = icon("caret-down", 'CaretDown')
 export const CaretLeft = icon("caret-left", 'CaretLeft')

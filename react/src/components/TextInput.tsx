@@ -65,17 +65,18 @@ export function checkFieldSize(size: Size | undefined, allowed: readonly Size[] 
 }
 
 /** Рамка поля — общая для ввода, выбора, числа, поиска и выбора с поиском. `within` — фокус внутри (поле с кнопками). */
-export function fieldBox({ invalid, disabled, readOnly, within, size }: { invalid?: boolean; disabled?: boolean; readOnly?: boolean; within?: boolean; size?: Size }) {
+export function fieldBox({ invalid, warn, disabled, readOnly, within, size }: { invalid?: boolean; warn?: boolean; disabled?: boolean; readOnly?: boolean; within?: boolean; size?: Size }) {
   return cx(
-    // Carbon: поле залито цветом слоя, линия только снизу — рамки со всех сторон нет (README «Поле»)
-    'w-full min-w-0 rounded-t-control rounded-b-none border-0 border-b bg-field text-body text-fg placeholder:text-fg-muted',
+    // Поле — белое, рамка со всех четырёх сторон (слово Саши 05.12, README «Расходится с Carbon»). Рамка несёт состояние
+    // цветом: ошибка — «опасно», предупреждение — «внимание», фокус — синий; знак и слово под полем остаются (цвет не один).
+    'w-full min-w-0 rounded-control border bg-surface text-body text-fg placeholder:text-fg-muted',
     FAST,
     fieldHeight(size),
-    readOnly ? 'border-line' : invalid ? 'border-danger' : 'border-line-strong',
+    readOnly ? 'border-line' : invalid ? 'border-danger' : warn ? 'border-warning' : 'border-line-strong',
     disabled && 'cursor-not-allowed border-line text-fg-disabled',
     within
-      ? 'focus-within:outline-2 focus-within:-outline-offset-2 focus-within:outline-accent'
-      : 'focus:outline-2 focus:-outline-offset-2 focus:outline-accent',
+      ? 'focus-within:border-accent focus-within:outline-1 focus-within:-outline-offset-2 focus-within:outline-accent'
+      : 'focus:border-accent focus:outline-1 focus:-outline-offset-2 focus:outline-accent',
   )
 }
 
@@ -203,7 +204,7 @@ export const TextInput = forwardRef<HTMLInputElement, TextInputProps>(function T
         readOnly={readOnly}
         {...fieldAria(ids, messages, state)}
         {...rest}
-        className={cx(fieldBox({ invalid: state.invalid, disabled, readOnly, size }), 'px-compact')}
+        className={cx(fieldBox({ invalid: state.invalid, warn: state.warn, disabled, readOnly, size }), 'px-compact')}
       />
     </FieldShell>
   )
@@ -234,7 +235,7 @@ export const PasswordInput = forwardRef<HTMLInputElement, PasswordInputProps>(fu
   const Eye = shown ? ViewOff : View
   return (
     <FieldShell slot="password-input" ids={ids} label={labelText} hideLabel={hideLabel} disabled={disabled} readOnly={readOnly} className={className} inline={inline} unit={unit} {...messages}>
-      <div className={cx(fieldBox({ invalid: state.invalid, disabled, readOnly, within: true, size }), 'flex items-stretch overflow-hidden')}>
+      <div className={cx(fieldBox({ invalid: state.invalid, warn: state.warn, disabled, readOnly, within: true, size }), 'flex items-stretch overflow-hidden')}>
         <input
           ref={ref}
           id={ids.id}
@@ -293,7 +294,7 @@ export const TextArea = forwardRef<HTMLTextAreaElement, TextAreaProps>(function 
         readOnly={readOnly}
         {...fieldAria(ids, messages, state)}
         {...rest}
-        className={cx(fieldBox({ invalid: state.invalid, disabled, readOnly }), 'block resize-y px-compact py-items')}
+        className={cx(fieldBox({ invalid: state.invalid, warn: state.warn, disabled, readOnly }), 'block resize-y px-compact py-items')}
       />
     </FieldShell>
   )

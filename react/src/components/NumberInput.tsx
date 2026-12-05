@@ -90,7 +90,7 @@ export const NumberInput = forwardRef<HTMLInputElement, NumberInputProps>(functi
 
   return (
     <FieldShell slot="number-input" ids={ids} label={label} hideLabel={hideLabel} disabled={disabled} readOnly={readOnly} className={className} inline={inline} unit={unit} narrow={inline} {...messages}>
-      <div className={cx(fieldBox({ invalid: state.invalid, disabled, readOnly, within: true, size }), 'flex items-stretch overflow-hidden')}>
+      <div className={cx(fieldBox({ invalid: state.invalid, warn: state.warn, disabled, readOnly, within: true, size }), 'flex items-stretch overflow-hidden')}>
         <input
           ref={ref}
           id={ids.id}

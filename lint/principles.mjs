@@ -146,6 +146,27 @@ const show = (repo, ref, path) => {
 }
 
 /** Файлы для проверки: [{ path, was }] — was — путь на базе (null — файла не было). */
+/**
+ * Облик экрана — только компонентами ДС: своя поверхность (фон поверхности, угол поверхности, тень — А3), своя черта
+ * (подчёркнутое не через `Link` — Б3) и знаки-символы вместо значков (стрелки, крестик, блёстка, эмодзи — Б5) краснеют.
+ * Строки комментариев не смотрит: правило — про то, что видит человек.
+ */
+const LOOK = [
+  { rule: 'поверхность', re: /(?<![\w-])(?:bg-surface|rounded-surface|shadow(?:-\w+)+)(?![\w-])/g, say: 'своя поверхность на экране (А3): фон, угол и тень даёт компонент ДС (Tile, ContainedList, ThreeColumn…)' },
+  { rule: 'черта', re: /(?<![\w-])underline(?![\w-])/g, say: 'своя черта (Б3): подчёркнут только переход — `Link` из ДС; действие — `Button`' },
+  { rule: 'знаки', re: /[←→↗↳✦✗⚠]|\p{Extended_Pictographic}/gu, say: 'знак-символ (Б5): знак — только значком ДС (`renderIcon`, `Icon`)' },
+]
+const COMMENT = /^\s*(\/\/|\/?\*)/
+
+export function lookProblems(text) {
+  const out = []
+  text.split('\n').forEach((l, i) => {
+    if (COMMENT.test(l)) return
+    for (const k of LOOK) for (const m of l.matchAll(k.re)) out.push({ line: i + 1, rule: k.rule, value: m[0], say: k.say })
+  })
+  return out
+}
+
 export function changed(repo, base, roots) {
   const mb = git(repo, ['merge-base', base, 'HEAD']).trim()
   const out = new Map()
@@ -235,6 +256,14 @@ export function check({ repo, kind, roots, base, strict, names = dsNames(), path
       }
     }
 
+    if (kind !== 'ds' && ui && !story && CODE.test(e.path)) {
+      const now = lookProblems(text)
+      const fresh = mode === 'ratchet' ? (old === null ? now : added(now, lookProblems(old))) : now
+      const hard = mode === 'strict' || mode === 'ratchet'
+      for (const f of fresh) put(hard, { file: e.path, line: f.line, check: 'облик', text: `${f.say}: «${f.value}»` })
+      if (mode === 'ratchet' && now.length > fresh.length) warn.push({ file: e.path, line: 1, check: 'облик', text: `долг: ${now.length - fresh.length} старых нарушений облика (поверхность, черта, знаки) в этом файле` })
+    }
+
     if (kind !== 'ds' && ui && CODE.test(e.path)) {
       const had = new Set(mode === 'ratchet' && old !== null ? deepImports(old, paths).map((d) => d.spec) : [])
       for (const d of deepImports(text, paths)) {
@@ -275,7 +304,7 @@ function main(argv) {
   r.block.forEach(say)
   if (r.warn.length) console.log(r.mode === 'report' ? 'Нарушения (отчёт, без базы правку не держит):' : 'Долг (не держит):')
   r.warn.forEach(say)
-  const by = (l) => ['полки', 'токены', 'свои', 'импорт'].map((c) => `${c} ${l.filter((x) => x.check === c).length}`).join(' · ')
+  const by = (l) => ['полки', 'токены', 'свои', 'импорт', 'облик'].map((c) => `${c} ${l.filter((x) => x.check === c).length}`).join(' · ')
   console.log(
     r.block.length
       ? `✗ дизайн-система: новое нарушение (${by(r.block)}); долг ${r.warn.length}. Правила — README.md пакета @replai-smm/design`

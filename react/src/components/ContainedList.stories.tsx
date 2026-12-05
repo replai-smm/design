@@ -1,22 +1,17 @@
 import { useState } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { allWorking, many, projects, type ProjectRow } from '../stories/fixtures'
-import { Add, Close } from '../lib/icons.gen'
-import { Button, IconButton } from './Button'
-import { ContainedList, ContainedListItem } from './ContainedList'
+import { Add, Undo } from '../lib/icons.gen'
+import { Button } from './Button'
+import { ContainedList, ContainedListGroup, ContainedListItem } from './ContainedList'
+import { OverflowMenu, OverflowMenuItem } from './OverflowMenu'
 import { SkeletonText } from './SkeletonText'
 import { StateView } from './StateView'
 
-const line = (r: ProjectRow) => (
-  <span className="flex min-w-0 flex-col gap-tight">
-    <span className="truncate text-fg">{r.name}</span>
-    <span className="truncate text-caption text-fg-muted">
-      {r.team} · {r.reason}
-    </span>
-  </span>
-)
-
-/** Проекты: подпись и «Добавить» у неё, строка — кнопка во всю ширину, открытая — `aria-current`. */
+/**
+ * Проекты: подпись и «Добавить» у неё; у строки три места — заголовок (имя), сведения (команда) и текст (причина); строка —
+ * кнопка во всю ширину, открытая — `aria-current`; одно видимое действие с рамкой и значком, остальное — в меню «⋯».
+ */
 function Projects({ rows = projects, selected }: { rows?: ProjectRow[]; selected?: string }) {
   return (
     <ContainedList
@@ -33,13 +28,21 @@ function Projects({ rows = projects, selected }: { rows?: ProjectRow[]; selected
           key={r.id}
           onClick={() => {}}
           aria-current={r.id === selected || undefined}
+          title={r.name}
+          meta={r.team}
           action={
-            <IconButton kind="ghost" size="sm" label={`Убрать «${r.name}»`}>
-              <Close />
-            </IconButton>
+            <>
+              <Button kind="secondary" size="sm" renderIcon={Undo} aria-label={`Вернуть в работу: ${r.name}`}>
+                Вернуть в работу
+              </Button>
+              <OverflowMenu iconDescription={`Ещё: ${r.name}`} flipped>
+                <OverflowMenuItem itemText="Переименовать" />
+                <OverflowMenuItem itemText="Удалить" isDelete hasDivider />
+              </OverflowMenu>
+            </>
           }
         >
-          {line(r)}
+          <span className="block truncate">{r.reason}</span>
         </ContainedListItem>
       ))}
     </ContainedList>
@@ -57,6 +60,30 @@ type S = StoryObj<typeof meta>
 export const Обычное: S = {}
 /** Открытая строка — «выбрано» и aria-current (её карточка видна рядом). */
 export const Выбрана: S = { args: { selected: 'p6' } }
+/** Группы в одном списке (А4): заголовок на утопленной полосе с числом, свёрнутая группа — только заголовок; прокрутка одна. */
+export const Группы: S = {
+  render: function Groups() {
+    const [open, setOpen] = useState('a')
+    const half = Math.ceil(projects.length / 2)
+    const parts = [
+      { key: 'a', label: 'Ждут решения', rows: projects.slice(0, half) },
+      { key: 'b', label: 'Остальные', rows: projects.slice(half) },
+    ]
+    return (
+      <ContainedList label="Проекты" className="max-w-wide">
+        {parts.map((g) => (
+          <ContainedListGroup key={g.key} label={g.label} count={g.rows.length} expanded={open === g.key} onToggle={() => setOpen(open === g.key ? '' : g.key)}>
+            {g.rows.map((r) => (
+              <ContainedListItem key={r.id} onClick={() => {}} title={r.name} meta={r.team}>
+                <span className="block truncate">{r.reason}</span>
+              </ContainedListItem>
+            ))}
+          </ContainedListGroup>
+        ))}
+      </ContainedList>
+    )
+  },
+}
 /** Загрузка — скелет строк той же высоты; `aria-busy` — у области, которая грузит. */
 export const Загрузка: S = {
   tags: ['state:загрузка'],

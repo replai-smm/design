@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Menu } from '../lib/icons.gen'
 import { Button, IconButton } from './Button'
 import { Heading } from './Heading'
-import { Column, Grid, Inline, Page, PageHeader, Section, Stack } from './layout'
+import { Column, Grid, Inline, Page, PageColumn, PageHeader, Section, Stack } from './layout'
 import { Tab, TabList, Tabs } from './Tabs'
 import { Tile } from './Tile'
 
@@ -78,5 +78,23 @@ export const СВкладками: S = {
       />
     ),
     children: <p className="m-0 text-body text-fg-muted">Содержимое выбранной вкладки.</p>,
+  },
+}
+
+/** Колонка окна (672): по центру области или у края сетки на линии заголовка — до выбора хозяина оба вида. */
+export const КолонкаОкна: S = {
+  args: {
+    header: <PageHeader title="Проекты" subtitle="Все проекты команды." />,
+    children: (
+      <Stack gap={6}>
+        {(['center', 'start'] as const).map((a) => (
+          <PageColumn key={a} align={a}>
+            <Tile>
+              <p className="m-0 text-body">Колонка: {a === 'center' ? 'по центру' : 'у края сетки'}</p>
+            </Tile>
+          </PageColumn>
+        ))}
+      </Stack>
+    ),
   },
 }

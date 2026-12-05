@@ -9,13 +9,19 @@
  *   первый пункт и держит Tab внутри, закрытая — возвращает фокус туда, откуда её открыли. `HeaderMenuButton isCollapsible` в шапке
  *   прячется там, где панель постоянна. Имена пунктов уходят в панель, а не распирают шапку.
  * - `SideNavLink` — пункт: ссылка (`href`) или действие (`onClick`, без `href` — `<button>`); открытый — `isActive` (`aria-current`).
+ *   `status` — знак состояния и слово справа от имени (Д1: знак — из словаря `IconIndicator`, цвет никогда не один);
+ *   `panelExpanded` — пункт открывает панель поверх экрана, а не раздел (`aria-expanded`).
+ * - `SideNavPanel` — панель поверх экрана у правого края левой панели (Д1): «что где происходит» без перехода. Esc, «Закрыть» и
+ *   нажатие мимо закрывают (`onClose`); строки внутри ведут дальше сами.
  * - `SkipToContent` — первая ссылка страницы: «Перейти к основному содержимому» (WCAG 2.4.1). Переводит фокус сама, адрес не
  *   меняет: при роутере на хэше (`#/раздел`) переход по `#main-content` увёл бы на неизвестный маршрут.
  * Точка перелома — `lg` Tailwind (1024), одна на ДС (у Carbon 1056). Размер шапки — 48 px (`touch`), как цель пальца.
  */
 import { forwardRef, useEffect, useRef, type AnchorHTMLAttributes, type ButtonHTMLAttributes, type ElementType, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
 import { FAST, FOCUS } from '../lib/anatomy'
-import { cx } from '../lib/cx'
+import { cx, rule } from '../lib/cx'
+import { ICON_INDICATOR, ICON_INDICATOR_KINDS, type IconIndicatorKind } from '../lib/vocab'
+import { Icon } from './Icon'
 import { Close, Menu } from '../lib/icons.gen'
 import { IconButton } from './Button'
 
@@ -214,6 +220,10 @@ export interface SideNavLinkProps {
   /** Значок перед словом — компонент (`renderIcon={Add}`). */
   renderIcon?: ElementType
   onClick?(event: MouseEvent<HTMLElement>): void
+  /** Состояние раздела — знак и слово справа (расширение сверх Carbon): «Сбой», «В порядке». */
+  status?: { kind: IconIndicatorKind; label: string }
+  /** Пункт открывает `SideNavPanel`: открыта ли она сейчас (`aria-expanded`); без него пункт — переход. */
+  panelExpanded?: boolean
   children?: ReactNode
   className?: string
 }
@@ -221,12 +231,21 @@ export interface SideNavLinkProps {
 const LINK = `flex min-h-touch w-full min-w-0 cursor-pointer items-center gap-items rounded-control px-compact text-start text-body text-fg no-underline hover:bg-hover ${FAST} ${FOCUS} lg:min-h-control`
 
 /** Пункт левой панели (Carbon: SideNavLink): ссылка или действие; число или метка — ребёнком после слова. */
-export function SideNavLink({ href, isActive = false, renderIcon: RenderIcon, onClick, children, className }: SideNavLinkProps) {
-  const cls = cx(LINK, isActive && 'ds-selected-bar bg-selected font-semibold', className)
+export function SideNavLink({ href, isActive = false, renderIcon: RenderIcon, onClick, status, panelExpanded, children, className }: SideNavLinkProps) {
+  rule(!status || (ICON_INDICATOR_KINDS.includes(status.kind) && Boolean(status.label)), 'состояние пункта — вид из словаря IconIndicator и слово (Д2): цвет никогда не один')
+  rule(panelExpanded === undefined || href === undefined, 'пункт с панелью — действие (onClick), а не переход по адресу')
+  const cls = cx(LINK, (isActive || panelExpanded) && 'ds-selected-bar bg-selected font-semibold', className)
+  const look = status ? ICON_INDICATOR[status.kind] : null
   const body = (
     <>
       {RenderIcon && <RenderIcon aria-hidden="true" className="size-icon shrink-0" />}
       {children}
+      {status && look && (
+        <span data-part="status" data-kind={status.kind} className="ml-auto inline-flex shrink-0 items-center gap-tight text-caption font-normal text-fg-muted">
+          <Icon name={look.icon} className={look.mark} />
+          {status.label}
+        </span>
+      )}
     </>
   )
   return (
@@ -236,11 +255,64 @@ export function SideNavLink({ href, isActive = false, renderIcon: RenderIcon, on
           {body}
         </a>
       ) : (
-        <button type="button" onClick={onClick} aria-current={isActive ? 'page' : undefined} className={cls}>
+        <button type="button" onClick={onClick} aria-current={isActive ? 'page' : undefined} aria-expanded={panelExpanded} className={cls}>
           {body}
         </button>
       )}
     </li>
+  )
+}
+
+export interface SideNavPanelProps extends Omit<HTMLAttributes<HTMLElement>, 'aria-label' | 'title'> {
+  /** Заголовок панели — и имя для читалки. */
+  title: string
+  /** Панель открыта; закрытой в странице нет вовсе. */
+  expanded?: boolean
+  /** Esc, «Закрыть» и нажатие мимо панели и мимо левой панели. */
+  onClose(): void
+  children?: ReactNode
+}
+
+/**
+ * Панель поверх экрана у левой панели (расширение сверх Carbon, Д1): открывается пунктом `SideNavLink panelExpanded`,
+ * экран под ней остаётся на месте. Ширина — колонка `panel`; на телефоне — во всю ширину под шапкой.
+ */
+export function SideNavPanel({ title, expanded = false, onClose, className, children, ...rest }: SideNavPanelProps) {
+  const box = useRef<HTMLElement | null>(null)
+  useEffect(() => {
+    if (!expanded) return
+    const away = (e: PointerEvent) => {
+      const t = e.target as Element | null
+      if (!t || box.current?.contains(t) || t.closest?.('[data-slot="side-nav"]')) return
+      onClose()
+    }
+    const esc = (e: globalThis.KeyboardEvent) => {
+      if (e.key === 'Escape') onClose()
+    }
+    document.addEventListener('pointerdown', away)
+    document.addEventListener('keydown', esc)
+    return () => {
+      document.removeEventListener('pointerdown', away)
+      document.removeEventListener('keydown', esc)
+    }
+  }, [expanded, onClose])
+  if (!expanded) return null
+  return (
+    <section
+      ref={box}
+      data-slot="side-nav-panel"
+      aria-label={title}
+      className={cx('fixed bottom-0 left-0 top-touch z-30 flex w-full flex-col border-r border-line bg-surface shadow-overlay ds-beside-nav lg:w-panel', className)}
+      {...rest}
+    >
+      <div className="flex shrink-0 items-center justify-between gap-items border-b border-line py-tight pr-tight pl-blocks">
+        <h2 className="m-0 min-w-0 truncate text-heading text-fg">{title}</h2>
+        <IconButton kind="ghost" size="md" label="Закрыть" onClick={onClose}>
+          <Close />
+        </IconButton>
+      </div>
+      <div className="relative min-h-0 flex-1 overflow-y-auto">{children}</div>
+    </section>
   )
 }
 

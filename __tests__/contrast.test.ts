@@ -40,3 +40,13 @@ describe('пары ролей', () => {
     expect(checkAll(bad).some((r) => !r.ok && r.fg === 'fg-muted' && r.theme === 'light')).toBe(true)
   })
 })
+
+describe('А5: полоса выбранного', () => {
+  it('полоса на выбранной строке — под проверкой ≥ 3 : 1 в обеих темах; приманка — бледная полоса', () => {
+    expect(pairsFor(tokens).some((p) => p.fg === 'inverse' && p.bg === 'selected' && p.min === NON_TEXT)).toBe(true)
+    const pale = structuredClone(tokens)
+    pale.colors.inverse = { ...pale.colors.inverse, light: '#d0d0d0', dark: '#3a3a3a' }
+    const bad = checkAll(pale).filter((r: any) => !r.ok && r.fg === 'inverse' && r.bg === 'selected')
+    expect(bad.map((r: any) => r.theme).sort()).toEqual(expect.arrayContaining(['dark', 'light']))
+  })
+})

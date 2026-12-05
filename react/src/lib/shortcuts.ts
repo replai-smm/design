@@ -1,0 +1,49 @@
+/**
+ * Клавиши действий (Е1): одно место, где клавиша задаётся, работает и попадает в список «?». Задаёт её действие
+ * (`Button shortcut`) или экран без кнопки (`useShortcut` — «J — следующая строка»). Показанная клавиша обязана работать:
+ * без `ShortcutProvider` — ошибка в разработке.
+ */
+import { createContext, useContext, useEffect, useId, useRef } from 'react'
+import { rule } from './cx'
+
+export interface Shortcut {
+  id: string
+  /** Клавиши по порядку нажатия: ['J'], ['Ctrl', 'Enter']. Ctrl — это и Cmd на Mac. */
+  keys: string[]
+  /** Что сделает клавиша — словом: «Следующая задача», «Отправить». */
+  label: string
+  run: () => void
+}
+
+export interface ShortcutRegistry {
+  add(s: Shortcut): () => void
+}
+
+export const ShortcutContext = createContext<ShortcutRegistry | null>(null)
+
+/** Совпало ли нажатие с клавишами: модификаторы — точно, главная — без учёта регистра и раскладки (по коду клавиши). */
+export function matches(keys: string[], e: KeyboardEvent): boolean {
+  const mods = new Set(keys.slice(0, -1).map((k) => k.toLowerCase()))
+  const main = keys[keys.length - 1]!.toLowerCase()
+  if (mods.has('ctrl') !== (e.ctrlKey || e.metaKey)) return false
+  if (mods.has('shift') !== e.shiftKey) return false
+  if (mods.has('alt') !== e.altKey) return false
+  const pressed = e.key.toLowerCase()
+  const code = e.code.toLowerCase()
+  return pressed === main || code === `key${main}` || code === main
+}
+
+/** Задать клавишу действию: работает, пока компонент на экране и `enabled`. */
+export function useShortcut(keys: string[] | undefined, label: string, run: () => void, enabled = true): void {
+  const registry = useContext(ShortcutContext)
+  const id = useId()
+  const latest = useRef(run)
+  latest.current = run
+  rule(!keys || registry !== null, `клавиша «${keys?.join('+')}» без ShortcutProvider: показанная клавиша обязана работать и быть в списке «?» (Е1)`)
+  rule(!keys || Boolean(label), 'у клавиши нет слова: подсказка говорит, что сделает клавиша (Е2)')
+  const chord = keys?.join('+')
+  useEffect(() => {
+    if (!chord || !registry || !enabled) return
+    return registry.add({ id, keys: chord.split('+'), label, run: () => latest.current() })
+  }, [registry, chord, label, enabled, id])
+}

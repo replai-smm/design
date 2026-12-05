@@ -128,7 +128,7 @@ describe('кнопки: одна главная (П5), опасное не ря�
     ).toThrow(/внутри другого набора/)
   })
 
-  it('приманка: в строке списка набор — ошибка, любой вид кроме ghost — ошибка, ghost — можно', () => {
+  it('приманка Б4: в строке одно видимое действие — малая с рамкой и значком; без значка, другой вид, вторая на виду — ошибка', () => {
     quiet()
     const t = (action: React.ReactNode) =>
       render(
@@ -137,17 +137,44 @@ describe('кнопки: одна главная (П5), опасное не ря�
         </ContainedList>,
       )
     expect(() => t(<ButtonSet />)).toThrow(/в строке списка нет набора/)
-    expect(() => t(<Button>x</Button>)).toThrow(/только kind="ghost"/)
-    expect(() => t(<Button kind="secondary">x</Button>)).toThrow(/только kind="ghost"/)
-    expect(() => t(<Button kind="danger--ghost">x</Button>)).toThrow(/только kind="ghost"/)
+    expect(() => t(<Button>x</Button>)).toThrow(/малая кнопка с рамкой/)
+    expect(() => t(<Button kind="ghost" size="sm" renderIcon={Close}>Убрать</Button>)).toThrow(/малая кнопка с рамкой/)
+    expect(() => t(<Button kind="secondary" size="sm">Убрать</Button>)).toThrow(/без значка/)
+    expect(() => t(<Button kind="secondary" renderIcon={Close}>Убрать</Button>)).toThrow(/малая кнопка с рамкой/)
     expect(() =>
       t(
         <IconButton kind="secondary" label="Убрать">
           <Close />
         </IconButton>,
       ),
-    ).toThrow(/только kind="ghost"/)
-    expect(() => t(<Button kind="ghost">Починить</Button>)).not.toThrow()
+    ).toThrow(/только меню/)
+    expect(() =>
+      t(
+        <>
+          <Button kind="secondary" size="sm" renderIcon={Close}>Убрать</Button>
+          <Button kind="secondary" size="sm" renderIcon={Close}>Ещё</Button>
+        </>,
+      ),
+    ).toThrow(/второе видимое действие/)
+    expect(() =>
+      t(
+        <>
+          <Button kind="secondary" size="sm" renderIcon={Close}>Убрать</Button>
+          <IconButton kind="ghost" label="Ещё">
+            <Close />
+          </IconButton>
+        </>,
+      ),
+    ).not.toThrow()
+    // Счёт — на строку: по действию в двух строках — можно.
+    expect(() =>
+      render(
+        <ContainedList>
+          <ContainedListItem action={<Button kind="secondary" size="sm" renderIcon={Close}>Убрать</Button>}>а</ContainedListItem>
+          <ContainedListItem action={<Button kind="secondary" size="sm" renderIcon={Close}>Убрать</Button>}>б</ContainedListItem>
+        </ContainedList>,
+      ),
+    ).not.toThrow()
     const row = (action: React.ReactNode) =>
       render(
         <Table aria-label="т">
@@ -158,8 +185,8 @@ describe('кнопки: одна главная (П5), опасное не ря�
           </TableBody>
         </Table>,
       )
-    expect(() => row(<Button>x</Button>)).toThrow(/только kind="ghost"/)
-    expect(() => row(<Button kind="ghost">Починить</Button>)).not.toThrow()
+    expect(() => row(<Button>x</Button>)).toThrow(/малая кнопка с рамкой/)
+    expect(() => row(<Button kind="secondary" size="sm" renderIcon={Close}>Починить</Button>)).not.toThrow()
   })
 
   it('виды Carbon: danger — заливка тона, danger--tertiary — рамка, tertiary — рамка цвета главной; чужой вид — ошибка', () => {

@@ -1,13 +1,17 @@
 /**
  * Три колонки «список → лента → карточка» (почта, сообщения, заказы). С 1024 px видны все, каждая
  * прокручивается сама; уже — по одной (`active`), во второй и третьей сверху «← назад» к предыдущей, переход — выезд
- * 0,6 с, фокус — на колонку. Без `third` — две колонки «список → карточка». `header` — полоса над колонками.
+ * 0,6 с, фокус — на колонку. Без `third` — две колонки «список → карточка».
+ * - Шапка — у каждой колонки своя (`headers`, В4): фильтр и порядок списка — в шапке колонки списка, действия открытого —
+ *   в его колонке. Полосы над колонками во всю ширину нет — места для неё в свойствах нет. Тело колонки прокручивается
+ *   само, шапка стоит; `FilterBar` в теле колонки — ошибка в разработке.
  * `phone="sheets"` — рабочее место: на телефоне видна лента, первая колонка — шторкой слева, третья — снизу
  * (`sheet`, `onSheetChange`); шторка — то же окно ДС (`Modal` без кнопок; слева — его внутренняя шторка `LeftSheet`).
  */
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { FOCUS } from '../lib/anatomy'
 import { cx } from '../lib/cx'
+import { ColumnBodyContext } from '../lib/place'
 import { Button } from './Button'
 import { Icon } from './Icon'
 import { LeftSheet, Modal } from './Modal'
@@ -29,8 +33,8 @@ export interface ThreeColumnProps {
   firstWidth?: 'sm' | 'md' | 'lg'
   /** Ширина третьей колонки на ноутбуке; вторая — остальное. */
   thirdWidth?: 'lg' | 'xl'
-  /** Полоса над колонками во всю ширину. */
-  header?: ReactNode
+  /** Шапки колонок по порядку (В4): у списка — его фильтр и порядок; у открытого — его заголовок. */
+  headers?: Array<ReactNode | undefined>
   /** Телефон: stack — по одной с «← назад»; sheets — лента, первая и третья — шторками. */
   phone?: 'stack' | 'sheets'
   /** sheets: какая шторка открыта (0 — слева, 2 — снизу). */
@@ -56,7 +60,7 @@ function usePhone(): boolean {
   return phone
 }
 
-export function ThreeColumn({ first, second, third, labels, active, onBack, firstWidth = 'sm', thirdWidth = 'lg', header, phone: phoneMode = 'stack', sheet = null, onSheetChange, className }: ThreeColumnProps) {
+export function ThreeColumn({ first, second, third, labels, active, onBack, firstWidth = 'sm', thirdWidth = 'lg', headers = [], phone: phoneMode = 'stack', sheet = null, onSheetChange, className }: ThreeColumnProps) {
   const phone = usePhone()
   const sheets = phoneMode === 'sheets' && phone
   const two = third === undefined
@@ -74,18 +78,13 @@ export function ThreeColumn({ first, second, third, labels, active, onBack, firs
 
   return (
     <div data-slot="three-column" data-columns={cols.length} data-active={active} data-phone={phoneMode} className={cx('flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-canvas', className)}>
-      {header && (
-        <div data-part="header" className="shrink-0 border-b border-line bg-surface">
-          {header}
-        </div>
-      )}
       <div className="flex min-h-0 min-w-0 flex-1">
         {cols.map((content, i) => {
           if (sheets && i !== 1) {
             const Sheet = i === 0 ? LeftSheet : Modal
             return (
               <Sheet key={i} passiveModal modalHeading={labels[i]} open={sheet === i} onRequestClose={() => onSheetChange?.(null)}>
-                {content}
+                <ColumnBodyContext.Provider value>{content}</ColumnBodyContext.Provider>
               </Sheet>
             )
           }
@@ -102,7 +101,7 @@ export function ThreeColumn({ first, second, third, labels, active, onBack, firs
               data-active={on}
               data-dir={on ? dir : undefined}
               className={cx(
-                'ds-col relative min-h-0 min-w-0 flex-col overflow-y-auto bg-surface',
+                'ds-col min-h-0 min-w-0 flex-col bg-surface',
                 FOCUS,
                 on ? 'flex w-full' : 'hidden',
                 'lg:flex',
@@ -119,7 +118,14 @@ export function ThreeColumn({ first, second, third, labels, active, onBack, firs
                   </Button>
                 </div>
               )}
-              {content}
+              {headers[i] && (
+                <div data-part="column-header" className="shrink-0 border-b border-line">
+                  {headers[i]}
+                </div>
+              )}
+              <div data-part="column-body" className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
+                <ColumnBodyContext.Provider value>{content}</ColumnBodyContext.Provider>
+              </div>
             </section>
           )
         })}

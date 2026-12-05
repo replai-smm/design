@@ -331,7 +331,7 @@ describe('переписка', () => {
     expect(within(msgs[3] as HTMLElement).getByText('отправляется…')).toBeTruthy()
   })
 
-  it('не ушло: знак, слово с причиной, «Повторить»; весть — плитка с меткой; в очереди — словом', () => {
+  it('не ушло: знак, слово с причиной, «Повторить»; весть — тихая строка, не плитка (А6); в очереди — словом', () => {
     const retry = vi.fn()
     const { rerender } = render(<ChatThread label="п" messages={chatFailed.map((m) => (m.status === 'error' ? { ...m, onRetry: retry } : m))} />)
     expect(screen.getByRole('alert').textContent).toContain('не отправлено: Сервер не ответил')
@@ -346,7 +346,8 @@ describe('переписка', () => {
         ]}
       />,
     )
-    expect(screen.getByText('весть').closest('[data-slot=tile]')?.getAttribute('data-mark')).toBe('info')
+    expect(screen.getByText('весть').closest('[data-slot=tile]')).toBeNull()
+    expect(screen.getByText('весть').closest('[data-part=notice]')?.className).toContain('text-caption')
     expect(screen.getByText('в очереди')).toBeTruthy()
   })
 

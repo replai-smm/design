@@ -32,7 +32,7 @@ export const Select = forwardRef<HTMLSelectElement, SelectProps>(function Select
   return (
     <FieldShell slot="select" ids={ids} label={labelText} hideLabel={hideLabel} disabled={disabled} className={className} inline={inline} unit={unit} {...messages}>
       <div className="relative flex items-center">
-        <select ref={ref} id={ids.id} disabled={disabled} {...fieldAria(ids, messages, state)} {...rest} className={cx(fieldBox({ invalid: state.invalid, disabled, size }), 'cursor-pointer appearance-none pr-sections pl-compact')}>
+        <select ref={ref} id={ids.id} disabled={disabled} {...fieldAria(ids, messages, state)} {...rest} className={cx(fieldBox({ invalid: state.invalid, warn: state.warn, disabled, size }), 'cursor-pointer appearance-none pr-sections pl-compact')}>
           {children}
         </select>
         <Icon name="chevron-down" className={cx('pointer-events-none absolute right-compact', disabled ? 'text-fg-disabled' : 'text-fg')} />
