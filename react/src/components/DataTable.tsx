@@ -6,6 +6,7 @@
  *   NONE → ASC → DESC → NONE; сравнение — `sortRow` (по умолчанию как у Carbon: числа как числа, строки `localeCompare`).
  * - Строка — `TableRow`: главной кнопки в ней нет (П5) — только `kind="ghost"` и меню «…» (`OverflowMenu`);
  *   выбранная — `isSelected` (роль «выбрано»).
+ * - Колонка чисел — `isNumeric` у заголовка: геттеры несут это и заголовку, и ячейкам — правый край ставится одним местом.
  * - Широкая не ужимается: не влезает — прокрутка вбок внутри `TableContainer`, первая колонка стоит.
  * - Загрузка — `DataTableSkeleton` той же формы; пусто и ошибка — `StateView` на месте таблицы (сборка — в истории).
  * Геттеры не отдают `key`: React 19 ругается на `key` в разворачивании — ключ ставят сами (`key={row.id}`).
@@ -24,6 +25,8 @@ export interface DataTableHeader {
   key: string
   header: ReactNode
   isSortable?: boolean
+  /** Колонка чисел — заголовок и ячейки по правому краю, цифры одной ширины: числа сравнивают столбиком. */
+  isNumeric?: boolean
 }
 
 export interface DataTableCell<T = unknown> {
@@ -127,6 +130,7 @@ export function DataTable({ rows: input, headers, children, render, isSortable =
     getHeaderProps: ({ header, isSortable: own, onClick, ...rest }) => ({
       ...rest,
       id: headerId(header.key),
+      isNumeric: header.isNumeric,
       isSortable: own ?? header.isSortable ?? isSortable,
       isSortHeader: sort.key === header.key,
       sortDirection: sort.key === header.key ? sort.direction : 'NONE',
@@ -139,7 +143,7 @@ export function DataTable({ rows: input, headers, children, render, isSortable =
     getRowProps: ({ row, ...rest }) => ({ ...rest, isSelected: row.isSelected, 'aria-disabled': row.disabled || undefined }),
     getTableProps: () => ({ size, isSortable }),
     getTableContainerProps: () => ({}),
-    getCellProps: ({ cell, ...rest }) => ({ ...rest, headers: headerId(cell.info.header) }),
+    getCellProps: ({ cell, ...rest }) => ({ ...rest, headers: headerId(cell.info.header), isNumeric: headers.find((h) => h.key === cell.info.header)?.isNumeric }),
   }
   return (render ?? children)?.(props) ?? null
 }
@@ -240,23 +244,25 @@ export interface TableHeaderProps extends Omit<ThHTMLAttributes<HTMLTableCellEle
   isSortHeader?: boolean
   sortDirection?: DataTableSortState
   onClick?: (event: MouseEvent<HTMLButtonElement>) => void
+  /** Колонка чисел — по правому краю (из `getHeaderProps`). */
+  isNumeric?: boolean
 }
 
 /** Заголовок колонки (Carbon: TableHeader): сортируемый — кнопка со знаком направления. */
 export const TableHeader = forwardRef<HTMLTableCellElement, TableHeaderProps>(function TableHeader(
-  { isSortable = false, isSortHeader = false, sortDirection = 'NONE', onClick, scope = 'col', className, children, ...rest },
+  { isSortable = false, isSortHeader = false, sortDirection = 'NONE', onClick, scope = 'col', isNumeric = false, className, children, ...rest },
   ref,
 ) {
   const size = useContext(SizeContext)
   const active = isSortHeader && sortDirection !== 'NONE'
   return (
-    <th ref={ref} scope={scope} aria-sort={isSortable ? ARIA_SORT[isSortHeader ? sortDirection : 'NONE'] : undefined} className={cx('px-compact text-start align-middle text-heading whitespace-nowrap text-fg', cellHeight(size), isSortable && 'p-0', className)} {...rest}>
+    <th ref={ref} scope={scope} aria-sort={isSortable ? ARIA_SORT[isSortHeader ? sortDirection : 'NONE'] : undefined} className={cx('px-compact align-middle text-heading whitespace-nowrap text-fg', isNumeric ? 'text-end' : 'text-start', cellHeight(size), isSortable && 'p-0', className)} {...rest}>
       {isSortable ? (
         <button
           type="button"
           data-part="sort"
           onClick={onClick}
-          className={cx('flex h-full w-full min-w-0 cursor-pointer items-center justify-between gap-items px-compact text-start text-heading text-fg hover:bg-hover', FOCUS)}
+          className={cx('flex h-full w-full min-w-0 cursor-pointer items-center gap-items px-compact text-heading text-fg hover:bg-hover', isNumeric ? 'flex-row-reverse justify-start text-end' : 'justify-between text-start', FOCUS)}
         >
           <span className="min-w-0">{children}</span>
           <Icon name={active ? (sortDirection === 'ASC' ? 'arrow-up' : 'arrow-down') : 'sort'} className={active ? 'text-fg' : 'text-fg-muted'} />
@@ -268,12 +274,15 @@ export const TableHeader = forwardRef<HTMLTableCellElement, TableHeaderProps>(fu
   )
 })
 
-export type TableCellProps = TdHTMLAttributes<HTMLTableCellElement>
+export interface TableCellProps extends TdHTMLAttributes<HTMLTableCellElement> {
+  /** Ячейка колонки чисел — по правому краю (из `getCellProps`). */
+  isNumeric?: boolean
+}
 
 /** Ячейка (Carbon: TableCell). */
-export const TableCell = forwardRef<HTMLTableCellElement, TableCellProps>(function TableCell({ className, ...rest }, ref) {
+export const TableCell = forwardRef<HTMLTableCellElement, TableCellProps>(function TableCell({ isNumeric = false, className, ...rest }, ref) {
   const size = useContext(SizeContext)
-  return <td ref={ref} className={cx('px-compact align-middle', cellHeight(size), className)} {...rest} />
+  return <td ref={ref} className={cx('px-compact align-middle', isNumeric && 'text-end tabular-nums', cellHeight(size), className)} {...rest} />
 })
 
 /* ——— загрузка ——— */

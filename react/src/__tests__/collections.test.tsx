@@ -5,6 +5,7 @@ import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { ReactNode } from 'react'
 import { Button, ContainedList, ContainedListGroup, ContainedListItem, DataTable, DataTableSkeleton, Pagination, Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow, type DataTableHeader, type DataTableInputRow, type DataTableProps } from '../index'
+import { Add } from '../lib/icons.gen'
 import { accounts, projects } from '../stories/fixtures'
 
 /** Таблица как у Carbon: render-prop и части. */
@@ -133,6 +134,22 @@ describe('DataTable: сортировка — выбор человека (Carbo
   })
 })
 
+describe('DataTable: колонка чисел', () => {
+  it('isNumeric у заголовка — заголовок и ячейки по правому краю, цифры одной ширины', () => {
+    const headers: DataTableHeader[] = [
+      { key: 'name', header: 'Клиент' },
+      { key: 'waiting', header: 'Ждут ответа', isNumeric: true },
+    ]
+    render(<Grid rows={[{ id: '1', name: 'А', waiting: 47 }, { id: '2', name: 'Б', waiting: 2 }]} headers={headers} />)
+    expect(screen.getByRole('columnheader', { name: 'Ждут ответа' }).className).toContain('text-end')
+    expect(screen.getByRole('columnheader', { name: 'Клиент' }).className).toContain('text-start')
+    const cell = screen.getByRole('cell', { name: '47' })
+    expect(cell.className, 'наживка: 47 против 2 выровнены влево').toContain('text-end')
+    expect(cell.className).toContain('tabular-nums')
+    expect(screen.getByRole('cell', { name: 'А' }).className).not.toContain('text-end')
+  })
+})
+
 describe('DataTableSkeleton', () => {
   it('та же форма: заголовки колонок видны, строки — скелетами', () => {
     const { container } = render(<DataTableSkeleton headers={H} rowCount={3} showHeader={false} showToolbar={false} />)
@@ -148,7 +165,7 @@ describe('ContainedList', () => {
     const close = vi.fn()
     render(
       <ContainedList label="Очередь">
-        <ContainedListGroup label="Спам" count={3} expanded={false} onToggle={toggle} action={<Button kind="danger--ghost" size="sm" onClick={close}>Закрыть все (3)</Button>}>
+        <ContainedListGroup label="Спам" count={3} expanded={false} onToggle={toggle} action={<Button kind="danger--tertiary" size="sm" onClick={close}>Закрыть все (3)</Button>}>
           <ContainedListItem title="строка" />
         </ContainedListGroup>
       </ContainedList>,
@@ -163,6 +180,66 @@ describe('ContainedList', () => {
     expect(toggle).not.toHaveBeenCalled()
     fireEvent.click(head)
     expect(toggle).toHaveBeenCalledTimes(1)
+  })
+
+  it('действие над группой — малая кнопка с рамкой: красный текст без рамки — ошибка в разработке', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(() =>
+      render(
+        <ContainedList label="Очередь">
+          <ContainedListGroup label="Спам" count={3} expanded={false} onToggle={() => {}} action={<Button kind="danger--ghost" size="sm">Закрыть все (3)</Button>} />
+        </ContainedList>,
+      ),
+    ).toThrow(/действие над группой — малая кнопка с рамкой/)
+  })
+
+  it('заголовок раскрытой группы липнет к верху колонки; свёрнутые в конце — к низу, одна над другой', () => {
+    render(
+      <ContainedList label="Очередь">
+        <ContainedListGroup label="Критичные" count={240} expanded onToggle={() => {}}>
+          <ContainedListItem title="строка" />
+        </ContainedListGroup>
+        <ContainedListGroup label="Плановые" count={5} expanded={false} onToggle={() => {}} />
+        <ContainedListGroup label="Спам" count={2} expanded={false} onToggle={() => {}} />
+      </ContainedList>,
+    )
+    const groups = [...document.querySelectorAll<HTMLElement>('[data-slot="contained-list-group"]')]
+    expect(groups[0]!.querySelector('[data-part="group-head"]')!.className, 'наживка: заголовок раскрытой группы уезжает с её строками').toContain('sticky top-0')
+    expect(groups[0]!.className).not.toContain('sticky')
+    expect(groups[1]!.className, 'наживка: свёрнутая группа — за 240 строками').toContain('sticky')
+    expect(groups[1]!.style.bottom).toBe('calc(1 * (var(--ds-size-dense) + 1px))')
+    expect(groups[2]!.style.bottom).toBe('calc(0 * (var(--ds-size-dense) + 1px))')
+    const list = document.querySelector('[data-slot="contained-list"] > ul')!
+    expect(list.className, 'наживка: overflow-hidden делает список прокруткой — липкость пропадает').not.toContain('overflow-hidden')
+  })
+
+  it('строка с заголовком: действие на линии заголовка, текст под ним во всю ширину; ждущая действия — на подложке тона', () => {
+    render(
+      <ContainedList label="Сделано">
+        <ContainedListItem title="Георгий Ли" meta="12:30" tone="danger" onClick={() => {}} action={<Button kind="secondary" size="sm" renderIcon={Add}>Отправить снова</Button>}>
+          текст комментария
+        </ContainedListItem>
+        <ContainedListItem title="Лада" onClick={() => {}} navigates />
+      </ContainedList>,
+    )
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-slot="contained-list-item"]')]
+    const action = rows[0]!.querySelector('[data-part="row-action"]')!
+    expect(action.className, 'наживка: кнопка стоит колонкой справа и съедает строку').toContain('absolute')
+    expect(rows[0]!.getAttribute('data-tone')).toBe('danger')
+    expect(rows[0]!.className, 'наживка: строка «ждёт действия» не выделена среди обычных').toContain('bg-danger-bg')
+    expect(rows[1]!.className).toContain('bg-surface')
+    expect(rows[1]!.querySelector('svg'), 'наживка: строка-переход без шеврона — не видно, что она открывается').not.toBeNull()
+  })
+
+  it('список внутри слоя (disclosed) — без своей коробки, только линии строк (А2)', () => {
+    render(
+      <ContainedList kind="disclosed" aria-label="Части">
+        <ContainedListItem title="Воркер" />
+      </ContainedList>,
+    )
+    const ul = document.querySelector('[data-slot="contained-list"] > ul')!
+    expect(ul.className, 'наживка: коробка в коробке').not.toContain('rounded-surface')
+    expect(ul.className).toContain('border-y')
   })
 
   it('подпись — имя списка; строка с onClick — кнопка; открытая — aria-current и «выбрано»', () => {

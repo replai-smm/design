@@ -53,6 +53,18 @@ export function RowActions({ children }: { children?: ReactNode }) {
   return <RowContext.Provider value={state.current}>{children}</RowContext.Provider>
 }
 
+/**
+ * Действие над группой строк (заголовок `ContainedListGroup`, «Закрыть все»): массовое действие — малая кнопка с рамкой,
+ * а не текст; подтверждение на месте — тоже кнопками, «Отмена» рядом — тихой (`ghost`).
+ */
+const GroupContext = createContext(false)
+
+export function GroupActions({ children }: { children?: ReactNode }) {
+  return <GroupContext.Provider value>{children}</GroupContext.Provider>
+}
+
+const GROUP_KINDS: ButtonKind[] = ['secondary', 'tertiary', 'ghost', 'danger', 'danger--tertiary']
+
 /** Набор кнопок: кто в нём главный и кто опасный. */
 interface SetState {
   primaries: Set<string>
@@ -69,7 +81,13 @@ function useKindRules(kind: ButtonKind, row?: { size?: Size; hasIcon: boolean; i
   const surface = useSurface()
   const set = useContext(SetContext)
   const inRow = useContext(RowContext)
+  const inGroup = useContext(GroupContext)
   const id = useId()
+  if (inGroup && row && !row.iconOnly)
+    rule(
+      row.size === 'sm' && GROUP_KINDS.includes(kind),
+      `действие над группой — малая кнопка с рамкой (size="sm", ${GROUP_KINDS.join(' · ')}), а не «${kind}»${row.size === 'sm' ? '' : ` размера ${String(row.size ?? 'md')}`}: массовое действие не похоже на переход`,
+    )
   rule(BUTTON_KINDS.includes(kind), `вида кнопки «${String(kind)}» нет: ${BUTTON_KINDS.join(' · ')}`)
   if (inRow && row?.iconOnly) rule(kind === 'ghost', `в строке кнопка-значок — только меню «Ещё» (kind="ghost"), а не «${kind}» (Б4)`)
   if (inRow && row && !row.iconOnly)

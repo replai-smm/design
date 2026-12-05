@@ -221,10 +221,15 @@ export interface PageHeaderProps {
   tabs?: ReactNode
   /** Рабочий экран (лента, разговоры): заголовок размером раздела, строки «о чём экран» нет — высота уходит работе. */
   compact?: boolean
+  /**
+   * Страница вида «окно» (содержимое — `PageColumn`): шапка стоит в той же колонке и так же выровнена — заголовок, вкладки
+   * и действия на одной линии с содержимым. Без него шапка во всю ширину страницы (таблица, лента).
+   */
+  column?: PageColumnProps['align']
 }
 
 /** Шапка страницы (Carbon: PageHeader): заголовок уровня 1, строка под ним, действия справа, вкладки раздела под ними. */
-export function PageHeader({ title, subtitle: about, pageActions, tabs, compact = false }: PageHeaderProps) {
+export function PageHeader({ title, subtitle: about, pageActions, tabs, compact = false, column }: PageHeaderProps) {
   const subtitle = compact ? undefined : about
   const h1 = (
     <h1 data-part="title" className={cx('m-0 min-w-0 text-fg', compact ? 'text-title' : 'text-page')}>
@@ -232,7 +237,7 @@ export function PageHeader({ title, subtitle: about, pageActions, tabs, compact 
     </h1>
   )
   return (
-    <header data-slot="page-header" className={cx('flex min-w-0 flex-col', compact ? 'gap-items' : 'gap-blocks')}>
+    <header data-slot="page-header" data-column={column} className={cx('flex min-w-0 flex-col', compact ? 'gap-items' : 'gap-blocks', column && 'w-full max-w-window', column === 'center' && 'mx-auto')}>
       <div className="flex min-w-0 items-start justify-between gap-blocks">
         {subtitle ? (
           <div className="flex min-w-0 flex-col gap-tight">

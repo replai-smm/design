@@ -150,16 +150,55 @@ describe('левая панель поверх страницы — как ок�
 })
 
 describe('панель у левой панели', () => {
-  it('содержимое стоит с полями на линии заголовка — потребитель свои поля не добавляет', () => {
+  it('вывод — первой строкой, время — рядом мелко; вывод и низ — с полями на линии заголовка, тело — во всю ширину', () => {
     render(
-      <SideNavPanel title="Пульс" expanded onClose={() => {}}>
-        <p>Срез</p>
+      <SideNavPanel title="Пульс" expanded onClose={() => {}} summary="2 беды" meta="срез на 19:32" footer={<p>Низ</p>}>
+        <p>Части</p>
       </SideNavPanel>,
     )
     const panel = screen.getByRole('region', { name: 'Пульс' })
+    const summary = panel.querySelector('[data-part="panel-summary"]')!
     const body = panel.querySelector('[data-part="panel-body"]')!
-    expect(body.contains(screen.getByText('Срез'))).toBe(true)
-    expect(body.className.split(' '), 'наживка: тело панели без полей — содержимое у самого края').toContain('p-blocks')
+    expect(body.firstElementChild, 'наживка: первая строка панели — не вывод').toBe(summary)
+    expect(summary.textContent).toBe('2 бедысрез на 19:32')
+    expect(summary.className.split(' ')).toContain('px-blocks')
+    expect(panel.querySelector('[data-part="panel-footer"]')!.className.split(' ')).toContain('px-blocks')
+    expect(body.className.split(' '), 'наживка: у тела свои поля — список в панели встаёт коробкой в коробке').not.toContain('p-blocks')
+  })
+
+  it('экран под панелью затемнён: видно, что она поверх, а не раскладка сломалась', () => {
+    const onClose = vi.fn()
+    render(
+      <SideNavPanel title="Пульс" expanded onClose={onClose}>
+        <p>Срез</p>
+      </SideNavPanel>,
+    )
+    const scrim = document.querySelector('[data-slot="side-nav-panel-scrim"]')!
+    expect(scrim, 'наживка: под панелью нет затемнения').not.toBeNull()
+    expect(scrim.className.split(' ')).toContain('bg-scrim')
+    fireEvent.pointerDown(scrim)
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it('пункт с открытой панелью выглядит иначе, чем открытый раздел: выбранным остаётся один пункт', () => {
+    render(
+      <SideNav aria-label="Разделы" expanded>
+        <SideNavItems>
+          <SideNavLink href="/feed" isActive>
+            Лента
+          </SideNavLink>
+          <SideNavLink onClick={() => {}} panelExpanded>
+            Пульс
+          </SideNavLink>
+        </SideNavItems>
+      </SideNav>,
+    )
+    const pulse = screen.getByRole('button', { name: 'Пульс' })
+    expect(pulse.getAttribute('aria-expanded')).toBe('true')
+    expect(pulse.className, 'наживка: пункт с панелью закрашен как выбранный — выбраны два пункта').not.toContain('bg-selected')
+    expect(pulse.className).not.toContain('ds-selected-bar')
+    expect(pulse.className).toContain('outline-line-strong')
+    expect(document.querySelectorAll('.bg-selected')).toHaveLength(1)
   })
 
   it('Esc закрывает', () => {

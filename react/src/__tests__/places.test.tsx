@@ -47,6 +47,13 @@ describe('В4: фильтр списка — в шапке колонки', () =
     expect(() => render(<ThreeColumn labels={['Список', 'Карточка']} active={0} onBack={() => {}} first={filter} second="б" />)).toThrow(/фильтр в теле колонки/)
     expect(() => render(<ThreeColumn labels={['Список', 'Карточка']} active={0} onBack={() => {}} headers={[filter]} first="а" second="б" />)).not.toThrow()
   })
+
+  it('шапка колонки — один ряд (В6): части стоят в ряд без переноса, поля ставит шапка', () => {
+    render(<ThreeColumn labels={['Список', 'Карточка']} active={0} onBack={() => {}} headers={[<>фильтр</>]} first="а" second="б" />)
+    const head = document.querySelector('[data-part="column-header"]')!
+    expect(head.className.split(' '), 'наживка: шапка переносит части — над списком три ряда управления').toContain('flex-nowrap')
+    expect(head.className.split(' ')).toContain('px-blocks')
+  })
 })
 
 describe('Б1, Б3: поле и ссылка', () => {

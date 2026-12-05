@@ -8,21 +8,46 @@
  * - Строка с `onClick` — кнопка во всю строку (открыть карточку рядом или окно); открытая сейчас — `aria-current`
  *   (роль «выбрано», полоса слева).
  * - Действие строки (`action`, Б4) — одно видимое: малая кнопка с рамкой, значком и глаголом результата
- *   (`kind="secondary" size="sm" renderIcon`), остальное — в меню «⋯» (`OverflowMenu`). Проверка в разработке.
+ *   (`kind="secondary" size="sm" renderIcon`), остальное — в меню «⋯» (`OverflowMenu`). Проверка в разработке. У строки с
+ *   заголовком действие стоит на линии заголовка, а текст под ним идёт на всю ширину: кнопка не съедает строку.
+ * - Строка, которая ждёт действия человека («ответ не ушёл»), — на подложке тона (`tone`): важное видно среди обычных.
+ * - Строка-переход (`navigates`) — шеврон в конце: видно, что строка открывается.
+ * - Заголовок раскрытой группы липнет к верху колонки, пока её строки на экране; свёрнутые группы в конце списка липнут
+ *   к низу колонки: в какой я группе и как дойти до следующих — видно при любой длине списка.
+ * - `kind="disclosed"` — список внутри другого слоя (панель, окно): своей коробки у него нет, только линии строк (А2).
  * - Высота строки — `size` (sm 32 · md 40 · lg 48); без него — 48 на телефоне, 40 на ноутбуке.
  * Пусто, ошибка, загрузка и «Показать ещё» — сборкой рядом (StateView, SkeletonText, паттерн «Обрезка содержимого»).
  */
-import { createContext, useContext, useId, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
+import { Children, createContext, isValidElement, useContext, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
 import { FOCUS } from '../lib/anatomy'
-import { cx } from '../lib/cx'
+import { cx, rule } from '../lib/cx'
 import type { ContainedListKind, Size } from '../lib/vocab'
-import { RowActions } from './Button'
+import { GroupActions, RowActions } from './Button'
 import { Icon } from './Icon'
 
 const HEIGHT: Record<Size, string> = { sm: 'min-h-dense', md: 'min-h-control', lg: 'min-h-touch' }
 const rowHeight = (size?: Size) => (size ? HEIGHT[size] : 'min-h-touch md:min-h-control')
 /** Высота строк и вид разделителей — от списка к строкам. */
 const ListContext = createContext<{ size?: Size; inset: boolean }>({ inset: false })
+/** Свёрнутая группа в конце списка: сколько свёрнутых групп под ней — от этого её место у низа колонки. */
+const GroupStackContext = createContext<number | null>(null)
+
+/** Свёрнутые группы подряд в конце списка — каждой её место снизу; остальные дети — как есть. */
+function stackTrailingGroups(children: ReactNode): ReactNode {
+  const items = Children.toArray(children)
+  let below = 0
+  for (let i = items.length - 1; i >= 0; i--) {
+    const el = items[i]
+    if (!isValidElement<ContainedListGroupProps>(el) || el.type !== ContainedListGroup || el.props.expanded !== false) break
+    items[i] = (
+      <GroupStackContext.Provider key={el.key} value={below}>
+        {el}
+      </GroupStackContext.Provider>
+    )
+    below += 1
+  }
+  return items
+}
 
 export interface ContainedListProps extends Omit<HTMLAttributes<HTMLDivElement>, 'children'> {
   /** Подпись списка — его имя для читалки. Без видимой подписи имя списку даёт `aria-label`. */
@@ -52,8 +77,14 @@ export function ContainedList({ label, action, kind = 'on-page', isInset = false
         </div>
       )}
       {children && (
-        <ul role="list" aria-labelledby={label ? `${id}-label` : undefined} aria-label={label ? undefined : name} className="m-0 list-none overflow-hidden rounded-surface border border-line bg-surface p-0">
-          <ListContext.Provider value={{ size, inset: isInset }}>{children}</ListContext.Provider>
+        <ul
+          role="list"
+          aria-labelledby={label ? `${id}-label` : undefined}
+          aria-label={label ? undefined : name}
+          // clip, а не hidden: hidden делает список прокруткой, и заголовки групп перестают липнуть к колонке
+          className={cx('m-0 list-none bg-surface p-0', kind === 'disclosed' ? 'border-y border-line' : 'overflow-clip rounded-surface border border-line')}
+        >
+          <ListContext.Provider value={{ size, inset: isInset }}>{stackTrailingGroups(children)}</ListContext.Provider>
         </ul>
       )}
     </div>
@@ -73,19 +104,46 @@ export interface ContainedListItemProps extends Omit<HTMLAttributes<HTMLLIElemen
   onClick?: () => void
   /** Значок перед содержимым — компонент из входа пакета `/icons`. */
   renderIcon?: ElementType
+  /** Строка ждёт действия человека — подложка тона: `danger` — беда («ответ не ушёл»), `warning` — внимание. */
+  tone?: 'danger' | 'warning'
+  /** Строка открывает другое место — шеврон в конце (только с `onClick`). */
+  navigates?: boolean
   className?: string
 }
 
+const TONE_BG = { danger: 'bg-danger-bg', warning: 'bg-warning-bg' } as const
+
+/** Ширина действия строки: на линии заголовка под него оставлено место, текст под ним — во всю ширину. */
+function useActionWidth(on: boolean) {
+  const box = useRef<HTMLDivElement | null>(null)
+  const [width, setWidth] = useState(0)
+  useLayoutEffect(() => {
+    const el = box.current
+    if (!on || !el) return
+    const measure = () => setWidth(el.offsetWidth)
+    measure()
+    if (typeof ResizeObserver === 'undefined') return
+    const watch = new ResizeObserver(measure)
+    watch.observe(el)
+    return () => watch.disconnect()
+  }, [on])
+  return { box, width }
+}
+
 /** Строка списка (Carbon: ContainedListItem). */
-export function ContainedListItem({ action, title, meta, children, disabled = false, onClick, renderIcon: RenderIcon, className, ...rest }: ContainedListItemProps) {
+export function ContainedListItem({ action, title, meta, children, disabled = false, onClick, renderIcon: RenderIcon, tone, navigates = false, className, ...rest }: ContainedListItemProps) {
+  rule(!navigates || Boolean(onClick), 'строка-переход (navigates) — с onClick: без него она никуда не ведёт')
   const { size, inset } = useContext(ListContext)
   const placed = title !== undefined || meta !== undefined
+  const onTitleLine = placed && Boolean(action)
+  const { box, width } = useActionWidth(onTitleLine)
+  const titleLine: CSSProperties | undefined = onTitleLine ? { paddingInlineEnd: width } : undefined
   const content = (
     <>
       {RenderIcon && <RenderIcon aria-hidden="true" className="size-icon shrink-0" />}
       {placed ? (
         <div className="flex min-w-0 flex-1 flex-col gap-tight">
-          <div className="flex min-w-0 items-baseline gap-items">
+          <div className="flex min-w-0 items-baseline gap-items" style={titleLine}>
             <span data-part="row-title" className="min-w-0 truncate text-heading">
               {title}
             </span>
@@ -104,13 +162,15 @@ export function ContainedListItem({ action, title, meta, children, disabled = fa
       ) : (
         <div className="min-w-0 flex-1">{children}</div>
       )}
+      {navigates && <Icon name="chevron-right" className="shrink-0 text-fg-muted" />}
     </>
   )
   const pad = cx('flex min-w-0 flex-1 items-center gap-items px-compact py-items text-start text-body', placed && 'px-blocks', rowHeight(size))
   return (
     <li
       data-slot="contained-list-item"
-      className={cx('relative flex min-w-0 items-center gap-items bg-surface aria-[current=true]:bg-selected', inset ? 'ds-rule-inset' : 'border-b border-line last:border-b-0', className)}
+      data-tone={tone}
+      className={cx('relative flex min-w-0 items-center gap-items aria-[current=true]:bg-selected', tone ? TONE_BG[tone] : 'bg-surface', inset ? 'ds-rule-inset' : 'border-b border-line last:border-b-0', className)}
       {...rest}
     >
       {onClick ? (
@@ -121,7 +181,7 @@ export function ContainedListItem({ action, title, meta, children, disabled = fa
         <div className={cx(pad, disabled ? 'text-fg-disabled' : 'text-fg')}>{content}</div>
       )}
       {action && (
-        <div className="flex shrink-0 items-center gap-tight pr-items">
+        <div ref={box} data-part="row-action" className={cx('flex shrink-0 items-center gap-tight pr-items', onTitleLine && 'absolute top-tight right-0')}>
           <RowActions>{action}</RowActions>
         </div>
       )}
@@ -139,7 +199,8 @@ export interface ContainedListGroupProps {
   onToggle?: () => void
   /** Сведения в заголовке группы после имени: срок, пояснение — подписью. */
   meta?: ReactNode
-  /** Действие над всей группой («Закрыть все») — у заголовка справа, видно и у свёрнутой (как действие у подписи `ContainedList`). */
+  /** Действие над всей группой («Закрыть все») — у заголовка справа, видно и у свёрнутой: малая кнопка с рамкой
+   * (`size="sm"`, не текст), подтверждение на месте — тоже кнопками. Проверка в разработке. */
   action?: ReactNode
   children?: ReactNode
 }
@@ -150,6 +211,7 @@ export interface ContainedListGroupProps {
  */
 export function ContainedListGroup({ label, count = null, expanded = true, onToggle, meta, action, children }: ContainedListGroupProps) {
   const id = useId()
+  const below = useContext(GroupStackContext)
   const head = (
     <>
       {onToggle && <Icon name={expanded ? 'chevron-down' : 'chevron-right'} />}
@@ -160,10 +222,12 @@ export function ContainedListGroup({ label, count = null, expanded = true, onTog
       {count !== null && <span className="ml-auto shrink-0 text-caption tabular-nums text-fg">{count}</span>}
     </>
   )
-  const bar = 'flex min-h-dense w-full min-w-0 items-center gap-items border-b border-line bg-canvas px-blocks text-start'
+  const bar = 'flex h-dense w-full min-w-0 items-center gap-items bg-canvas px-blocks text-start'
+  // Свёрнутая в конце списка — у низа колонки, над ней — те, что ниже: заголовок (h-dense) и линия над ним.
+  const pinned: CSSProperties | undefined = below === null ? undefined : { bottom: `calc(${below} * (var(--ds-size-dense) + 1px))` }
   return (
-    <li data-slot="contained-list-group" data-expanded={expanded} className="m-0 list-none border-b border-line last:border-b-0">
-      <div className="flex min-w-0 items-stretch bg-canvas">
+    <li data-slot="contained-list-group" data-expanded={expanded} style={pinned} className={cx('m-0 list-none border-t border-line first:border-t-0', pinned && 'sticky z-10')}>
+      <div data-part="group-head" className={cx('flex min-w-0 items-stretch bg-canvas', expanded && 'sticky top-0 z-10')}>
         {onToggle ? (
           <button type="button" aria-expanded={expanded} onClick={onToggle} className={cx(bar, 'cursor-pointer hover:bg-hover', FOCUS)}>
             {head}
@@ -171,10 +235,14 @@ export function ContainedListGroup({ label, count = null, expanded = true, onTog
         ) : (
           <div className={bar}>{head}</div>
         )}
-        {action && <div className="flex shrink-0 items-center border-b border-line pr-items">{action}</div>}
+        {action && (
+          <div className="flex shrink-0 items-center gap-items pr-items">
+            <GroupActions>{action}</GroupActions>
+          </div>
+        )}
       </div>
       {expanded && (
-        <ul role="list" aria-labelledby={`${id}-label`} className="m-0 list-none p-0">
+        <ul role="list" aria-labelledby={`${id}-label`} className="m-0 list-none border-t border-line p-0">
           {children}
         </ul>
       )}

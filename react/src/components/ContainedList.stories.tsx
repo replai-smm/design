@@ -78,7 +78,7 @@ export const Группы: S = {
             count={g.rows.length}
             expanded={open === g.key}
             onToggle={() => setOpen(open === g.key ? '' : g.key)}
-            action={g.key === 'b' ? <Button kind="danger--ghost" size="sm">Закрыть все ({g.rows.length})</Button> : undefined}
+            action={g.key === 'b' ? <Button kind="danger--tertiary" size="sm">Закрыть все ({g.rows.length})</Button> : undefined}
           >
             {g.rows.map((r) => (
               <ContainedListItem key={r.id} onClick={() => {}} title={r.name} meta={r.team}>

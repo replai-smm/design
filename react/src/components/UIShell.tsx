@@ -222,7 +222,10 @@ export interface SideNavLinkProps {
   onClick?(event: MouseEvent<HTMLElement>): void
   /** Состояние раздела — знак и слово справа (расширение сверх Carbon): «Сбой», «В порядке». */
   status?: { kind: IconIndicatorKind; label: string }
-  /** Пункт открывает `SideNavPanel`: открыта ли она сейчас (`aria-expanded`); без него пункт — переход. */
+  /**
+   * Пункт открывает `SideNavPanel`: открыта ли она сейчас (`aria-expanded`); без него пункт — переход. Открытая панель —
+   * рамка вокруг пункта и шеврон, а не заливка с полосой: «выбрано» остаётся у раздела, на котором человек стоит.
+   */
   panelExpanded?: boolean
   children?: ReactNode
   className?: string
@@ -234,7 +237,7 @@ const LINK = `flex min-h-touch w-full min-w-0 cursor-pointer items-center gap-it
 export function SideNavLink({ href, isActive = false, renderIcon: RenderIcon, onClick, status, panelExpanded, children, className }: SideNavLinkProps) {
   rule(!status || (ICON_INDICATOR_KINDS.includes(status.kind) && Boolean(status.label)), 'состояние пункта — вид из словаря IconIndicator и слово (Д2): цвет никогда не один')
   rule(panelExpanded === undefined || href === undefined, 'пункт с панелью — действие (onClick), а не переход по адресу')
-  const cls = cx(LINK, (isActive || panelExpanded) && 'ds-selected-bar bg-selected font-semibold', className)
+  const cls = cx(LINK, isActive && 'ds-selected-bar bg-selected font-semibold', panelExpanded && 'outline-1 -outline-offset-1 outline-line-strong', className)
   const look = status ? ICON_INDICATOR[status.kind] : null
   const body = (
     <>
@@ -246,6 +249,7 @@ export function SideNavLink({ href, isActive = false, renderIcon: RenderIcon, on
           {status.label}
         </span>
       )}
+      {panelExpanded !== undefined && <Icon name="chevron-right" className={cx('shrink-0 text-fg-muted', !status && 'ml-auto')} />}
     </>
   )
   return (
@@ -270,14 +274,23 @@ export interface SideNavPanelProps extends Omit<HTMLAttributes<HTMLElement>, 'ar
   expanded?: boolean
   /** Esc, «Закрыть» и нажатие мимо панели и мимо левой панели. */
   onClose(): void
+  /** Вывод — первая строка под заголовком (Д3): «2 беды», «Всё в порядке». */
+  summary?: ReactNode
+  /** Сведения к выводу — мелко рядом: время среза. */
+  meta?: ReactNode
+  /** Низ панели: переход в раздел, оговорка. */
+  footer?: ReactNode
+  /** Тело — во всю ширину панели, без отступов: список в нём — `ContainedList kind="disclosed"`, без своей коробки. */
   children?: ReactNode
 }
 
 /**
  * Панель поверх экрана у левой панели (расширение сверх Carbon, Д1): открывается пунктом `SideNavLink panelExpanded`,
- * экран под ней остаётся на месте. Ширина — колонка `panel`; на телефоне — во всю ширину под шапкой.
+ * экран под ней остаётся на месте и затемнён (`scrim`, как под окном) — видно, что панель поверх, а не раскладка сломалась.
+ * Порядок: заголовок · вывод (`summary`) со сведениями (`meta`) · тело во всю ширину · низ (`footer`). Ширина — колонка
+ * `panel`; на телефоне — во всю ширину под шапкой.
  */
-export function SideNavPanel({ title, expanded = false, onClose, className, children, ...rest }: SideNavPanelProps) {
+export function SideNavPanel({ title, expanded = false, onClose, summary, meta, footer, className, children, ...rest }: SideNavPanelProps) {
   const box = useRef<HTMLElement | null>(null)
   useEffect(() => {
     if (!expanded) return
@@ -298,6 +311,8 @@ export function SideNavPanel({ title, expanded = false, onClose, className, chil
   }, [expanded, onClose])
   if (!expanded) return null
   return (
+    <>
+    <div data-slot="side-nav-panel-scrim" aria-hidden="true" className="ds-beside-nav fixed inset-x-0 bottom-0 top-touch z-20 bg-scrim" />
     <section
       ref={box}
       data-slot="side-nav-panel"
@@ -311,8 +326,22 @@ export function SideNavPanel({ title, expanded = false, onClose, className, chil
           <Close />
         </IconButton>
       </div>
-      <div data-part="panel-body" className="relative min-h-0 flex-1 overflow-y-auto p-blocks">{children}</div>
+      <div data-part="panel-body" className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
+        {summary !== undefined && (
+          <div data-part="panel-summary" className="flex min-w-0 flex-wrap items-baseline gap-x-items px-blocks py-compact">
+            <span className="min-w-0 text-heading text-fg">{summary}</span>
+            {meta !== undefined && <span className="text-caption text-fg-muted">{meta}</span>}
+          </div>
+        )}
+        {children}
+        {footer !== undefined && (
+          <div data-part="panel-footer" className="flex flex-col items-start gap-items px-blocks py-blocks">
+            {footer}
+          </div>
+        )}
+      </div>
     </section>
+    </>
   )
 }
 

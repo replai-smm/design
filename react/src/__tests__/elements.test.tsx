@@ -53,7 +53,7 @@ import {
   Tooltip,
 } from '../index'
 import { ICON_INDICATOR, ICON_INDICATOR_KINDS, NOTIFICATION_TONE, TAG_TYPES, TONE_ORDER } from '../lib/vocab'
-import { Add, Close } from '../lib/icons.gen'
+import { Add, Close, ErrorFilled } from '../lib/icons.gen'
 
 const quiet = () => vi.spyOn(console, 'error').mockImplementation(() => {})
 afterEach(() => vi.restoreAllMocks())
@@ -268,15 +268,25 @@ describe('кнопки: одна главная (П5), опасное не ря�
 describe('метка и индикатор (Carbon: Tag, IconIndicator)', () => {
   it('Tag: цвет — пара роли, проверенная контрастом; цвета без роли — ошибка', () => {
     for (const type of TAG_TYPES) {
-      const { container, unmount } = render(<Tag type={type}>слово</Tag>)
+      const { container, unmount } = render(
+        <Tag type={type} renderIcon={type === 'red' ? ErrorFilled : undefined}>
+          слово
+        </Tag>,
+      )
       const el = container.querySelector('[data-slot=tag]')!
       expect(el.getAttribute('data-type')).toBe(type)
       expect(el.className).toContain('rounded-full')
       unmount()
     }
-    const { container } = render(<Tag type="red">просрочено</Tag>)
+    const { container } = render(
+      <Tag type="red" renderIcon={ErrorFilled}>
+        просрочено
+      </Tag>,
+    )
     expect(container.querySelector('[data-slot=tag]')!.className).toContain('bg-danger-fill text-fg')
     quiet()
+    // Приманка: красная метка без знака — бледная плашка вместо тревоги (ревью пачки 1, 03-1 и 05-3)
+    expect(() => render(<Tag type="red">критично</Tag>)).toThrow(/красная метка — тревога: со знаком/)
     // @ts-expect-error — голубого цвета в ролях нет
     expect(() => render(<Tag type="cyan">x</Tag>)).toThrow(/цвета метки «cyan» нет/)
   })

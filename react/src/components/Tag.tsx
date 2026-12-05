@@ -3,6 +3,7 @@
  * («черновик», «в архиве»). Цвет — из ролей с проверенной парой текста: red · purple · green · gray —
  * заливка, high-contrast — инверсия, outline — рамка; остальных цветов Carbon в ролях нет (README «Расходится с
  * Carbon»). Цвет никогда не один — смысл несёт слово. Состояние со знаком (успех, ошибка, ожидание) — `IconIndicator`.
+ * Красная метка — тревога: без знака (`renderIcon`) её нет, иначе одна важность выглядит то знаком, то бледной плашкой (Д2).
  * `DismissibleTag` — метка с кнопкой «убрать» (выбранный фильтр).
  */
 import type { ElementType, MouseEvent, ReactNode } from 'react'
@@ -47,6 +48,7 @@ export interface TagProps {
 
 /** Метка: слово в таблетке. */
 export function Tag({ children, type = 'gray', size = 'md', renderIcon: RenderIcon, disabled, id, className }: TagProps) {
+  rule(type !== 'red' || Boolean(RenderIcon), 'красная метка — тревога: со знаком (renderIcon), а важность или состояние — IconIndicator (Д2)')
   return (
     <span id={id} data-slot="tag" data-type={type} aria-disabled={disabled || undefined} className={cx(look(type, size, disabled), className)}>
       {RenderIcon && <RenderIcon aria-hidden="true" className="size-icon shrink-0" />}
