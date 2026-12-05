@@ -5,6 +5,18 @@ export const ICONS = {
   "add": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M17 15 17 8 15 8 15 15 8 15 8 17 15 17 15 24 17 24 17 17 24 17 24 15z"}]]},
   "arrow-down": {"viewBox":"0 0 16 16","parts":[["path",{"d":"M12.3 9.3 8.5 13.1 8.5 1 7.5 1 7.5 13.1 3.7 9.3 3 10 8 15 13 10z"}]]},
   "arrow-left": {"viewBox":"0 0 16 16","parts":[["path",{"d":"M6.7 12.3 2.9 8.5 15 8.5 15 7.5 2.9 7.5 6.7 3.7 6 3 1 8 6 13z"}]]},
+  "arrow-right": {"viewBox":"0 0 16 16","parts":[["path",{"d":"M9.3 3.7 13.1 7.5 1 7.5 1 8.5 13.1 8.5 9.3 12.3 10 13 15 8 10 3z"}]]},
+  "activity": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M12,29a1,1,0,0,1-.92-.62L6.33,17H2V15H7a1,1,0,0,1,.92.62L12,25.28,20.06,3.65A1,1,0,0,1,21,3a1,1,0,0,1,.93.68L25.72,15H30v2H25a1,1,0,0,1-.95-.68L21,7,12.94,28.35A1,1,0,0,1,12,29Z"}]]},
+  "analytics": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M4,2H2V28a2,2,0,0,0,2,2H30V28H4Z"}],["path",{"d":"M30,9H23v2h3.59L19,18.59l-4.29-4.3a1,1,0,0,0-1.42,0L6,21.59,7.41,23,14,16.41l4.29,4.3a1,1,0,0,0,1.42,0L28,12.41V16h2Z"}]]},
+  "attachment": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M28.1,18.9L13.1,3.9c-2.5-2.6-6.6-2.6-9.2-0.1S1.3,10.5,3.9,13c0,0,0.1,0.1,0.1,0.1L6.8,16l1.4-1.4l-2.9-2.9\tC3.6,10,3.6,7.1,5.3,5.4s4.6-1.8,6.3-0.1c0,0,0,0,0.1,0.1l14.9,14.9c1.8,1.7,1.8,4.6,0.1,6.3c-1.7,1.8-4.6,1.8-6.3,0.1\tc0,0,0,0-0.1-0.1l-7.4-7.4c-1-1-0.9-2.6,0-3.5c1-0.9,2.5-0.9,3.5,0l4.1,4.1l1.4-1.4c0,0-4.2-4.2-4.2-4.2c-1.8-1.7-4.6-1.6-6.3,0.2\tc-1.6,1.7-1.6,4.4,0,6.2l7.5,7.5c2.5,2.6,6.6,2.6,9.2,0.1S30.7,21.5,28.1,18.9C28.1,19,28.1,18.9,28.1,18.9L28.1,18.9z"}]]},
+  "chat": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M17.74,30,16,29l4-7h6a2,2,0,0,0,2-2V8a2,2,0,0,0-2-2H6A2,2,0,0,0,4,8V20a2,2,0,0,0,2,2h9v2H6a4,4,0,0,1-4-4V8A4,4,0,0,1,6,4H26a4,4,0,0,1,4,4V20a4,4,0,0,1-4,4H21.16Z"}],["path",{"d":"M8 10H24V12H8z"}],["path",{"d":"M8 16H18V18H8z"}]]},
+  "edit": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M2 26H30V28H2z"}],["path",{"d":"M25.4,9c0.8-0.8,0.8-2,0-2.8c0,0,0,0,0,0l-3.6-3.6c-0.8-0.8-2-0.8-2.8,0c0,0,0,0,0,0l-15,15V24h6.4L25.4,9z M20.4,4L24,7.6\tl-3,3L17.4,7L20.4,4z M6,22v-3.6l10-10l3.6,3.6l-10,10H6z"}]]},
+  "enterprise": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M8 8H10V12H8z"}],["path",{"d":"M8 14H10V18H8z"}],["path",{"d":"M14 8H16V12H14z"}],["path",{"d":"M14 14H16V18H14z"}],["path",{"d":"M8 20H10V24H8z"}],["path",{"d":"M14 20H16V24H14z"}],["path",{"d":"M30,14a2,2,0,0,0-2-2H22V4a2,2,0,0,0-2-2H4A2,2,0,0,0,2,4V30H30ZM4,4H20V28H4ZM22,28V14h6V28Z"}]]},
+  "forum": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M28,6H8C6.8,6,6,6.8,6,8v14c0,1.2,0.8,2,2,2h8v-2H8V8h20v14h-7.2L16,28.8l1.6,1.2l4.2-6H28c1.2,0,2-0.8,2-2V8\tC30,6.8,29.2,6,28,6z"}],["path",{"d":"M4,18H2V5c0-1.7,1.3-3,3-3h13v2H5C4.4,4,4,4.4,4,5V18z"}]]},
+  "launch": {"viewBox":"0 0 16 16","parts":[["path",{"d":"M13,14H3c-0.6,0-1-0.4-1-1V3c0-0.6,0.4-1,1-1h5v1H3v10h10V8h1v5C14,13.6,13.6,14,13,14z"}],["path",{"d":"M10 1 10 2 13.3 2 9 6.3 9.7 7 14 2.7 14 6 15 6 15 1z"}]]},
+  "renew": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M12,10H6.78A11,11,0,0,1,27,16h2A13,13,0,0,0,6,7.68V4H4v8h8Z"}],["path",{"d":"M20,22h5.22A11,11,0,0,1,5,16H3a13,13,0,0,0,23,8.32V28h2V20H20Z"}]]},
+  "trash-can": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M12 12H14V24H12z"}],["path",{"d":"M18 12H20V24H18z"}],["path",{"d":"M4,6V8H6V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V8h2V6ZM8,28V8H24V28Z"}],["path",{"d":"M12 2H20V4H12z"}]]},
+  "user-multiple": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M30,30H28V25a5.0057,5.0057,0,0,0-5-5V18a7.0078,7.0078,0,0,1,7,7Z"}],["path",{"d":"M22,30H20V25a5.0059,5.0059,0,0,0-5-5H9a5.0059,5.0059,0,0,0-5,5v5H2V25a7.0082,7.0082,0,0,1,7-7h6a7.0082,7.0082,0,0,1,7,7Z"}],["path",{"d":"M20,2V4a5,5,0,0,1,0,10v2A7,7,0,0,0,20,2Z"}],["path",{"d":"M12,4A5,5,0,1,1,7,9a5,5,0,0,1,5-5m0-2a7,7,0,1,0,7,7A7,7,0,0,0,12,2Z"}]]},
   "arrow-up": {"viewBox":"0 0 16 16","parts":[["path",{"d":"M3.7 6.7 7.5 2.9 7.5 15 8.5 15 8.5 2.9 12.3 6.7 13 6 8 1 3 6z"}]]},
   "caret-down": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M24 12 16 22 8 12z"}]]},
   "caret-left": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M20 24 10 16 20 8z"}]]},
@@ -66,6 +78,18 @@ const icon = (name: IconName, displayName: string): CarbonIconType => Object.ass
 export const Add = icon("add", 'Add')
 export const ArrowDown = icon("arrow-down", 'ArrowDown')
 export const ArrowLeft = icon("arrow-left", 'ArrowLeft')
+export const ArrowRight = icon("arrow-right", 'ArrowRight')
+export const Activity = icon("activity", 'Activity')
+export const Analytics = icon("analytics", 'Analytics')
+export const Attachment = icon("attachment", 'Attachment')
+export const Chat = icon("chat", 'Chat')
+export const Edit = icon("edit", 'Edit')
+export const Enterprise = icon("enterprise", 'Enterprise')
+export const Forum = icon("forum", 'Forum')
+export const Launch = icon("launch", 'Launch')
+export const Renew = icon("renew", 'Renew')
+export const TrashCan = icon("trash-can", 'TrashCan')
+export const UserMultiple = icon("user-multiple", 'UserMultiple')
 export const ArrowUp = icon("arrow-up", 'ArrowUp')
 export const CaretDown = icon("caret-down", 'CaretDown')
 export const CaretLeft = icon("caret-left", 'CaretLeft')

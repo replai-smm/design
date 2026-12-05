@@ -222,7 +222,7 @@ const LINK = `flex min-h-touch w-full min-w-0 cursor-pointer items-center gap-it
 
 /** Пункт левой панели (Carbon: SideNavLink): ссылка или действие; число или метка — ребёнком после слова. */
 export function SideNavLink({ href, isActive = false, renderIcon: RenderIcon, onClick, children, className }: SideNavLinkProps) {
-  const cls = cx(LINK, isActive && 'bg-selected font-semibold', className)
+  const cls = cx(LINK, isActive && 'ds-selected-bar bg-selected font-semibold', className)
   const body = (
     <>
       {RenderIcon && <RenderIcon aria-hidden="true" className="size-icon shrink-0" />}

@@ -20,7 +20,7 @@ import { Tooltip } from './Tooltip'
 
 const KIND: Record<ButtonKind, string> = {
   primary: 'border border-inverse bg-inverse text-fg-inverse hover:border-inverse-hover hover:bg-inverse-hover',
-  secondary: 'border border-line-strong bg-transparent text-fg hover:bg-hover',
+  secondary: 'border border-transparent bg-layer text-fg hover:bg-selected',
   tertiary: 'border border-inverse bg-transparent text-fg hover:bg-inverse hover:text-fg-inverse',
   ghost: 'border border-transparent bg-transparent text-fg hover:bg-hover',
   danger: 'border border-danger bg-danger text-fg-inverse hover:border-danger-fg hover:bg-danger-fg',

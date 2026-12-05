@@ -67,7 +67,8 @@ export function checkFieldSize(size: Size | undefined, allowed: readonly Size[] 
 /** Рамка поля — общая для ввода, выбора, числа, поиска и выбора с поиском. `within` — фокус внутри (поле с кнопками). */
 export function fieldBox({ invalid, disabled, readOnly, within, size }: { invalid?: boolean; disabled?: boolean; readOnly?: boolean; within?: boolean; size?: Size }) {
   return cx(
-    'w-full min-w-0 rounded-control border bg-surface text-body text-fg placeholder:text-fg-muted',
+    // Carbon: поле залито цветом слоя, линия только снизу — рамки со всех сторон нет (README «Поле»)
+    'w-full min-w-0 rounded-t-control rounded-b-none border-0 border-b bg-field text-body text-fg placeholder:text-fg-muted',
     FAST,
     fieldHeight(size),
     readOnly ? 'border-line' : invalid ? 'border-danger' : 'border-line-strong',

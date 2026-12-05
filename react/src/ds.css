@@ -270,3 +270,15 @@
   bottom: 0;
   border-bottom: 1px solid var(--ds-line);
 }
+
+/* выбранное: заливка и полоска слева цвета главной (Carbon: выбранный пункт левой панели и списка) */
+.ds-selected-bar,
+[data-slot='contained-list-item'][aria-current='true'] {
+  box-shadow: inset 3px 0 0 var(--ds-inverse);
+}
+
+/* жирный — из шкалы: в пакете начертания 400 и 600, 700 браузер дорисовал бы сам */
+strong,
+b {
+  font-weight: var(--ds-text-heading-weight);
+}

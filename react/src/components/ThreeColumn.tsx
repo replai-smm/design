@@ -25,8 +25,8 @@ export interface ThreeColumnProps {
   active: ColumnIndex
   /** «← назад» на телефоне: к колонке `to`. */
   onBack: (to: ColumnIndex) => void
-  /** Ширина первой колонки на ноутбуке. */
-  firstWidth?: 'sm' | 'md'
+  /** Ширина первой колонки на ноутбуке; `lg` — список работы (очередь, разговоры): узкий, а открытое — вторая колонка, главная и широкая. */
+  firstWidth?: 'sm' | 'md' | 'lg'
   /** Ширина третьей колонки на ноутбуке; вторая — остальное. */
   thirdWidth?: 'lg' | 'xl'
   /** Полоса над колонками во всю ширину. */
@@ -39,7 +39,7 @@ export interface ThreeColumnProps {
   className?: string
 }
 
-const FIRST = { sm: 'lg:w-rail', md: 'lg:w-narrow' } as const
+const FIRST = { sm: 'lg:w-rail', md: 'lg:w-narrow', lg: 'lg:w-list' } as const
 const THIRD = { lg: 'lg:w-panel', xl: 'lg:w-wide' } as const
 const PHONE = '(max-width: 63.99rem)'
 

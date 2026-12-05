@@ -21,6 +21,8 @@
       "required": [
         "canvas",
         "surface",
+        "field",
+        "layer",
         "inverse",
         "inverse-hover",
         "fg",
@@ -58,6 +60,12 @@
       ],
       "properties": {
         "canvas": {
+          "$ref": "#/$defs/color"
+        },
+        "field": {
+          "$ref": "#/$defs/color"
+        },
+        "layer": {
           "$ref": "#/$defs/color"
         },
         "surface": {
@@ -233,6 +241,8 @@
       "enum": [
         "canvas",
         "surface",
+        "field",
+        "layer",
         "inverse",
         "inverse-hover",
         "fg",

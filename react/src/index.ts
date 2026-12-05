@@ -64,3 +64,5 @@ export { Header, HeaderMenuButton, HeaderName, HeaderGlobalBar, HeaderGlobalActi
 
 // Словари
 export { TONES, TONE_ORDER, BUTTON_KINDS, SIZES, TAG_TYPES, ICON_INDICATOR_KINDS, FILENAME_STATUSES, NOTIFICATION_KINDS, MODAL_SIZES, SORT_STATES, CONTAINED_LIST_KINDS, type Tone, type Progress, type StateKind, type DataState, type EmptyView, type ErrorView, type ButtonKind, type IconButtonKind, type Size, type InlineLoadingStatus, type TagType, type IconIndicatorKind, type PopoverAlignment, type ProgressStepState, type ToggleSize, type FilenameStatus, type NotificationKind, type ModalSize, type DataTableSortState, type ContainedListKind } from './lib/vocab'
+export { AILabel, type AILabelProps } from './components/AILabel'
+export { Kbd, type KbdProps } from './components/Kbd'
