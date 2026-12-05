@@ -187,13 +187,13 @@ describe('ContainedList', () => {
 
   it('без видимой подписи имя список получает от aria-label — сам список, а не обёртка', () => {
     render(
-      <ContainedList aria-label="Клиенты в работе">
-        <ContainedListItem>Кофейня</ContainedListItem>
+      <ContainedList aria-label="Проекты в работе">
+        <ContainedListItem>Северный</ContainedListItem>
       </ContainedList>,
     )
-    const list = screen.getByRole('list', { name: 'Клиенты в работе' })
+    const list = screen.getByRole('list', { name: 'Проекты в работе' })
     expect(list.tagName).toBe('UL')
-    expect(document.querySelectorAll('[aria-label="Клиенты в работе"]')).toHaveLength(1)
+    expect(document.querySelectorAll('[aria-label="Проекты в работе"]')).toHaveLength(1)
   })
 
   it('без onClick — не кнопка; выключенная кнопка не нажимается', () => {

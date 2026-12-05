@@ -1,7 +1,7 @@
 /** Оболочка продукта (Carbon: UI Shell): шапка, левая панель, правая панель, пункты, «перейти к содержимому». */
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
-import { Header, HeaderGlobalAction, HeaderGlobalBar, HeaderMenuButton, HeaderName, HeaderPanel, SideNav, SideNavDivider, SideNavItems, SideNavLink, SkipToContent } from '../index'
+import { Header, HeaderGlobalAction, HeaderGlobalBar, HeaderMenuButton, HeaderName, HeaderPanel, SideNav, SideNavDivider, SideNavItems, SideNavLink, SideNavPanel, SkipToContent } from '../index'
 import { User as UserIcon } from '../lib/icons.gen'
 
 describe('шапка', () => {
@@ -146,6 +146,31 @@ describe('левая панель поверх страницы — как ок�
     expect(document.activeElement).toBe(second)
     rerender(<Shell open={false} />)
     expect(document.activeElement).toBe(menu)
+  })
+})
+
+describe('панель у левой панели', () => {
+  it('содержимое стоит с полями на линии заголовка — потребитель свои поля не добавляет', () => {
+    render(
+      <SideNavPanel title="Пульс" expanded onClose={() => {}}>
+        <p>Срез</p>
+      </SideNavPanel>,
+    )
+    const panel = screen.getByRole('region', { name: 'Пульс' })
+    const body = panel.querySelector('[data-part="panel-body"]')!
+    expect(body.contains(screen.getByText('Срез'))).toBe(true)
+    expect(body.className.split(' '), 'наживка: тело панели без полей — содержимое у самого края').toContain('p-blocks')
+  })
+
+  it('Esc закрывает', () => {
+    const onClose = vi.fn()
+    render(
+      <SideNavPanel title="Пульс" expanded onClose={onClose}>
+        <p>Срез</p>
+      </SideNavPanel>,
+    )
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(onClose).toHaveBeenCalled()
   })
 })
 

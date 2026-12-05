@@ -311,7 +311,7 @@ export function SideNavPanel({ title, expanded = false, onClose, className, chil
           <Close />
         </IconButton>
       </div>
-      <div className="relative min-h-0 flex-1 overflow-y-auto">{children}</div>
+      <div data-part="panel-body" className="relative min-h-0 flex-1 overflow-y-auto p-blocks">{children}</div>
     </section>
   )
 }
