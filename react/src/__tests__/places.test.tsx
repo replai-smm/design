@@ -53,6 +53,7 @@ describe('В4: фильтр списка — в шапке колонки', () =
     const head = document.querySelector('[data-part="column-header"]')!
     expect(head.className.split(' '), 'наживка: шапка переносит части — над списком три ряда управления').toContain('flex-nowrap')
     expect(head.className.split(' ')).toContain('px-blocks')
+    expect(head.className.split(' '), 'наживка: части шапки сжимаются и наезжают друг на друга — растёт только flex-1').toContain('*:shrink-0')
   })
 })
 

@@ -120,7 +120,7 @@ export function ThreeColumn({ first, second, third, labels, active, onBack, firs
                 </div>
               )}
               {headers[i] && (
-                <div data-part="column-header" className="flex min-w-0 shrink-0 flex-nowrap items-center gap-compact overflow-x-auto border-b border-line px-blocks py-items">
+                <div data-part="column-header" className="flex min-w-0 shrink-0 flex-nowrap items-center gap-compact overflow-x-auto *:shrink-0 border-b border-line px-blocks py-items">
                   {headers[i]}
                 </div>
               )}
