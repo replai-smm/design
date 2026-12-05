@@ -60,7 +60,7 @@ type S = StoryObj<typeof meta>
 export const Обычное: S = {}
 /** Открытая строка — «выбрано» и aria-current (её карточка видна рядом). */
 export const Выбрана: S = { args: { selected: 'p6' } }
-/** Группы в одном списке (А4): заголовок на утопленной полосе с числом, свёрнутая группа — только заголовок; прокрутка одна. */
+/** Группы в одном списке (А4): заголовок на утопленной полосе с числом, свёрнутая группа — только заголовок и действие над группой; прокрутка одна. */
 export const Группы: S = {
   render: function Groups() {
     const [open, setOpen] = useState('a')
@@ -72,7 +72,14 @@ export const Группы: S = {
     return (
       <ContainedList label="Проекты" className="max-w-wide">
         {parts.map((g) => (
-          <ContainedListGroup key={g.key} label={g.label} count={g.rows.length} expanded={open === g.key} onToggle={() => setOpen(open === g.key ? '' : g.key)}>
+          <ContainedListGroup
+            key={g.key}
+            label={g.label}
+            count={g.rows.length}
+            expanded={open === g.key}
+            onToggle={() => setOpen(open === g.key ? '' : g.key)}
+            action={g.key === 'b' ? <Button kind="danger--ghost" size="sm">Закрыть все ({g.rows.length})</Button> : undefined}
+          >
             {g.rows.map((r) => (
               <ContainedListItem key={r.id} onClick={() => {}} title={r.name} meta={r.team}>
                 <span className="block truncate">{r.reason}</span>

@@ -4,7 +4,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { ReactNode } from 'react'
-import { ContainedList, ContainedListItem, DataTable, DataTableSkeleton, Pagination, Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow, type DataTableHeader, type DataTableInputRow, type DataTableProps } from '../index'
+import { Button, ContainedList, ContainedListGroup, ContainedListItem, DataTable, DataTableSkeleton, Pagination, Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow, type DataTableHeader, type DataTableInputRow, type DataTableProps } from '../index'
 import { accounts, projects } from '../stories/fixtures'
 
 /** Таблица как у Carbon: render-prop и части. */
@@ -143,6 +143,28 @@ describe('DataTableSkeleton', () => {
 })
 
 describe('ContainedList', () => {
+  it('группа (А4): заголовок с числом раскрывает строки; действие над группой видно и у свёрнутой, вне кнопки заголовка', () => {
+    const toggle = vi.fn()
+    const close = vi.fn()
+    render(
+      <ContainedList label="Очередь">
+        <ContainedListGroup label="Спам" count={3} expanded={false} onToggle={toggle} action={<Button kind="danger--ghost" size="sm" onClick={close}>Закрыть все (3)</Button>}>
+          <ContainedListItem title="строка" />
+        </ContainedListGroup>
+      </ContainedList>,
+    )
+    const head = screen.getByRole('button', { name: /Спам/ })
+    expect(head.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByText('строка')).toBeNull()
+    const act = screen.getByRole('button', { name: 'Закрыть все (3)' })
+    expect(head.contains(act)).toBe(false)
+    fireEvent.click(act)
+    expect(close).toHaveBeenCalledTimes(1)
+    expect(toggle).not.toHaveBeenCalled()
+    fireEvent.click(head)
+    expect(toggle).toHaveBeenCalledTimes(1)
+  })
+
   it('подпись — имя списка; строка с onClick — кнопка; открытая — aria-current и «выбрано»', () => {
     const onClick = vi.fn()
     render(

@@ -139,6 +139,8 @@ export interface ContainedListGroupProps {
   onToggle?: () => void
   /** Сведения в заголовке группы после имени: срок, пояснение — подписью. */
   meta?: ReactNode
+  /** Действие над всей группой («Закрыть все») — у заголовка справа, видно и у свёрнутой (как действие у подписи `ContainedList`). */
+  action?: ReactNode
   children?: ReactNode
 }
 
@@ -146,7 +148,7 @@ export interface ContainedListGroupProps {
  * Группа строк в одном списке (А4): заголовок на утопленной полосе с числом, строки — те же `ContainedListItem`. Своей прокрутки
  * и своей коробки у группы нет — места для них в свойствах нет (`className` не берётся): прокручивается колонка целиком.
  */
-export function ContainedListGroup({ label, count = null, expanded = true, onToggle, meta, children }: ContainedListGroupProps) {
+export function ContainedListGroup({ label, count = null, expanded = true, onToggle, meta, action, children }: ContainedListGroupProps) {
   const id = useId()
   const head = (
     <>
@@ -161,13 +163,16 @@ export function ContainedListGroup({ label, count = null, expanded = true, onTog
   const bar = 'flex min-h-dense w-full min-w-0 items-center gap-items border-b border-line bg-canvas px-blocks text-start'
   return (
     <li data-slot="contained-list-group" data-expanded={expanded} className="m-0 list-none border-b border-line last:border-b-0">
-      {onToggle ? (
-        <button type="button" aria-expanded={expanded} onClick={onToggle} className={cx(bar, 'cursor-pointer hover:bg-hover', FOCUS)}>
-          {head}
-        </button>
-      ) : (
-        <div className={bar}>{head}</div>
-      )}
+      <div className="flex min-w-0 items-stretch bg-canvas">
+        {onToggle ? (
+          <button type="button" aria-expanded={expanded} onClick={onToggle} className={cx(bar, 'cursor-pointer hover:bg-hover', FOCUS)}>
+            {head}
+          </button>
+        ) : (
+          <div className={bar}>{head}</div>
+        )}
+        {action && <div className="flex shrink-0 items-center border-b border-line pr-items">{action}</div>}
+      </div>
       {expanded && (
         <ul role="list" aria-labelledby={`${id}-label`} className="m-0 list-none p-0">
           {children}
