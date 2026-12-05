@@ -150,3 +150,7 @@ export type DataTableSortState = keyof typeof SORT_STATES
 /** ContainedList `kind` (Carbon): на странице · раскрытый внутри другого слоя. */
 export const CONTAINED_LIST_KINDS = ['on-page', 'disclosed'] as const
 export type ContainedListKind = (typeof CONTAINED_LIST_KINDS)[number]
+
+/** Тон строки списка, которая ждёт действия: `danger` — беда, `warning` — внимание. */
+export const ROW_TONES = ['danger', 'warning'] as const
+export type RowTone = (typeof ROW_TONES)[number]

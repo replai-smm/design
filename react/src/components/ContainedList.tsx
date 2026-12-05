@@ -21,7 +21,7 @@
 import { Children, createContext, isValidElement, useContext, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
 import { FOCUS } from '../lib/anatomy'
 import { cx, rule } from '../lib/cx'
-import type { ContainedListKind, Size } from '../lib/vocab'
+import type { ContainedListKind, RowTone, Size } from '../lib/vocab'
 import { GroupActions, RowActions } from './Button'
 import { Icon } from './Icon'
 
@@ -105,7 +105,7 @@ export interface ContainedListItemProps extends Omit<HTMLAttributes<HTMLLIElemen
   /** Значок перед содержимым — компонент из входа пакета `/icons`. */
   renderIcon?: ElementType
   /** Строка ждёт действия человека — подложка тона: `danger` — беда («ответ не ушёл»), `warning` — внимание. */
-  tone?: 'danger' | 'warning'
+  tone?: RowTone
   /** Строка открывает другое место — шеврон в конце (только с `onClick`). */
   navigates?: boolean
   className?: string
@@ -144,11 +144,12 @@ export function ContainedListItem({ action, title, meta, children, disabled = fa
       {placed ? (
         <div className="flex min-w-0 flex-1 flex-col gap-tight">
           <div className="flex min-w-0 items-baseline gap-items" style={titleLine}>
-            <span data-part="row-title" className="min-w-0 truncate text-heading">
+            {/* Имя сжимается последним: держит свою ширину (не шире строки), а сведение забирает остаток и обрезается первым. */}
+            <span data-part="row-title" className="max-w-full shrink-0 truncate text-heading">
               {title}
             </span>
             {meta !== undefined && (
-              <span data-part="row-meta" className="ml-auto flex shrink-0 items-baseline gap-items text-caption tabular-nums text-fg-muted">
+              <span data-part="row-meta" className="ml-auto min-w-0 space-x-items truncate text-caption tabular-nums text-fg-muted">
                 {meta}
               </span>
             )}

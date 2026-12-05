@@ -137,12 +137,12 @@ describe('DataTable: сортировка — выбор человека (Carbo
 describe('DataTable: колонка чисел', () => {
   it('isNumeric у заголовка — заголовок и ячейки по правому краю, цифры одной ширины', () => {
     const headers: DataTableHeader[] = [
-      { key: 'name', header: 'Клиент' },
+      { key: 'name', header: 'Имя' },
       { key: 'waiting', header: 'Ждут ответа', isNumeric: true },
     ]
     render(<Grid rows={[{ id: '1', name: 'А', waiting: 47 }, { id: '2', name: 'Б', waiting: 2 }]} headers={headers} />)
     expect(screen.getByRole('columnheader', { name: 'Ждут ответа' }).className).toContain('text-end')
-    expect(screen.getByRole('columnheader', { name: 'Клиент' }).className).toContain('text-start')
+    expect(screen.getByRole('columnheader', { name: 'Имя' }).className).toContain('text-start')
     const cell = screen.getByRole('cell', { name: '47' })
     expect(cell.className, 'наживка: 47 против 2 выровнены влево').toContain('text-end')
     expect(cell.className).toContain('tabular-nums')
@@ -193,6 +193,28 @@ describe('ContainedList', () => {
     ).toThrow(/действие над группой — малая кнопка с рамкой/)
   })
 
+  it('приманка: «Отмена» подтверждения в заголовке группы без рамки — ошибка; с рамкой — можно', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    const confirm = (cancel: 'ghost' | 'secondary') => (
+      <ContainedList label="Очередь">
+        <ContainedListGroup
+          label="Спам"
+          count={3}
+          expanded={false}
+          onToggle={() => {}}
+          action={
+            <>
+              <Button kind="danger" size="sm">Да, закрыть</Button>
+              <Button kind={cancel} size="sm">Отмена</Button>
+            </>
+          }
+        />
+      </ContainedList>
+    )
+    expect(() => render(confirm('ghost'))).toThrow(/действие над группой — малая кнопка с рамкой/)
+    expect(() => render(confirm('secondary'))).not.toThrow()
+  })
+
   it('заголовок раскрытой группы липнет к верху колонки; свёрнутые в конце — к низу, одна над другой', () => {
     render(
       <ContainedList label="Очередь">
@@ -229,6 +251,20 @@ describe('ContainedList', () => {
     expect(rows[0]!.className, 'наживка: строка «ждёт действия» не выделена среди обычных').toContain('bg-danger-bg')
     expect(rows[1]!.className).toContain('bg-surface')
     expect(rows[1]!.querySelector('svg'), 'наживка: строка-переход без шеврона — не видно, что она открывается').not.toBeNull()
+  })
+
+  it('тесно на линии заголовка — первым сжимается сведение, имя последним', () => {
+    render(
+      <ContainedList label="Сделано">
+        <ContainedListItem title="Лада Николаевна" meta="когда — не знаем" />
+      </ContainedList>,
+    )
+    const title = document.querySelector('[data-part="row-title"]')!.className.split(' ')
+    const meta = document.querySelector('[data-part="row-meta"]')!.className.split(' ')
+    expect(title, 'наживка: имя сжимается вместе со временем и обрезается «Лада Н…»').toContain('shrink-0')
+    expect(title, 'имя длиннее строки всё же обрезается, а не вылезает').toContain('max-w-full')
+    expect(meta, 'наживка: сведение не сжимается и отнимает место у имени').not.toContain('shrink-0')
+    expect(meta).toContain('truncate')
   })
 
   it('список внутри слоя (disclosed) — без своей коробки, только линии строк (А2)', () => {

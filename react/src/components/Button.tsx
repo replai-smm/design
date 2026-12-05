@@ -15,6 +15,7 @@
 import { createContext, forwardRef, useCallback, useContext, useId, useLayoutEffect, useRef, type ButtonHTMLAttributes, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
 import { CONTROL, DENSE, FAST, FOCUS } from '../lib/anatomy'
 import { cx, rule } from '../lib/cx'
+import { ColumnHeaderContext } from '../lib/place'
 import { BUTTON_KINDS, SIZES, isDangerKind, type ButtonKind, type IconButtonKind, type PopoverAlignment, type Size } from '../lib/vocab'
 import { useShortcut } from '../lib/shortcuts'
 import { Kbd } from '../lib/kbd'
@@ -55,7 +56,8 @@ export function RowActions({ children }: { children?: ReactNode }) {
 
 /**
  * Действие над группой строк (заголовок `ContainedListGroup`, «Закрыть все»): массовое действие — малая кнопка с рамкой,
- * а не текст; подтверждение на месте — тоже кнопками, «Отмена» рядом — тихой (`ghost`).
+ * а не текст; подтверждение на месте — тоже кнопками, и «Отмена» рядом — тоже с рамкой (`secondary`, Б2): без рамки она тонет
+ * рядом с красной «Да, закрыть».
  */
 const GroupContext = createContext(false)
 
@@ -63,7 +65,7 @@ export function GroupActions({ children }: { children?: ReactNode }) {
   return <GroupContext.Provider value>{children}</GroupContext.Provider>
 }
 
-const GROUP_KINDS: ButtonKind[] = ['secondary', 'tertiary', 'ghost', 'danger', 'danger--tertiary']
+const GROUP_KINDS: ButtonKind[] = ['secondary', 'tertiary', 'danger', 'danger--tertiary']
 
 /** Набор кнопок: кто в нём главный и кто опасный. */
 interface SetState {
@@ -206,6 +208,7 @@ export const IconButton = forwardRef<HTMLButtonElement & HTMLAnchorElement, Icon
 ) {
   checkSize(size)
   rule(label !== undefined && label !== null && label !== '', 'у кнопки-значка нет подписи label: читалка не узнает, что она делает')
+  rule(!useContext(ColumnHeaderContext), `в шапке колонки кнопка-значок «${String(label)}» (Е2): без наведения не понять, что она делает, — Button со словом и значком (renderIcon)`)
   useKindRules(kind, { size, hasIcon: true, iconOnly: true })
   const cls = cx(BASE, KIND[kind], size ? cx(HEIGHT[size], SQUARE[size]) : cx(CONTROL, 'w-touch md:w-control'), 'shrink-0', className)
   return (

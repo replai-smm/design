@@ -9,7 +9,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { cx } from '../lib/cx'
 import { Keyboard } from '../lib/icons.gen'
 import { ShortcutContext, matches, type Shortcut, type ShortcutRegistry } from '../lib/shortcuts'
-import { IconButton } from './Button'
+import { Button } from './Button'
 import { Kbd } from '../lib/kbd'
 import { Modal } from './Modal'
 
@@ -95,16 +95,16 @@ export interface ShortcutListButtonProps {
 }
 
 /**
- * Значок «Клавиши» — открыть список клавиш (то же делает «?»); ставится в ряд шапки того, к чему клавиши относятся (колонка
- * списка), а не отдельной строкой: подпись словом — в подсказке и для читалки.
+ * «Клавиши» — открыть список клавиш (то же делает «?»); ставится в ряд шапки того, к чему клавиши относятся, а не отдельной
+ * строкой. Слово видно всегда (Е2): голый значок клавиатуры у края не читается.
  */
 export function ShortcutListButton({ className }: ShortcutListButtonProps) {
   const list = useContext(ListContext)
   const show = useCallback(() => list?.setOpen(true), [list])
   return (
-    <IconButton kind="ghost" size="sm" label="Клавиши (?)" onClick={show} className={cx('shrink-0', className)}>
-      <Keyboard />
-    </IconButton>
+    <Button kind="ghost" size="sm" renderIcon={Keyboard} onClick={show} className={cx('shrink-0', className)}>
+      Клавиши
+    </Button>
   )
 }
 export { useShortcut } from '../lib/shortcuts'

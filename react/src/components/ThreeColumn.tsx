@@ -3,7 +3,8 @@
  * прокручивается сама; уже — по одной (`active`), во второй и третьей сверху «← назад» к предыдущей, переход — выезд
  * 0,6 с, фокус — на колонку. Без `third` — две колонки «список → карточка».
  * - Шапка — у каждой колонки своя (`headers`, В4): фильтр и порядок списка — в шапке колонки списка, действия открытого —
- *   в его колонке. Шапка — один ряд (В6): её части стоят детьми в ряд сами, переноса нет; не влезли — значит, лишнее
+ *   в его колонке. Шапка — один ряд (В6): её части стоят детьми в ряд сами, переноса нет, каждая — не уже своего слова
+ *   (растущая `flex-1` только добавляет ширину сверху); не влезли — значит, лишнее
  *   уходит выше (что меняет обе колонки — в шапку страницы) или в меню. Полосы над колонками во всю ширину нет — места для
  *   неё в свойствах нет. Тело колонки прокручивается само, шапка стоит; `FilterBar` в теле колонки — ошибка в разработке.
  * `phone="sheets"` — рабочее место: на телефоне видна лента, первая колонка — шторкой слева, третья — снизу
@@ -12,7 +13,7 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { FOCUS } from '../lib/anatomy'
 import { cx } from '../lib/cx'
-import { ColumnBodyContext } from '../lib/place'
+import { ColumnBodyContext, ColumnHeaderContext } from '../lib/place'
 import { Button } from './Button'
 import { Icon } from './Icon'
 import { LeftSheet, Modal } from './Modal'
@@ -120,8 +121,8 @@ export function ThreeColumn({ first, second, third, labels, active, onBack, firs
                 </div>
               )}
               {headers[i] && (
-                <div data-part="column-header" className="flex min-w-0 shrink-0 flex-nowrap items-center gap-compact overflow-x-auto *:shrink-0 border-b border-line px-blocks py-items">
-                  {headers[i]}
+                <div data-part="column-header" className="flex min-w-0 shrink-0 flex-nowrap items-center gap-compact overflow-x-auto *:shrink-0 *:basis-auto border-b border-line px-blocks py-items">
+                  <ColumnHeaderContext.Provider value>{headers[i]}</ColumnHeaderContext.Provider>
                 </div>
               )}
               <div data-part="column-body" className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">

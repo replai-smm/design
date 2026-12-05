@@ -9,7 +9,9 @@ import { ClickableTile, ExpandableTile, Tile, TileAboveTheFoldContent, TileBelow
 import { ThreeColumn } from '../components/ThreeColumn'
 import { FilterBar } from '../components/FilterBar'
 import { TextInput } from '../components/TextInput'
-import { Button } from '../components/Button'
+import { Button, IconButton } from '../components/Button'
+import { ArrowDown } from '../lib/icons.gen'
+import type { ReactNode } from 'react'
 import { SideNav, SideNavItems, SideNavLink } from '../components/UIShell'
 import { ShortcutProvider } from '../components/Shortcuts'
 import { useShortcut } from '../lib/shortcuts'
@@ -54,6 +56,14 @@ describe('В4: фильтр списка — в шапке колонки', () =
     expect(head.className.split(' '), 'наживка: шапка переносит части — над списком три ряда управления').toContain('flex-nowrap')
     expect(head.className.split(' ')).toContain('px-blocks')
     expect(head.className.split(' '), 'наживка: части шапки сжимаются и наезжают друг на друга — растёт только flex-1').toContain('*:shrink-0')
+    expect(head.className.split(' '), 'наживка: растущая часть начинает с нуля и при «99+» у соседа режет своё слово посередине').toContain('*:basis-auto')
+  })
+
+  it('приманка: голая стрелка порядка в шапке колонки — ошибка; кнопка со словом и значком — можно (Е2)', () => {
+    quiet()
+    const head = (part: ReactNode) => <ThreeColumn labels={['Список', 'Карточка']} active={0} onBack={() => {}} headers={[part]} first="а" second="б" />
+    expect(() => render(head(<IconButton kind="ghost" size="sm" label="Сначала новые"><ArrowDown /></IconButton>))).toThrow(/в шапке колонки кнопка-значок/)
+    expect(() => render(head(<Button kind="ghost" size="sm" renderIcon={ArrowDown}>Новые сверху</Button>))).not.toThrow()
   })
 })
 

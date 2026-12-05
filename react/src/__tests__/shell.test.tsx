@@ -1,4 +1,6 @@
 /** Оболочка продукта (Carbon: UI Shell): шапка, левая панель, правая панель, пункты, «перейти к содержимому». */
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent } from '@testing-library/react'
 import { Header, HeaderGlobalAction, HeaderGlobalBar, HeaderMenuButton, HeaderName, HeaderPanel, SideNav, SideNavDivider, SideNavItems, SideNavLink, SideNavPanel, SkipToContent } from '../index'
@@ -43,7 +45,14 @@ describe('шапка', () => {
     )
     const b = screen.getByRole('button', { name: 'Профиль' })
     expect(b.getAttribute('aria-pressed')).toBe('true')
-    expect(b.className).toContain('bg-selected')
+    expect(b.getAttribute('data-slot')).toBe('header-global-action')
+    // Выбор — правилом CSS по aria-pressed: классом bg-selected он проигрывал прозрачному фону кнопки без рамки,
+    // и «Платформа», открытая значком, не была отмечена (повторное ревью пачки 1, 07-1).
+    const css = readFileSync(resolve(import.meta.dirname, '..', 'ds.css'), 'utf8')
+    const rule = /\[data-slot='header-global-action'\]\[aria-pressed='true'\] \{([^}]*)\}/.exec(css)
+    expect(rule, 'наживка: выбранный значок верхней полосы ничем не отмечен — не видно, где я').not.toBeNull()
+    expect(rule![1]).toContain('background: var(--ds-selected)')
+    expect(rule![1]).toContain('box-shadow: inset 0 -3px 0 var(--ds-inverse)')
   })
 
   it('правая панель: закрытой в странице нет; Esc закрывает через onClose', () => {

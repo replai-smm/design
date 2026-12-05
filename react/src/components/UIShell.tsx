@@ -110,7 +110,7 @@ export interface HeaderGlobalActionProps extends Omit<ButtonHTMLAttributes<HTMLB
 /** Системное действие в шапке (Carbon: HeaderGlobalAction): значок, который открывает панель. */
 export function HeaderGlobalAction({ 'aria-label': label, isActive = false, className, children, ...rest }: HeaderGlobalActionProps) {
   return (
-    <IconButton kind="ghost" size="lg" label={label} data-slot="header-global-action" aria-pressed={isActive} className={cx(isActive && 'bg-selected', className)} {...rest}>
+    <IconButton kind="ghost" size="lg" label={label} data-slot="header-global-action" aria-pressed={isActive} className={className} {...rest}>
       {children}
     </IconButton>
   )
