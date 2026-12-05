@@ -3,6 +3,8 @@
  * состояние пункта левой панели — вид и слово (Д2), клавиша без списка и без слова (Е1, Е2), клавиша на кнопке — работает
  * и попадает в список «?».
  */
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, fireEvent, cleanup } from '@testing-library/react'
 import { ClickableTile, ExpandableTile, Tile, TileAboveTheFoldContent, TileBelowTheFoldContent } from '../components/Tile'
@@ -55,8 +57,14 @@ describe('В4: фильтр списка — в шапке колонки', () =
     const head = document.querySelector('[data-part="column-header"]')!
     expect(head.className.split(' '), 'наживка: шапка переносит части — над списком три ряда управления').toContain('flex-nowrap')
     expect(head.className.split(' ')).toContain('px-blocks')
-    expect(head.className.split(' '), 'наживка: части шапки сжимаются и наезжают друг на друга — растёт только flex-1').toContain('*:shrink-0')
-    expect(head.className.split(' '), 'наживка: растущая часть начинает с нуля и при «99+» у соседа режет своё слово посередине').toContain('*:basis-auto')
+    // Правило — в ds.css (вне слоёв, сильнее классов части): классом «*:shrink-0» его перебивал min-w-0 flex-1 поля темы,
+    // и «Все темы» сжималось в ноль (повтор ревью пачки 1, Н1).
+    const css = readFileSync(resolve(import.meta.dirname, '..', 'ds.css'), 'utf8')
+    const rule = /\[data-part='column-header'\] > \* \{([^}]*)\}/.exec(css)
+    expect(rule, 'наживка: части шапки сжимаются и наезжают друг на друга').not.toBeNull()
+    expect(rule![1]).toContain('flex-shrink: 0')
+    expect(rule![1], 'наживка: растущая часть режет своё слово посередине, когда у соседа «99+»').toContain('min-width: max-content')
+    expect(css, 'правило шапки — вне @layer, иначе классы части его перебьют').not.toMatch(/@layer/)
   })
 
   it('приманка: голая стрелка порядка в шапке колонки — ошибка; кнопка со словом и значком — можно (Е2)', () => {

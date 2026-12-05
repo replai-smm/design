@@ -4,7 +4,7 @@
  * 0,6 с, фокус — на колонку. Без `third` — две колонки «список → карточка».
  * - Шапка — у каждой колонки своя (`headers`, В4): фильтр и порядок списка — в шапке колонки списка, действия открытого —
  *   в его колонке. Шапка — один ряд (В6): её части стоят детьми в ряд сами, переноса нет, каждая — не уже своего слова
- *   (растущая `flex-1` только добавляет ширину сверху); не влезли — значит, лишнее
+ *   (растущая `flex-1` только добавляет ширину сверху; правило — в ds.css); не влезли — значит, лишнее
  *   уходит выше (что меняет обе колонки — в шапку страницы) или в меню. Полосы над колонками во всю ширину нет — места для
  *   неё в свойствах нет. Тело колонки прокручивается само, шапка стоит; `FilterBar` в теле колонки — ошибка в разработке.
  * `phone="sheets"` — рабочее место: на телефоне видна лента, первая колонка — шторкой слева, третья — снизу
@@ -121,7 +121,7 @@ export function ThreeColumn({ first, second, third, labels, active, onBack, firs
                 </div>
               )}
               {headers[i] && (
-                <div data-part="column-header" className="flex min-w-0 shrink-0 flex-nowrap items-center gap-compact overflow-x-auto *:shrink-0 *:basis-auto border-b border-line px-blocks py-items">
+                <div data-part="column-header" className="flex min-w-0 shrink-0 flex-nowrap items-center gap-compact overflow-x-auto border-b border-line px-blocks py-items">
                   <ColumnHeaderContext.Provider value>{headers[i]}</ColumnHeaderContext.Provider>
                 </div>
               )}
