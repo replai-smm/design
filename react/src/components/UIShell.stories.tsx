@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Information, User } from '../lib/icons.gen'
 import { Button } from './Button'
 import { CountBadge } from './CountBadge'
-import { Header, HeaderGlobalAction, HeaderGlobalBar, HeaderMenuButton, HeaderName, HeaderPanel, SideNav, SideNavDivider, SideNavItems, SideNavLink, SkipToContent } from './UIShell'
+import { Header, HeaderGlobalAction, HeaderGlobalBar, HeaderMenuButton, HeaderMenuItem, HeaderName, HeaderNavigation, HeaderPanel, SideNav, SideNavDivider, SideNavItems, SideNavLink, SkipToContent } from './UIShell'
 
 const meta = {
   title: 'Компоненты/Составные/UI Shell',
@@ -31,13 +31,18 @@ function Demo({ menu = false, profile = false, many = false }: { menu?: boolean;
         <Button kind="secondary" size="sm" className="min-w-0 max-w-popup truncate">
           Тестовая организация с длинным названием
         </Button>
+        <HeaderNavigation aria-label="Разделы шапки">
+          <HeaderMenuItem isActive={active === 'Все организации'} onClick={() => setActive('Все организации')}>
+            Все организации
+          </HeaderMenuItem>
+        </HeaderNavigation>
         <HeaderGlobalBar>
-          <HeaderGlobalAction aria-label="Профиль" isActive={panel} onClick={() => setPanel(!panel)}>
+          <HeaderGlobalAction aria-label="Профиль" aria-controls="profile-panel" isActive={panel} onClick={() => setPanel(!panel)}>
             <User />
           </HeaderGlobalAction>
         </HeaderGlobalBar>
       </Header>
-      <HeaderPanel aria-label="Профиль" expanded={panel} onClose={() => setPanel(false)}>
+      <HeaderPanel id="profile-panel" aria-label="Профиль" expanded={panel} onClose={() => setPanel(false)}>
         <p className="m-0 text-heading">Иван Петров</p>
         <p className="m-0 text-body text-fg-muted">Владелец · Тестовая организация</p>
       </HeaderPanel>

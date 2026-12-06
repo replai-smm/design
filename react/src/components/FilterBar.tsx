@@ -4,9 +4,10 @@
  * выбранный — «выбрано»; «все» — сброс; `required` — выбор обязателен, «все» нет (режим «30 дней / 90 дней»). Поиск по
  * ключу `q` — `Search`. `useUrlFilters` — один на экран. Пары в Carbon нет (ibm-products: FilterPanel).
  */
-import { useCallback, useEffect, useId, useState, type ReactNode } from 'react'
+import { useCallback, useContext, useEffect, useId, useState, type ReactNode } from 'react'
 import { SEGMENTS_WRAP } from '../lib/anatomy'
-import { cx } from '../lib/cx'
+import { cx, rule } from '../lib/cx'
+import { ColumnBodyContext } from '../lib/place'
 import { ContentSwitcher, Switch } from './ContentSwitcher'
 import { Search } from './Search'
 
@@ -65,6 +66,7 @@ export interface FilterBarProps {
 }
 
 export function FilterBar({ filters, value, onChange, search, allLabel = 'все', className }: FilterBarProps) {
+  rule(!useContext(ColumnBodyContext), 'фильтр в теле колонки (В4): фильтр списка — в шапке его колонки (ThreeColumn headers), не в прокрутке')
   const uid = useId().replace(/[^a-zA-Z0-9_-]/g, '')
   return (
     <div data-slot="filter-bar" role="search" className={cx('flex min-w-0 flex-col gap-compact', className)}>

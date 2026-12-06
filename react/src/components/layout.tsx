@@ -148,6 +148,25 @@ export function Section<E extends ElementType = 'section'>({ as, level, ...rest 
   )
 }
 
+/* ——— Колонка окна (В1, В2) ——— */
+
+export interface PageColumnProps {
+  children?: ReactNode
+}
+
+/**
+ * Колонка окна (мера `window`, 672): список строк, форма, настройки — всё, что не «список → открытое» и не таблица.
+ * Стоит у левого края области работы, на одной линии с заголовком страницы и её вкладками (В2, слово Саши 06.12 «окно
+ * сбоку — да»): при переходе с таблицы на окно заголовок и вкладки не прыгают. Другого места у колонки нет.
+ */
+export function PageColumn({ children }: PageColumnProps) {
+  return (
+    <div data-slot="page-column" className="flex w-full min-w-0 max-w-window flex-col gap-blocks">
+      {children}
+    </div>
+  )
+}
+
 /* ——— Область одной главной кнопки (П5) ——— */
 
 interface Surface {
@@ -179,7 +198,7 @@ export interface PageProps {
 export function Page({ header, notice, children, className, fill = false }: PageProps) {
   return (
     <SurfaceProvider name="страница">
-      <div data-slot="page" className={cx('flex w-full flex-col gap-groups px-blocks pt-groups md:px-sections', fill && 'min-h-dvh', className)}>
+      <div data-slot="page" className={cx('mx-auto flex w-full max-w-page flex-col gap-groups px-blocks pt-groups md:px-sections', fill && 'min-h-dvh', className)}>
         {header}
         <main className={cx('flex min-w-0 flex-col gap-groups pb-sections', fill && 'flex-1')}>
           {notice}
@@ -199,17 +218,25 @@ export interface PageHeaderProps {
   pageActions?: ReactNode
   /** Вкладки раздела под заголовком (Carbon: tabs): `<Tabs><TabList>…</TabList></Tabs>` — линейные, без панелей. */
   tabs?: ReactNode
+  /** Рабочий экран (лента, разговоры): заголовок размером раздела, строки «о чём экран» нет — высота уходит работе. */
+  compact?: boolean
+  /**
+   * Страница вида «окно» (содержимое — `PageColumn`): шапка стоит в той же колонке и так же выровнена — заголовок, вкладки
+   * и действия на одной линии с содержимым. Без него шапка во всю ширину страницы (таблица, лента).
+   */
+  column?: boolean
 }
 
 /** Шапка страницы (Carbon: PageHeader): заголовок уровня 1, строка под ним, действия справа, вкладки раздела под ними. */
-export function PageHeader({ title, subtitle, pageActions, tabs }: PageHeaderProps) {
+export function PageHeader({ title, subtitle: about, pageActions, tabs, compact = false, column }: PageHeaderProps) {
+  const subtitle = compact ? undefined : about
   const h1 = (
-    <h1 data-part="title" className="m-0 min-w-0 text-page text-fg">
+    <h1 data-part="title" className={cx('m-0 min-w-0 text-fg', compact ? 'text-title' : 'text-page')}>
       {title}
     </h1>
   )
   return (
-    <header data-slot="page-header" className="flex min-w-0 flex-col gap-blocks">
+    <header data-slot="page-header" data-column={column ? '' : undefined} className={cx('flex min-w-0 flex-col', compact ? 'gap-items' : 'gap-blocks', column && 'w-full max-w-window')}>
       <div className="flex min-w-0 items-start justify-between gap-blocks">
         {subtitle ? (
           <div className="flex min-w-0 flex-col gap-tight">

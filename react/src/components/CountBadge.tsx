@@ -8,8 +8,8 @@ import { TONE, type Tone } from '../lib/vocab'
 import { Icon } from './Icon'
 
 export interface CountBadgeProps {
-  /** Число или знак («!»). */
-  count: number | string
+  /** Число или знак («!»); `null` — числа ещё нет (загрузка, сбой): счётчика нет вовсе, а не «0» (Д2). */
+  count: number | string | null
   tone?: Exclude<Tone, 'хорошо'>
   /** Что считаем — для читалки: «непрочитанных» прочтётся как «непрочитанных: 3». */
   label?: string
@@ -25,6 +25,7 @@ export function countText(count: number | string): string {
 }
 
 export function CountBadge({ count, tone = 'нейтрально', label, className }: CountBadgeProps) {
+  if (count === null) return null
   const text = countText(count)
   const urgent = TONE[tone].bg !== null
   return (

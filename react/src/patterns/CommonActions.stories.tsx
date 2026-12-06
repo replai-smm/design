@@ -42,8 +42,8 @@ function Example() {
       </ContainedList>
       <ActionableNotification inline hasFocus={false} hideCloseButton kind="error" title="Список не загрузился" subtitle="Сервер не ответил за 30 с." actionButtonLabel="Повторить" />
       <ButtonSet aria-label="Действия формы">
-        <Button kind="ghost">Отменить</Button>
         <Button>Сохранить</Button>
+        <Button kind="ghost">Отменить</Button>
       </ButtonSet>
     </Stack>
   )

@@ -17,6 +17,16 @@ export const SURFACE = 'border border-line bg-surface rounded-surface text-fg'
 export const SUNKEN = 'border border-line bg-canvas rounded-surface text-fg'
 /** Метка слева — знак тона или «ждёт тебя»: одна ширина на всю систему. */
 export const MARK = 'border-l-2'
+/**
+ * Поверхность по виду (Г1): «ошибка» и «внимание» ждут человека — подложка их тона, она бросается в глаза; сведения, успех
+ * и вид без тона — обычная поверхность. Одно место для уведомлений, всплывашек, плитки и состояния «ошибка»: сбой не бывает
+ * тише просьбы.
+ */
+export const KIND_BG = { error: 'bg-danger-bg', warning: 'bg-warning-bg', info: 'bg-surface', success: 'bg-surface' } as const
+export function kindSurface(kind?: keyof typeof KIND_BG): string {
+  return kind ? SURFACE.replace('bg-surface', KIND_BG[kind]) : SURFACE
+}
+
 /** Цвет метки слева по виду уведомления (Carbon kind): те же четыре вида у уведомлений, всплывашек и плитки. */
 export const KIND_MARK = {
   error: 'border-l-danger',

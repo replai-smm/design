@@ -38,3 +38,13 @@ export const Обычное: S = {
     </ul>
   ),
 }
+
+/** Вывод экрана первой строкой (Д3): слово жирно и цветом текста, знак того же кегля; время проверки — после него. */
+export const Вывод: S = {
+  render: () => (
+    <div className="flex flex-wrap items-baseline gap-x-items">
+      <IconIndicator kind="failed" label="2 беды" strong />
+      <span className="text-caption text-fg-muted">проверено 19:32</span>
+    </div>
+  ),
+}

@@ -18,7 +18,9 @@
   },
   "sameLevel": {
     "ChartFrame.tsx → StateView.tsx": "пусто и ошибка графика — то же состояние, что у всех, в высоте графика",
-    "Button.tsx → Tooltip.tsx": "у кнопки-значка подпись — подсказка (Carbon: IconButton держит Tooltip)"
+    "Button.tsx → Tooltip.tsx": "у кнопки-значка подпись — подсказка (Carbon: IconButton держит Tooltip)",
+    "Shortcuts.tsx → Modal.tsx": "список клавиш «?» — обычное окно ДС",
+    "AILabel.tsx → Toggletip.tsx": "объяснение метки ИИ — та же справка по нажатию, что у подписи поля"
   },
   "svg": {
     "Icon.tsx": "значки набора Carbon — данные путей из icons.gen.ts",
@@ -66,6 +68,14 @@
       "level": "Раскладка",
       "file": "layout.tsx",
       "meaning": "страница: шапка, плашка беды, содержимое"
+    },
+    "PageColumn": {
+      "level": "Раскладка",
+      "file": "layout.tsx",
+      "meaning": "колонка окна 672 в области работы: по центру или у края сетки (В1, В2)",
+      "anatomy": {
+        "slot": "page-column"
+      }
     },
     "PageHeader": {
       "level": "Раскладка",
@@ -145,6 +155,14 @@
       },
       "near": {
         "IconIndicator": "метка — слово в цветной таблетке (категория, фильтр); индикатор — знак своей формы и слово (состояние работы)"
+      }
+    },
+    "AILabel": {
+      "level": "Элементы",
+      "file": "AILabel.tsx",
+      "meaning": "метка «ИИ» словом рядом со сделанным машиной; «ИИ, поправлено» после правки человеком",
+      "anatomy": {
+        "slot": "ai-label"
       }
     },
     "DismissibleTag": {
@@ -287,6 +305,12 @@
       "meaning": "рисунок рядов данных",
       "why": "рисунок без своей поверхности; рамку даёт ChartFrame"
     },
+    "Sparkbars": {
+      "level": "Элементы",
+      "file": "Chart.tsx",
+      "meaning": "малые столбики по дням в ячейке таблицы",
+      "why": "столбик держит ширину и не сжимается в пунктир; день без данных — «не знаем», не ноль"
+    },
     "TextInput": {
       "level": "Поля",
       "file": "TextInput.tsx",
@@ -329,6 +353,11 @@
       "level": "Поля",
       "file": "Select.tsx",
       "meaning": "группа пунктов выбора"
+    },
+    "SelectGroup": {
+      "level": "Поля",
+      "file": "Select.tsx",
+      "meaning": "несколько выборов одного предмета встык в одной рамке"
     },
     "Checkbox": {
       "level": "Поля",
@@ -379,7 +408,7 @@
     "Search": {
       "level": "Поля",
       "file": "Search.tsx",
-      "meaning": "поиск по списку"
+      "meaning": "поиск по списку; `clearable={false}` — у списка свой сброс на виду, второго «×» нет"
     },
     "Form": {
       "level": "Поля",
@@ -541,7 +570,7 @@
     "TableRow": {
       "level": "Коллекции",
       "file": "DataTable.tsx",
-      "meaning": "строка таблицы"
+      "meaning": "строка таблицы; `tone` — ждёт человека, подложка тона из той же записи, что у строки списка (`indicatorRowTone`)"
     },
     "TableHeader": {
       "level": "Коллекции",
@@ -571,10 +600,34 @@
         "slot": "contained-list"
       }
     },
+    "ContainedListSkeleton": {
+      "level": "Коллекции",
+      "file": "ContainedList.tsx",
+      "meaning": "место списка при загрузке",
+      "anatomy": {
+        "slot": "contained-list-skeleton"
+      }
+    },
     "ContainedListItem": {
       "level": "Коллекции",
       "file": "ContainedList.tsx",
-      "meaning": "строка списка"
+      "meaning": "строка списка; действие — своей колонкой у верха строки; `details` — подробности раскрываются под строкой"
+    },
+    "ContainedListItemEdit": {
+      "level": "Коллекции",
+      "file": "ContainedList.tsx",
+      "meaning": "строка списка в режиме правки на месте: поле, «Сохранить» (Enter) видом главной и «Отмена» (Esc)",
+      "anatomy": {
+        "slot": "contained-list-item-edit"
+      }
+    },
+    "ContainedListGroup": {
+      "level": "Коллекции",
+      "file": "ContainedList.tsx",
+      "meaning": "группа строк списка: заголовок на утопленной полосе с числом, без своей прокрутки (А4)",
+      "anatomy": {
+        "slot": "contained-list-group"
+      }
     },
     "Pagination": {
       "level": "Коллекции",
@@ -595,6 +648,16 @@
         "title": "title"
       }
     },
+    "ShortcutProvider": {
+      "level": "Слои",
+      "file": "Shortcuts.tsx",
+      "meaning": "клавиши приложения: ловит нажатия, запускает действие, окно «?» со списком словами (Е1)"
+    },
+    "ShortcutListButton": {
+      "level": "Слои",
+      "file": "Shortcuts.tsx",
+      "meaning": "кнопка «Клавиши»: открыть список клавиш в шапке того, к чему они относятся"
+    },
     "ConfirmProvider": {
       "level": "Слои",
       "file": "Modal.tsx",
@@ -612,6 +675,19 @@
       "level": "Слои",
       "file": "OverflowMenu.tsx",
       "meaning": "пункт меню действий"
+    },
+    "Popover": {
+      "level": "Слои",
+      "file": "Popover.tsx",
+      "meaning": "панель под кнопкой с любым содержимым",
+      "near": {
+        "OverflowMenu": "меню — список действий; панель — любое содержимое (выбор, дерево галочек), закрывает её тот, кто открыл (Carbon: OverflowMenu и Popover)"
+      }
+    },
+    "PopoverContent": {
+      "level": "Слои",
+      "file": "Popover.tsx",
+      "meaning": "сама панель под кнопкой"
     },
     "Toaster": {
       "level": "Слои",
@@ -689,6 +765,16 @@
       "file": "UIShell.tsx",
       "meaning": "название продукта в шапке: ссылка на главную страницу"
     },
+    "HeaderNavigation": {
+      "level": "Составные",
+      "file": "UIShell.tsx",
+      "meaning": "разделы шапки словами после названия продукта"
+    },
+    "HeaderMenuItem": {
+      "level": "Составные",
+      "file": "UIShell.tsx",
+      "meaning": "раздел в шапке: слово, открытый — выбран"
+    },
     "HeaderGlobalBar": {
       "level": "Составные",
       "file": "UIShell.tsx",
@@ -718,6 +804,14 @@
       "level": "Составные",
       "file": "UIShell.tsx",
       "meaning": "пункт левой панели: переход или действие, число после слова"
+    },
+    "SideNavPanel": {
+      "level": "Составные",
+      "file": "UIShell.tsx",
+      "meaning": "панель поверх экрана у левой панели: состояние разделов без перехода (Д1)",
+      "anatomy": {
+        "slot": "side-nav-panel"
+      }
     },
     "SideNavDivider": {
       "level": "Составные",

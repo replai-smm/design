@@ -4,7 +4,7 @@
  *   Ctrl/⌘+Enter отправляет; `button` — только кнопкой (отправка необратима: ответ уходит адресату). Набор через IME не трогаем.
  * - Отправка идёт — на месте «Отправить» ход в строке (`InlineLoading`), поле только для чтения, второй раз не уходит. Неудача не теряет текст:
  *   `onSend` вернул отклонённое обещание — текст остаётся, ошибку показывает `invalid` + `invalidText` (как у полей Carbon).
- * - «Отправить» — главная `Button` в `ButtonSet` (П5), последней; рядом — тихие (`tools`). Уже есть главная на
+ * - «Отправить» — главная `Button` своим набором (П5), последней — единственное исключение В5 (слово Саши 06.12); рядом — тихие (`tools`). Уже есть главная на
  *   поверхности — `buttonKind="secondary"`. Под полем — `helperText` (по умолчанию — подсказка о клавишах, на ноутбуке);
  *   `disabled` — почему нельзя, словами в `helperText`.
  * Пары в Carbon нет; имена свойств поля — как у TextArea (`labelText`, `invalid`, `helperText`).
@@ -13,7 +13,7 @@
 import { forwardRef, useId, useImperativeHandle, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cx } from '../lib/cx'
 import { StopFilledAlt } from '../lib/icons.gen'
-import { Button, ButtonSet } from './Button'
+import { Button, SendButtonSet } from './Button'
 import { Icon } from './Icon'
 import { InlineLoading } from './InlineLoading'
 import { fieldBox } from './TextInput'
@@ -160,7 +160,7 @@ export const ReplyBox = forwardRef<ReplyBoxHandle, ReplyBoxProps>(function Reply
         </p>
       )}
       {attachment && <div className="flex flex-wrap gap-items">{attachment}</div>}
-      <ButtonSet aria-label={`${labelText}: действия`}>
+      <SendButtonSet aria-label={`${labelText}: действия`}>
         {stop && (
           <Button kind="secondary" renderIcon={StopFilledAlt} onClick={stop.onStop} data-part="stop">
             {stop.label ?? 'Стоп'}
@@ -168,7 +168,7 @@ export const ReplyBox = forwardRef<ReplyBoxHandle, ReplyBoxProps>(function Reply
         )}
         {tools}
         {sendButton}
-      </ButtonSet>
+      </SendButtonSet>
     </div>
   )
 })

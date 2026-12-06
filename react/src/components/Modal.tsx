@@ -1,9 +1,9 @@
 /**
  * Окно — единственный слой поверх экрана (Carbon: Modal): по центру на ноутбуке, шторкой снизу на телефоне (наше
  * расхождение). Глубина «поверх»: затемнение и тень. Шапка — `modalLabel` (мелко) и `modalHeading` ролью `title`,
- * «закрыть» — кнопка-значок (`closeButtonLabel`). Низ — набор кнопок Carbon: `secondaryButtonText` (→
- * `onSecondarySubmit`, без него — `onRequestClose`) и главная `primaryButtonText` (→ `onRequestSubmit`), при `danger` —
- * опасная вместо главной (П10). `passiveModal` — без низа. Открытое окно — своя область главной кнопки (П5).
+ * «закрыть» — кнопка-значок (`closeButtonLabel`). Низ — набор кнопок: главная `primaryButtonText` (→ `onRequestSubmit`)
+ * первой слева, как в формах (В5, слово Саши 06.12; у Carbon — справа), при `danger` — опасная вместо главной (П10);
+ * за ней `secondaryButtonText` (→ `onSecondarySubmit`, без него — `onRequestClose`). `passiveModal` — без низа. Открытое окно — своя область главной кнопки (П5).
  * - Открыто — `open`; Esc и «закрыть» зовут `onRequestClose`. Нажатие мимо закрывает только `passiveModal` (у окна с
  *   действиями — если `preventCloseOnClickOutside={false}`), как у Carbon: случайное нажатие не стирает набранное.
  * - Первый фокус: `selectorPrimaryFocus` (`[data-modal-primary-focus]`), у `danger` — второстепенная кнопка
@@ -144,14 +144,14 @@ function ModalBase({
             {!passiveModal && (
               <div data-part="footer" className="border-t border-line p-blocks">
                 <ButtonSet aria-busy={loading || undefined}>
+                  <Button ref={primary} kind={danger ? 'danger' : 'primary'} disabled={loading || primaryButtonDisabled} onClick={(e) => onRequestSubmit?.(e)}>
+                    {loading ? <InlineLoading status={loadingStatus} description={loadingDescription} onSuccess={onLoadingSuccess} /> : primaryButtonText}
+                  </Button>
                   {secondaryButtonText && (
                     <Button kind="secondary" disabled={loading} onClick={(e) => (onSecondarySubmit ?? onRequestClose)?.(e)}>
                       {secondaryButtonText}
                     </Button>
                   )}
-                  <Button ref={primary} kind={danger ? 'danger' : 'primary'} disabled={loading || primaryButtonDisabled} onClick={(e) => onRequestSubmit?.(e)}>
-                    {loading ? <InlineLoading status={loadingStatus} description={loadingDescription} onSuccess={onLoadingSuccess} /> : primaryButtonText}
-                  </Button>
                 </ButtonSet>
               </div>
             )}

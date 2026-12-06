@@ -4,6 +4,7 @@ import { CountBadge } from '../components/CountBadge'
 import { Heading } from '../components/Heading'
 import { IconIndicator } from '../components/IconIndicator'
 import { Tag } from '../components/Tag'
+import { ErrorFilled } from '../icons'
 import { Inline, Section, Stack } from '../components/layout'
 import { pattern } from './story'
 
@@ -25,7 +26,9 @@ function Example() {
       <Section as={Stack} gap={5}>
         <Heading>Метка: слово в цвете</Heading>
         <Inline gap={4}>
-          <Tag type="red">просрочено</Tag>
+          <Tag type="red" renderIcon={ErrorFilled}>
+            просрочено
+          </Tag>
           <Tag type="purple">ждёт решения</Tag>
           <Tag type="green">оплачено</Tag>
           <Tag type="gray">черновик</Tag>

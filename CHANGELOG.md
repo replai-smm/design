@@ -1,5 +1,25 @@
 # Что поменялось
 
+## 4.4.0
+
+Редизайн по принципам ДС (пачки 1–4, слово Саши 06.12 «да, отправляем ветку редизайна»).
+
+- Облик: поле — белое с краем `line-strong`, тон несёт край (Б1); вторичная кнопка — рамка без заливки (Б2); ссылка
+  подчёркнута всегда (Б3); «внимание» и «ошибка» — на подложке тона (Г1); `duration-move` 240 мс (было 0,6 с).
+- Главная в наборе и в окне — первой слева; исключение одно — «Отправить» в `ReplyBox` (В5).
+- Раскладка: `PageColumn` — колонка окна у левого края на линии заголовка (В2); область работы не уже 300 px (В6).
+- Списки: `ContainedListGroup`, `ContainedListItemEdit`, `ContainedListSkeleton`; у строки `title`, `meta`, `details`;
+  `nobodyWaits` — строка без подложки и знака беды; действие строки — одно на виду, остальное в «Ещё» (Б4).
+- Таблица: `TableRow tone` и `indicatorRowTone` — строка, которая ждёт человека, на подложке тона; `Sparkbars`.
+- Слои: `Popover`/`PopoverContent` — панель под кнопкой, поверхность даёт ДС (А3); клавиши — `Button shortcut`,
+  `useShortcut`, `ShortcutProvider`, `ShortcutListButton`.
+- Составные: `SelectGroup`, `ThreeColumn headers`/`views`, `HeaderNavigation`, `HeaderMenuItem`, `SideNavPanel`,
+  `SideNavLink status`, `IconIndicator strong`, `Search clearable={false}`, `Delta text`, `AILabel`; знак `archive`.
+- Правила в разработке (`rule()`) и в `lint/principles.mjs` с приманками: своя поверхность, своя черта, знаки-символы
+  в продукте, `FilterBar` в теле колонки, главная не первой.
+- Роли `canvas`, `surface`, `selected` — те же имена; `selected` чуть сильнее наведения.
+- `skill/ux-review.md` — чеклист UX-ревьюера.
+
 ## 4.3.1
 
 - `Tooltip` на фокус открывается только с клавиатуры (`:focus-visible`), на наведение — как раньше. Фокус от скрипта или

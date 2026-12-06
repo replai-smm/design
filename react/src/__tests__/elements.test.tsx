@@ -4,7 +4,7 @@
  * строке, подсказка, справка, раскрытие, скелет, разница, график, значок.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, act, waitFor, cleanup } from '@testing-library/react'
 import {
   Accordion,
   AccordionItem,
@@ -19,6 +19,7 @@ import {
   CountBadge,
   countText,
   Delta,
+  Sparkbars,
   deltaText,
   DismissibleTag,
   Grid,
@@ -33,9 +34,11 @@ import {
   Modal,
   niceMax,
   Page,
+  PageColumn,
   PageHeader,
   ProgressIndicator,
   ProgressStep,
+  ReplyBox,
   Section,
   SkeletonPlaceholder,
   SkeletonText,
@@ -53,7 +56,7 @@ import {
   Tooltip,
 } from '../index'
 import { ICON_INDICATOR, ICON_INDICATOR_KINDS, NOTIFICATION_TONE, TAG_TYPES, TONE_ORDER } from '../lib/vocab'
-import { Add, Close } from '../lib/icons.gen'
+import { Add, Close, ErrorFilled } from '../lib/icons.gen'
 
 const quiet = () => vi.spyOn(console, 'error').mockImplementation(() => {})
 afterEach(() => vi.restoreAllMocks())
@@ -93,8 +96,8 @@ describe('кнопки: одна главная (П5), опасное не ря�
         () =>
           render(
             <ButtonSet>
-              <Button kind={kind}>Удалить</Button>
               <Button>Сохранить</Button>
+              <Button kind={kind}>Удалить</Button>
             </ButtonSet>,
           ),
         kind,
@@ -102,11 +105,55 @@ describe('кнопки: одна главная (П5), опасное не ря�
     expect(() =>
       render(
         <ButtonSet>
+          <Button kind="danger">Удалить</Button>
+          <Button kind="secondary">Отмена</Button>
+        </ButtonSet>,
+      ),
+    ).not.toThrow()
+  })
+
+  it('В5 (слово Саши 06.12): главная набора — первой слева, в окне тоже; исключение одно — «Отправить» в поле ответа', () => {
+    quiet()
+    expect(
+      () =>
+        render(
+          <ButtonSet>
+            <Button kind="secondary">Отмена</Button>
+            <Button>Сохранить</Button>
+          </ButtonSet>,
+        ),
+      'наживка: главная правее второстепенной, как у Carbon',
+    ).toThrow(/первой слева/)
+    expect(() =>
+      render(
+        <ButtonSet>
           <Button kind="secondary">Отмена</Button>
           <Button kind="danger">Удалить</Button>
         </ButtonSet>,
       ),
+    ).toThrow(/первой слева/)
+    expect(
+      () =>
+        render(
+          <ButtonSet>
+            <Button kind="secondary">Вернуть</Button>
+            <Button kind="danger--tertiary">Удалить навсегда</Button>
+          </ButtonSet>,
+        ),
+      'тихая красная — не главная, порядок её не держит',
     ).not.toThrow()
+    cleanup()
+    render(
+      <Modal open modalHeading="Убрать из команды?" primaryButtonText="Убрать" secondaryButtonText="Отмена" danger onRequestClose={() => {}}>
+        Доступ пропадёт сразу.
+      </Modal>,
+    )
+    const footer = [...document.querySelectorAll<HTMLElement>('[data-part="footer"] [data-slot="button"]')].map((b) => b.textContent)
+    expect(footer, 'наживка: в окне главная справа').toEqual(['Убрать', 'Отмена'])
+    cleanup()
+    render(<ReplyBox labelText="Ответ" value="спасибо" onChange={() => {}} onSend={() => {}} tools={<Button kind="ghost">Шаблон</Button>} />)
+    const reply = [...document.querySelectorAll<HTMLElement>('[data-slot="button"]')].map((b) => b.textContent)
+    expect(reply.at(-1), 'исключение: «Отправить» — в конце строки письма').toBe('Отправить')
   })
 
   it('приманка: две главные в одном наборе и набор в наборе — ошибка', () => {
@@ -128,7 +175,7 @@ describe('кнопки: одна главная (П5), опасное не ря�
     ).toThrow(/внутри другого набора/)
   })
 
-  it('приманка: в строке списка набор — ошибка, любой вид кроме ghost — ошибка, ghost — можно', () => {
+  it('приманка Б4: в строке одно видимое действие — малая с рамкой и значком; без значка, другой вид, вторая на виду — ошибка', () => {
     quiet()
     const t = (action: React.ReactNode) =>
       render(
@@ -137,17 +184,44 @@ describe('кнопки: одна главная (П5), опасное не ря�
         </ContainedList>,
       )
     expect(() => t(<ButtonSet />)).toThrow(/в строке списка нет набора/)
-    expect(() => t(<Button>x</Button>)).toThrow(/только kind="ghost"/)
-    expect(() => t(<Button kind="secondary">x</Button>)).toThrow(/только kind="ghost"/)
-    expect(() => t(<Button kind="danger--ghost">x</Button>)).toThrow(/только kind="ghost"/)
+    expect(() => t(<Button>x</Button>)).toThrow(/малая кнопка с рамкой/)
+    expect(() => t(<Button kind="ghost" size="sm" renderIcon={Close}>Убрать</Button>)).toThrow(/малая кнопка с рамкой/)
+    expect(() => t(<Button kind="secondary" size="sm">Убрать</Button>)).toThrow(/без значка/)
+    expect(() => t(<Button kind="secondary" renderIcon={Close}>Убрать</Button>)).toThrow(/малая кнопка с рамкой/)
     expect(() =>
       t(
         <IconButton kind="secondary" label="Убрать">
           <Close />
         </IconButton>,
       ),
-    ).toThrow(/только kind="ghost"/)
-    expect(() => t(<Button kind="ghost">Починить</Button>)).not.toThrow()
+    ).toThrow(/только меню/)
+    expect(() =>
+      t(
+        <>
+          <Button kind="secondary" size="sm" renderIcon={Close}>Убрать</Button>
+          <Button kind="secondary" size="sm" renderIcon={Close}>Ещё</Button>
+        </>,
+      ),
+    ).toThrow(/второе видимое действие/)
+    expect(() =>
+      t(
+        <>
+          <Button kind="secondary" size="sm" renderIcon={Close}>Убрать</Button>
+          <IconButton kind="ghost" label="Ещё">
+            <Close />
+          </IconButton>
+        </>,
+      ),
+    ).not.toThrow()
+    // Счёт — на строку: по действию в двух строках — можно.
+    expect(() =>
+      render(
+        <ContainedList>
+          <ContainedListItem action={<Button kind="secondary" size="sm" renderIcon={Close}>Убрать</Button>}>а</ContainedListItem>
+          <ContainedListItem action={<Button kind="secondary" size="sm" renderIcon={Close}>Убрать</Button>}>б</ContainedListItem>
+        </ContainedList>,
+      ),
+    ).not.toThrow()
     const row = (action: React.ReactNode) =>
       render(
         <Table aria-label="т">
@@ -158,8 +232,8 @@ describe('кнопки: одна главная (П5), опасное не ря�
           </TableBody>
         </Table>,
       )
-    expect(() => row(<Button>x</Button>)).toThrow(/только kind="ghost"/)
-    expect(() => row(<Button kind="ghost">Починить</Button>)).not.toThrow()
+    expect(() => row(<Button>x</Button>)).toThrow(/малая кнопка с рамкой/)
+    expect(() => row(<Button kind="secondary" size="sm" renderIcon={Close}>Починить</Button>)).not.toThrow()
   })
 
   it('виды Carbon: danger — заливка тона, danger--tertiary — рамка, tertiary — рамка цвета главной; чужой вид — ошибка', () => {
@@ -238,18 +312,46 @@ describe('кнопки: одна главная (П5), опасное не ря�
   })
 })
 
+describe('выключенная кнопка остаётся своего вида', () => {
+  it('выключенная главная — залита цветом «выключено», не прозрачная: не слабее «Отмены» рядом; тихая — рамкой', () => {
+    // Приманка: выключенную главную снова делают прозрачной с тихой рамкой (ревью пачки 3, пара 17) — красное.
+    render(
+      <>
+        <Button kind="primary" disabled>Создать</Button>
+        <Button kind="secondary" disabled>Отмена</Button>
+      </>,
+    )
+    const main = screen.getByRole('button', { name: 'Создать' }).className
+    const quiet = screen.getByRole('button', { name: 'Отмена' }).className
+    expect(main).toContain('disabled:bg-fg-disabled')
+    expect(main).not.toContain('disabled:bg-transparent')
+    expect(quiet).toContain('disabled:bg-transparent')
+    expect(quiet).toContain('disabled:border-line')
+  })
+})
+
 describe('метка и индикатор (Carbon: Tag, IconIndicator)', () => {
   it('Tag: цвет — пара роли, проверенная контрастом; цвета без роли — ошибка', () => {
     for (const type of TAG_TYPES) {
-      const { container, unmount } = render(<Tag type={type}>слово</Tag>)
+      const { container, unmount } = render(
+        <Tag type={type} renderIcon={type === 'red' ? ErrorFilled : undefined}>
+          слово
+        </Tag>,
+      )
       const el = container.querySelector('[data-slot=tag]')!
       expect(el.getAttribute('data-type')).toBe(type)
       expect(el.className).toContain('rounded-full')
       unmount()
     }
-    const { container } = render(<Tag type="red">просрочено</Tag>)
+    const { container } = render(
+      <Tag type="red" renderIcon={ErrorFilled}>
+        просрочено
+      </Tag>,
+    )
     expect(container.querySelector('[data-slot=tag]')!.className).toContain('bg-danger-fill text-fg')
     quiet()
+    // Приманка: красная метка без знака — бледная плашка вместо тревоги (ревью пачки 1, 03-1 и 05-3)
+    expect(() => render(<Tag type="red">критично</Tag>)).toThrow(/красная метка — тревога: со знаком/)
     // @ts-expect-error — голубого цвета в ролях нет
     expect(() => render(<Tag type="cyan">x</Tag>)).toThrow(/цвета метки «cyan» нет/)
   })
@@ -273,6 +375,14 @@ describe('метка и индикатор (Carbon: Tag, IconIndicator)', () => 
     expect(new Set(ICON_INDICATOR_KINDS.map((k) => ICON_INDICATOR[k].icon)).size).toBe(ICON_INDICATOR_KINDS.length)
     quiet()
     expect(() => render(<IconIndicator kind="failed" label="" />)).toThrow(/нет слова/)
+  })
+
+  it('IconIndicator strong: вывод экрана — жирно и цветом текста, знак того же кегля', () => {
+    const { container } = render(<IconIndicator kind="failed" label="2 беды" strong />)
+    const word = container.querySelector('strong')
+    expect(word?.textContent, 'наживка: вывод тем же тихим словом, что строки под ним').toBe('2 беды')
+    expect(word!.className).toContain('text-fg')
+    expect(container.querySelector('svg')!.getAttribute('class')).toContain(ICON_INDICATOR.failed.mark)
   })
 
   it('«решение» — фиолетовый тон с подложкой у наших компонентов (счётчик со знаком, значок); в порядке внимания — сразу за «опасно»; у пар Carbon его нет', () => {
@@ -400,6 +510,25 @@ describe('ход работы', () => {
 })
 
 describe('разница и график', () => {
+  it('разница в своей мере — словами продукта, без тона; приманка: единица и слова вместе — ошибка', () => {
+    const { container } = render(<Delta value={-200} text="3 ч 20 мин" tone={false} />)
+    const d = container.querySelector('[data-slot="delta"]')!
+    expect(d.getAttribute('data-direction')).toBe('down')
+    expect(d.textContent).toBe('меньше на3 ч 20 мин')
+    expect(d.querySelector('svg')?.getAttribute('class') ?? '').not.toMatch(/text-(success|danger)/)
+    quiet()
+    expect(() => render(<Delta value={5} unit="%" text="5" />)).toThrow(/либо единица/)
+  })
+
+  it('разница читается в линию с числами: кегль и цвет — от места, стрелка во весь значок', () => {
+    const { container } = render(<Delta value={17} text="17" tone={false} />)
+    const d = container.querySelector<HTMLElement>('[data-slot="delta"]')!
+    const cls = d.className.split(/\s+/)
+    expect(cls.filter((c) => /^text-(caption|label|helper|fg-muted)$/.test(c)), 'наживка: свой мелкий серый кегль — разница мельче чисел строки').toEqual([])
+    expect(cls, 'наживка: разница сидит ниже строки').toContain('items-center')
+    expect(d.querySelector('svg')?.getAttribute('data-icon'), 'наживка: мелкий треугольник вместо стрелки').toBe('arrow-up')
+  })
+
   it('разница: проценты и рубли словами; перерасход — знак «опасно»; ноль — без стрелки', () => {
     expect(deltaText(12.5)).toBe('12,5%')
     expect(deltaText(-1234, '₽')).toBe('1\u00a0234 ₽')
@@ -409,6 +538,23 @@ describe('разница и график', () => {
     rerender(<Delta value={0} />)
     expect(container.querySelector('svg')).toBeNull()
     expect(container.textContent).toContain('без изменений')
+  })
+
+  it('малые столбики: столбик держит ширину и не сжимается в пунктир; день без данных — во всю высоту, не ноль', () => {
+    const points = Array.from({ length: 30 }, (_, i) => ({ label: `${i + 1}.10`, value: i === 4 ? null : i === 9 ? 0 : i + 1 }))
+    const { container } = render(<Sparkbars label="Ответы по дням" points={points} />)
+    const bars = [...container.querySelectorAll<HTMLElement>('[data-part="bar"]')]
+    expect(bars).toHaveLength(30)
+    for (const b of bars) {
+      const cls = b.className.split(/\s+/)
+      expect(cls, 'наживка: столбик тянется (flex-1) и в узкой колонке становится пунктиром').not.toContain('flex-1')
+      expect(cls).toContain('shrink-0')
+      expect(cls).toContain('w-tight')
+    }
+    expect(bars[4]!.style.height).toBe('100%')
+    expect(bars[4]!.className).toContain('bg-line-strong')
+    expect(bars[9]!.className).toContain('bg-line')
+    expect(container.querySelector('[role="img"]')?.getAttribute('aria-label')).toContain('без данных 1')
   })
 
   it('график: ряды — роли рядов данных, не цвета тонов; вид линии; role=img', () => {
@@ -503,6 +649,25 @@ describe('раскладка, заголовки, подсказка, справ
     render(<PageHeader title="Условия оплаты" subtitle="Когда и как списываются деньги." pageActions={<Button kind="ghost">Ещё</Button>} />)
     expect(screen.getByRole('heading', { level: 1, name: 'Условия оплаты' }).nextSibling?.textContent).toBe('Когда и как списываются деньги.')
     expect(screen.getByRole('button', { name: 'Ещё' })).toBeTruthy()
+  })
+
+  // В2, слово Саши 06.12 «окно сбоку — да»: колонка окна и её шапка стоят у левого края области работы, на одной линии.
+  // Приманка — колонка или шапка, поставленная по центру (`mx-auto`, `margin-inline: auto`).
+  it('колонка окна и её шапка — у левого края, не по центру (В2)', () => {
+    const { container } = render(
+      <Page header={<PageHeader title="Темы" column />}>
+        <PageColumn>
+          <p>Строка</p>
+        </PageColumn>
+      </Page>,
+    )
+    const column = container.querySelector<HTMLElement>('[data-slot="page-column"]')!
+    const header = container.querySelector<HTMLElement>('[data-slot="page-header"]')!
+    for (const el of [column, header]) {
+      expect(el.className).toContain('max-w-window')
+      expect(el.className).not.toMatch(/(^|\s)(mx-auto|ms-auto|ml-auto|justify-self-center|self-center)(\s|$)/)
+      expect(el.style.marginLeft + el.style.marginInline).not.toContain('auto')
+    }
   })
 
   it('липкая полоса низа — одна на страницу: вторая — ошибка в разработке', () => {
@@ -602,6 +767,18 @@ describe('раскладка, заголовки, подсказка, справ
     expect(b.querySelector('svg[data-icon=information]')).toBeTruthy()
     fireEvent.click(b)
     expect(screen.getByRole('dialog', { name: 'Подробнее: срок' }).textContent).toBe('Сколько дней хранятся записи.')
+  })
+
+  it('Toggletip: справка не выходит за экран — не выше оставшегося места, длинная прокручивается внутри', () => {
+    render(
+      <Toggletip defaultOpen>
+        <ToggletipButton label="Подробнее: срок хранения" />
+        <ToggletipContent>Длинная справка</ToggletipContent>
+      </Toggletip>,
+    )
+    const cls = screen.getByRole('dialog', { name: 'Подробнее: срок хранения' }).className
+    expect(cls, 'наживка: справка растёт за низ экрана, конец не долистать').toContain('max-h-(--radix-popover-content-available-height)')
+    expect(cls).toContain('overflow-y-auto')
   })
 
   it('раскрытие: кнопка во всю строку, aria-expanded и aria-controls, закрытое — inert; onHeadingClick; open меняет состояние', () => {

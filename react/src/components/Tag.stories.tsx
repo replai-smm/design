@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
+import { ErrorFilled } from '../icons'
 import { TAG_TYPES } from '../lib/vocab'
 import { Inline, Stack } from './layout'
 import { DismissibleTag, Tag } from './Tag'
@@ -18,7 +19,7 @@ export const Обычное: S = {
     <Stack gap={5}>
       <Inline gap={3}>
         {TAG_TYPES.map((t) => (
-          <Tag key={t} type={t}>
+          <Tag key={t} type={t} renderIcon={t === 'red' ? ErrorFilled : undefined}>
             {t}
           </Tag>
         ))}

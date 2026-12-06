@@ -1,7 +1,9 @@
 /** Оболочка продукта (Carbon: UI Shell): шапка, левая панель, правая панель, пункты, «перейти к содержимому». */
+import { readFileSync } from 'node:fs'
+import { resolve } from 'node:path'
 import { describe, it, expect, vi } from 'vitest'
-import { render, screen, fireEvent } from '@testing-library/react'
-import { Header, HeaderGlobalAction, HeaderGlobalBar, HeaderMenuButton, HeaderName, HeaderPanel, SideNav, SideNavDivider, SideNavItems, SideNavLink, SkipToContent } from '../index'
+import { render, screen, fireEvent, within } from '@testing-library/react'
+import { Header, HeaderGlobalAction, HeaderGlobalBar, HeaderMenuButton, HeaderMenuItem, HeaderName, HeaderNavigation, HeaderPanel, SideNav, SideNavDivider, SideNavItems, SideNavLink, SideNavPanel, SkipToContent } from '../index'
 import { User as UserIcon } from '../lib/icons.gen'
 
 describe('шапка', () => {
@@ -36,14 +38,42 @@ describe('шапка', () => {
   it('системная кнопка: имя и «нажата», открывает панель, а не ведёт в раздел', () => {
     render(
       <HeaderGlobalBar>
-        <HeaderGlobalAction aria-label="Профиль" isActive>
+        <HeaderGlobalAction aria-label="Профиль" aria-controls="profile" isActive>
           <UserIcon />
         </HeaderGlobalAction>
       </HeaderGlobalBar>,
     )
     const b = screen.getByRole('button', { name: 'Профиль' })
     expect(b.getAttribute('aria-pressed')).toBe('true')
-    expect(b.className).toContain('bg-selected')
+    expect(b.getAttribute('data-slot')).toBe('header-global-action')
+    // Выбор — правилом CSS по aria-pressed: классом bg-selected он проигрывал прозрачному фону кнопки без рамки,
+    // и «Платформа», открытая значком, не была отмечена (повторное ревью пачки 1, 07-1).
+    const css = readFileSync(resolve(import.meta.dirname, '..', 'ds.css'), 'utf8')
+    const rule = /\[data-slot='header-global-action'\]\[aria-pressed='true'\][^{]*\{([^}]*)\}/.exec(css)
+    expect(rule, 'наживка: выбранный значок верхней полосы ничем не отмечен — не видно, где я').not.toBeNull()
+    expect(rule![1]).toContain('background: var(--ds-selected)')
+    expect(rule![1]).toContain('box-shadow: inset 0 -3px 0 var(--ds-inverse)')
+  })
+
+  it('раздел в шапке — словом (HeaderMenuItem), открытый выбран, как значок; значок шапки обязан назвать свою панель', () => {
+    const onClick = vi.fn()
+    render(
+      <HeaderNavigation aria-label="Разделы шапки">
+        <HeaderMenuItem isActive onClick={onClick}>
+          Все организации
+        </HeaderMenuItem>
+      </HeaderNavigation>,
+    )
+    const nav = screen.getByRole('navigation', { name: 'Разделы шапки' })
+    const item = within(nav).getByRole('button', { name: 'Все организации' })
+    expect(item.getAttribute('aria-current')).toBe('page')
+    fireEvent.click(item)
+    expect(onClick).toHaveBeenCalledTimes(1)
+    const css = readFileSync(resolve(import.meta.dirname, '..', 'ds.css'), 'utf8')
+    expect(css, 'наживка: открытый раздел шапки ничем не отмечен').toMatch(/\[data-slot='header-menu-item'\]\[aria-current='page'\] \{[^}]*background: var\(--ds-selected\)/)
+    // Раздел значком — то, что читалось как «настройки» (повтор 2 ревью пачки 1, Н6): без панели значок шапки не собрать
+    // @ts-expect-error aria-controls обязателен — значок шапки открывает панель, раздел — слово HeaderMenuItem
+    void (<HeaderGlobalAction aria-label="Платформа"><UserIcon /></HeaderGlobalAction>)
   })
 
   it('правая панель: закрытой в странице нет; Esc закрывает через onClose', () => {
@@ -146,6 +176,70 @@ describe('левая панель поверх страницы — как ок�
     expect(document.activeElement).toBe(second)
     rerender(<Shell open={false} />)
     expect(document.activeElement).toBe(menu)
+  })
+})
+
+describe('панель у левой панели', () => {
+  it('вывод — первой строкой, время — рядом мелко; вывод и низ — с полями на линии заголовка, тело — во всю ширину', () => {
+    render(
+      <SideNavPanel title="Пульс" expanded onClose={() => {}} summary="2 беды" meta="срез на 19:32" footer={<p>Низ</p>}>
+        <p>Части</p>
+      </SideNavPanel>,
+    )
+    const panel = screen.getByRole('region', { name: 'Пульс' })
+    const summary = panel.querySelector('[data-part="panel-summary"]')!
+    const body = panel.querySelector('[data-part="panel-body"]')!
+    expect(body.firstElementChild, 'наживка: первая строка панели — не вывод').toBe(summary)
+    expect(summary.textContent).toBe('2 бедысрез на 19:32')
+    expect(summary.className.split(' ')).toContain('px-blocks')
+    expect(panel.querySelector('[data-part="panel-footer"]')!.className.split(' ')).toContain('px-blocks')
+    expect(body.className.split(' '), 'наживка: у тела свои поля — список в панели встаёт коробкой в коробке').not.toContain('p-blocks')
+  })
+
+  it('экран под панелью затемнён: видно, что она поверх, а не раскладка сломалась', () => {
+    const onClose = vi.fn()
+    render(
+      <SideNavPanel title="Пульс" expanded onClose={onClose}>
+        <p>Срез</p>
+      </SideNavPanel>,
+    )
+    const scrim = document.querySelector('[data-slot="side-nav-panel-scrim"]')!
+    expect(scrim, 'наживка: под панелью нет затемнения').not.toBeNull()
+    expect(scrim.className.split(' ')).toContain('bg-scrim')
+    fireEvent.pointerDown(scrim)
+    expect(onClose).toHaveBeenCalled()
+  })
+
+  it('пункт с открытой панелью выглядит иначе, чем открытый раздел: выбранным остаётся один пункт', () => {
+    render(
+      <SideNav aria-label="Разделы" expanded>
+        <SideNavItems>
+          <SideNavLink href="/feed" isActive>
+            Лента
+          </SideNavLink>
+          <SideNavLink onClick={() => {}} panelExpanded>
+            Пульс
+          </SideNavLink>
+        </SideNavItems>
+      </SideNav>,
+    )
+    const pulse = screen.getByRole('button', { name: 'Пульс' })
+    expect(pulse.getAttribute('aria-expanded')).toBe('true')
+    expect(pulse.className, 'наживка: пункт с панелью закрашен как выбранный — выбраны два пункта').not.toContain('bg-selected')
+    expect(pulse.className).not.toContain('ds-selected-bar')
+    expect(pulse.className).toContain('outline-line-strong')
+    expect(document.querySelectorAll('.bg-selected')).toHaveLength(1)
+  })
+
+  it('Esc закрывает', () => {
+    const onClose = vi.fn()
+    render(
+      <SideNavPanel title="Пульс" expanded onClose={onClose}>
+        <p>Срез</p>
+      </SideNavPanel>,
+    )
+    fireEvent.keyDown(document, { key: 'Escape' })
+    expect(onClose).toHaveBeenCalled()
   })
 })
 

@@ -1,6 +1,6 @@
 /*
  * ДС-React: то, чего нет в утилитах Tailwind, — движение, сетка таблицы, текст ответа. Только роли и шкалы (var(--ds-…)).
- * Подключение в продукте — после tokens.css и tailwind.css. Раскрытие и выезд — 0,6 с (motion-move), отклик — 110 мс
+ * Подключение в продукте — после tokens.css и tailwind.css. Раскрытие и выезд — 240 мс (motion-move), отклик — 110 мс
  * (motion-fast); при «уменьшить движение» обе длительности равны 0 — всё ниже срабатывает мгновенно само.
  */
 
@@ -269,4 +269,60 @@
   right: var(--ds-space-compact);
   bottom: 0;
   border-bottom: 1px solid var(--ds-line);
+}
+
+/* выбранное: заливка и полоска слева цвета главной (Carbon: выбранный пункт левой панели и списка) */
+.ds-selected-bar,
+[data-slot='contained-list-item'][aria-current='true'] {
+  box-shadow: inset 3px 0 0 var(--ds-inverse);
+}
+
+/* шапка колонки — один ряд: каждая часть не уже своего слова («Все темы» не режется, когда у соседа «99+»); растущая
+   (flex-1) только добавляет ширину сверху. Правило в CSS, а не классом: классы части (min-w-0 flex-1) его перебивали */
+[data-part='column-header'] > * {
+  flex-shrink: 0;
+  min-width: max-content;
+}
+
+/* составное поле (SelectGroup): части встык, общий край между ними один — скругление только у внешних углов; поле в
+   фокусе встаёт над соседом, чтобы синий край был виден со всех сторон */
+[data-slot='select-group'] > [data-slot='select']:not(:first-child) select {
+  margin-left: -1px;
+  border-top-left-radius: 0;
+  border-bottom-left-radius: 0;
+}
+[data-slot='select-group'] > [data-slot='select']:not(:last-child) select {
+  border-top-right-radius: 0;
+  border-bottom-right-radius: 0;
+}
+[data-slot='select-group'] > [data-slot='select']:first-child {
+  flex: 1 1 auto;
+}
+[data-slot='select-group'] > [data-slot='select'] {
+  min-width: max-content;
+}
+[data-slot='select-group'] select:focus {
+  position: relative;
+  z-index: 1;
+}
+
+/* выбранный значок верхней полосы («где я», когда раздел открыт значком): заливка и полоска снизу, как у вкладки;
+   правило в CSS, а не классом — у кнопки без рамки свой прозрачный фон, и класс выбора ему проигрывал */
+[data-slot='header-global-action'][aria-pressed='true'],
+[data-slot='header-menu-item'][aria-current='page'] {
+  background: var(--ds-selected);
+  box-shadow: inset 0 -3px 0 var(--ds-inverse);
+}
+
+/* жирный — из шкалы: в пакете начертания 400 и 600, 700 браузер дорисовал бы сам */
+strong,
+b {
+  font-weight: var(--ds-text-heading-weight);
+}
+
+/* панель поверх экрана у левой панели (SideNavPanel): от lg левая панель постоянна — панель встаёт справа от неё */
+@media (min-width: 64rem) {
+  .ds-beside-nav {
+    left: var(--ds-measure-rail);
+  }
 }

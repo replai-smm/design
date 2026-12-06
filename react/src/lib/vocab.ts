@@ -12,6 +12,19 @@ export type { Tone }
 /** Тон: опасно · решение · внимание · инфо · нейтрально · хорошо (tokens.json → tones). */
 export const TONES = Object.keys(tones) as Tone[]
 
+/**
+ * Что значит тон (Г2): по смыслу, а не по цвету. Обычная работа — без цвета; цвет и подложка — только когда ждут человека
+ * (Г1). На экране — не больше двух подложек тона.
+ */
+export const TONE_MEANING: Readonly<Record<Tone, string>> = {
+  опасно: 'сломано или потеряно: человек чинит сейчас',
+  решение: 'ждёт решения человека, без него дальше не пойдёт',
+  внимание: 'ждёт действия человека',
+  инфо: 'сведения без действия',
+  нейтрально: 'обычная работа: плановое, ждёт ответа, идёт своим ходом',
+  хорошо: 'сделано, проверено',
+}
+
 /** Порядок внимания: срочное сверху, норма — внизу (П2, П3); «решение» — сразу за бедой: ждёт человека. */
 export const TONE_ORDER: readonly Tone[] = ['опасно', 'решение', 'внимание', 'инфо', 'нейтрально', 'хорошо']
 
@@ -137,3 +150,7 @@ export type DataTableSortState = keyof typeof SORT_STATES
 /** ContainedList `kind` (Carbon): на странице · раскрытый внутри другого слоя. */
 export const CONTAINED_LIST_KINDS = ['on-page', 'disclosed'] as const
 export type ContainedListKind = (typeof CONTAINED_LIST_KINDS)[number]
+
+/** Тон строки списка и таблицы, которая ждёт действия: `danger` — беда, `warning` — внимание. */
+export const ROW_TONES = ['danger', 'warning'] as const
+export type RowTone = (typeof ROW_TONES)[number]
