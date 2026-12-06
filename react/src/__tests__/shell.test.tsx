@@ -5,6 +5,7 @@ import { describe, it, expect, vi } from 'vitest'
 import { render, screen, fireEvent, within } from '@testing-library/react'
 import { Header, HeaderGlobalAction, HeaderGlobalBar, HeaderMenuButton, HeaderMenuItem, HeaderName, HeaderNavigation, HeaderPanel, SideNav, SideNavDivider, SideNavItems, SideNavLink, SideNavPanel, SkipToContent } from '../index'
 import { User as UserIcon } from '../lib/icons.gen'
+import { Button, ShortcutProvider } from '../index'
 
 describe('шапка', () => {
   it('ориентир banner с именем; одна строка 48 px, липкая', () => {
@@ -240,6 +241,38 @@ describe('панель у левой панели', () => {
     expect(document.activeElement).toBe(within(panel).getByRole('button', { name: 'Закрыть' }))
     rerender(<Shell open={false} />)
     expect(document.activeElement).toBe(item)
+  })
+
+  it('в круге фокуса панели — и поля: Tab с «Закрыть» идёт в поле, а не по кругу на себя', () => {
+    // Приманка: круг знает только ссылки и кнопки — поле в панели клавиатурой не достать.
+    render(
+      <SideNavPanel title="Пульс" expanded onClose={() => {}}>
+        <input aria-label="Найти часть" />
+      </SideNavPanel>,
+    )
+    const panel = document.querySelector<HTMLElement>('[data-slot="side-nav-panel"]')!
+    const close = within(panel).getByRole('button', { name: 'Закрыть' })
+    const field = within(panel).getByRole('textbox', { name: 'Найти часть' })
+    field.focus()
+    fireEvent.keyDown(field, { key: 'Tab' })
+    expect(document.activeElement).toBe(close)
+    fireEvent.keyDown(close, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement).toBe(field)
+  })
+
+  it('клавиша кнопки за панелью молчит, пока панель открыта: панель — свой слой', () => {
+    const behind = vi.fn()
+    render(
+      <ShortcutProvider>
+        <Button shortcut={['E']} onClick={behind}>Закрыть без ответа</Button>
+        <SideNavPanel title="Пульс" expanded onClose={() => {}}>
+          <p>Срез</p>
+        </SideNavPanel>
+      </ShortcutProvider>,
+    )
+    const panel = document.querySelector<HTMLElement>('[data-slot="side-nav-panel"]')!
+    fireEvent.keyDown(panel, { key: 'e', code: 'KeyE' })
+    expect(behind).not.toHaveBeenCalled()
   })
 
   it('пункт с открытой панелью выглядит иначе, чем открытый раздел: выбранным остаётся один пункт', () => {

@@ -35,17 +35,20 @@ export function matches(keys: string[], e: KeyboardEvent): boolean {
   return pressed === main || code === `key${main}` || code === main
 }
 
-/** Слой, в котором стоит элемент: открытое окно ДС или страница (`null`). */
-export const layerOf = (el: Element | null | undefined): Element | null => el?.closest('[data-slot="modal"]') ?? null
+/** Слои поверх страницы: окно ДС и панель у левой панели (`SideNavPanel`) — обе держат фокус у себя. */
+const LAYER = '[data-slot="modal"], [data-slot="side-nav-panel"]'
+
+/** Слой, в котором стоит элемент: открытый слой ДС или страница (`null`). */
+export const layerOf = (el: Element | null | undefined): Element | null => el?.closest(LAYER) ?? null
 
 /**
- * Слой, в котором сейчас работает человек: окно с фокусом, иначе верхнее открытое окно, иначе страница. Клавиша действует
+ * Слой, в котором сейчас работает человек: слой с фокусом, иначе верхний открытый слой, иначе страница. Клавиша действует
  * только в нём — «E» кнопки за окном подтверждения не закрывает задачу, пока окно открыто.
  */
 export function activeLayer(target: EventTarget | null): Element | null {
   const own = target instanceof Element ? layerOf(target) : null
   if (own) return own
-  const open = document.querySelectorAll('[data-slot="modal"]')
+  const open = document.querySelectorAll(LAYER)
   return open.length ? open[open.length - 1]! : null
 }
 
