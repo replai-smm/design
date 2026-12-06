@@ -19,6 +19,7 @@ import {
   CountBadge,
   countText,
   Delta,
+  Sparkbars,
   deltaText,
   DismissibleTag,
   Grid,
@@ -466,6 +467,15 @@ describe('разница и график', () => {
     expect(() => render(<Delta value={5} unit="%" text="5" />)).toThrow(/либо единица/)
   })
 
+  it('разница читается в линию с числами: кегль и цвет — от места, стрелка во весь значок', () => {
+    const { container } = render(<Delta value={17} text="17" tone={false} />)
+    const d = container.querySelector<HTMLElement>('[data-slot="delta"]')!
+    const cls = d.className.split(/\s+/)
+    expect(cls.filter((c) => /^text-(caption|label|helper|fg-muted)$/.test(c)), 'наживка: свой мелкий серый кегль — разница мельче чисел строки').toEqual([])
+    expect(cls, 'наживка: разница сидит ниже строки').toContain('items-center')
+    expect(d.querySelector('svg')?.getAttribute('data-icon'), 'наживка: мелкий треугольник вместо стрелки').toBe('arrow-up')
+  })
+
   it('разница: проценты и рубли словами; перерасход — знак «опасно»; ноль — без стрелки', () => {
     expect(deltaText(12.5)).toBe('12,5%')
     expect(deltaText(-1234, '₽')).toBe('1\u00a0234 ₽')
@@ -475,6 +485,23 @@ describe('разница и график', () => {
     rerender(<Delta value={0} />)
     expect(container.querySelector('svg')).toBeNull()
     expect(container.textContent).toContain('без изменений')
+  })
+
+  it('малые столбики: столбик держит ширину и не сжимается в пунктир; день без данных — во всю высоту, не ноль', () => {
+    const points = Array.from({ length: 30 }, (_, i) => ({ label: `${i + 1}.10`, value: i === 4 ? null : i === 9 ? 0 : i + 1 }))
+    const { container } = render(<Sparkbars label="Ответы по дням" points={points} />)
+    const bars = [...container.querySelectorAll<HTMLElement>('[data-part="bar"]')]
+    expect(bars).toHaveLength(30)
+    for (const b of bars) {
+      const cls = b.className.split(/\s+/)
+      expect(cls, 'наживка: столбик тянется (flex-1) и в узкой колонке становится пунктиром').not.toContain('flex-1')
+      expect(cls).toContain('shrink-0')
+      expect(cls).toContain('w-tight')
+    }
+    expect(bars[4]!.style.height).toBe('100%')
+    expect(bars[4]!.className).toContain('bg-line-strong')
+    expect(bars[9]!.className).toContain('bg-line')
+    expect(container.querySelector('[role="img"]')?.getAttribute('aria-label')).toContain('без данных 1')
   })
 
   it('график: ряды — роли рядов данных, не цвета тонов; вид линии; role=img', () => {

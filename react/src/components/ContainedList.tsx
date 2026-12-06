@@ -11,6 +11,8 @@
  *   (`kind="secondary" size="sm" renderIcon`), остальное — в меню «⋯» (`OverflowMenu`). Проверка в разработке. У строки с
  *   заголовком действие стоит на линии заголовка, а текст под ним идёт на всю ширину: кнопка не съедает строку.
  * - Строка, которая ждёт действия человека («ответ не ушёл»), — на подложке тона (`tone`): важное видно среди обычных.
+ *   Знак беды или внимания в строке и есть «ждёт человека»: такая строка без `tone` (или знак беды при `tone="warning"`)
+ *   — ошибка в разработке. Глаз находит строку по подложке, а не по кнопке (Г1).
  * - Строка-переход (`navigates`) — шеврон в конце: видно, что строка открывается.
  * - Заголовок раскрытой группы липнет к верху колонки, пока её строки на экране; свёрнутые группы в конце списка липнут
  *   к низу колонки: в какой я группе и как дойти до следующих — видно при любой длине списка.
@@ -143,6 +145,19 @@ export interface ContainedListItemProps extends Omit<HTMLAttributes<HTMLLIElemen
 
 const TONE_BG = { danger: 'bg-danger-bg', warning: 'bg-warning-bg' } as const
 
+/** Знак беды или внимания в содержимом строки (не в её действии) требует подложки того же тона. */
+function useToneMatchesMarks(row: { current: HTMLLIElement | null }, tone: RowTone | undefined) {
+  useLayoutEffect(() => {
+    const el = row.current
+    if (!el) return
+    const marks = [...el.querySelectorAll<HTMLElement>('[data-icon][data-tone="danger"], [data-icon][data-tone="warning"]')].filter((m) => !m.closest('[data-part="row-action"]'))
+    if (marks.length === 0) return
+    const danger = marks.some((m) => m.dataset.tone === 'danger')
+    rule(tone !== undefined, 'строка со знаком беды или внимания ждёт человека — нужна подложка тона (`tone`, Г1)')
+    rule(!danger || tone === 'danger', 'в строке знак беды — подложка тона «danger», а не «warning» (Г1)')
+  })
+}
+
 /** Ширина действия строки: на линии заголовка под него оставлено место, текст под ним — во всю ширину. */
 function useActionWidth(on: boolean) {
   const box = useRef<HTMLDivElement | null>(null)
@@ -167,6 +182,8 @@ export function ContainedListItem({ action, title, meta, children, disabled = fa
   const placed = title !== undefined || meta !== undefined
   const onTitleLine = placed && Boolean(action)
   const { box, width } = useActionWidth(onTitleLine)
+  const row = useRef<HTMLLIElement | null>(null)
+  useToneMatchesMarks(row, tone)
   const titleLine: CSSProperties | undefined = onTitleLine ? { paddingInlineEnd: width } : undefined
   const content = (
     <>
@@ -199,6 +216,7 @@ export function ContainedListItem({ action, title, meta, children, disabled = fa
   const pad = cx('flex min-w-0 flex-1 items-center gap-items px-compact py-items text-start text-body', placed && 'px-blocks', rowHeight(size))
   return (
     <li
+      ref={row}
       data-slot="contained-list-item"
       data-tone={tone}
       className={cx('relative flex min-w-0 items-center gap-items aria-[current=true]:bg-selected', tone ? TONE_BG[tone] : 'bg-surface', inset ? 'ds-rule-inset' : 'border-b border-line last:border-b-0', className)}

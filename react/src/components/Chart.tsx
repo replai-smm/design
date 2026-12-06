@@ -7,6 +7,8 @@
  * они легли бы друг на друга. Меньше двух точек у линии — `chartHasData()` ложь, продукт показывает `empty` рамки.
  */
 
+import { cx } from '../lib/cx'
+
 /** Ряды данных 1–6 по порядку; больше шести — по кругу (различает вид линии). */
 export const SERIES = {
   bg: ['bg-series-1', 'bg-series-2', 'bg-series-3', 'bg-series-4', 'bg-series-5', 'bg-series-6'],
@@ -165,5 +167,48 @@ export function Chart({ kind, labels, series, label, values, area, format = (v) 
             )
           })}
     </svg>
+  )
+}
+
+export interface SparkbarsPoint {
+  /** Подпись столбика в подсказке: день, «12.10». */
+  label: string
+  /** Значение; `null` — не знаем (данных за день нет): столбик во всю высоту серым, а не ноль. */
+  value: number | null
+}
+
+export interface SparkbarsProps {
+  points: SparkbarsPoint[]
+  /** Общий верх для всех строк таблицы — строки сравнивают глазом; без него — свой максимум. */
+  max?: number
+  /** Подпись для читалки (`role="img"`). */
+  label: string
+  format?: (v: number) => string
+  /** Что писать в подсказке дня без данных. */
+  unknownText?: string
+}
+
+/**
+ * Малые столбики по дням в ячейке таблицы (Carbon: sparkline — график без осей). Столбик держит свою ширину и не
+ * сжимается: при сжатии в узкой колонке дни сливаются в пунктир, который не прочесть. Колонка растёт под число дней.
+ * День без данных — во всю высоту серым («не знаем»), ноль — тонкой чертой у основания.
+ */
+export function Sparkbars({ points, max, label, format = (v) => full.format(v), unknownText = 'нет данных' }: SparkbarsProps) {
+  if (points.length === 0) return null
+  const peak = Math.max(1, max ?? 0, ...points.map((p) => p.value ?? 0))
+  const unknown = points.filter((p) => p.value === null).length
+  return (
+    <span data-slot="sparkbars" role="img" aria-label={`${label}: ${points.length} дн.${unknown ? `, без данных ${unknown}` : ''}`} className="inline-flex h-groups items-end gap-px align-middle">
+      {points.map((p, i) => (
+        <span
+          key={i}
+          data-part="bar"
+          data-unknown={p.value === null || undefined}
+          title={`${p.label}: ${p.value === null ? unknownText : format(p.value)}`}
+          style={{ height: p.value === null ? '100%' : `${Math.max(8, (p.value / peak) * 100)}%` }}
+          className={cx('w-tight shrink-0 rounded-t-control', p.value === null ? 'bg-line-strong' : p.value === 0 ? 'bg-line' : 'bg-series-1')}
+        />
+      ))}
+    </span>
   )
 }

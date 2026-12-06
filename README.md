@@ -39,7 +39,7 @@
 |---|---|
 | Основы | роли и шкалы (без компонентов) |
 | Раскладка | Stack, Inline, Grid, Column, Page, PageColumn, PageHeader, Section, SurfaceProvider, BottomBar |
-| Элементы | Icon, Button, ButtonSet, IconButton, Heading, Link, Tag, AILabel, DismissibleTag, IconIndicator, CountBadge, Avatar, InlineLoading, Meter, ProgressIndicator, ProgressStep, Tooltip, Toggletip, ToggletipLabel, ToggletipButton, ToggletipContent, Accordion, AccordionItem, ContentSwitcher, Switch, Delta, SkeletonText, SkeletonPlaceholder, Prose, ProseHtml, Chart |
+| Элементы | Icon, Button, ButtonSet, IconButton, Heading, Link, Tag, AILabel, DismissibleTag, IconIndicator, CountBadge, Avatar, InlineLoading, Meter, ProgressIndicator, ProgressStep, Tooltip, Toggletip, ToggletipLabel, ToggletipButton, ToggletipContent, Accordion, AccordionItem, ContentSwitcher, Switch, Delta, SkeletonText, SkeletonPlaceholder, Prose, ProseHtml, Chart, Sparkbars |
 | Поля | TextInput, PasswordInput, TextArea, NumberInput, Select, SelectItem, SelectItemGroup, SelectGroup, Checkbox, CheckboxGroup, RadioButton, RadioButtonGroup, Toggle, ComboBox, FileUploader, FileUploaderItem, Search, Form, FormGroup |
 | Поверхности | Tile, ClickableTile, ExpandableTile, TileAboveTheFoldContent, TileBelowTheFoldContent, StatTile, InlineNotification, ActionableNotification, StateView, CodeSnippet, ChartFrame |
 | Коллекции | DataTable, Table, TableContainer, TableHead, TableRow, TableHeader, TableBody, TableCell, DataTableSkeleton, ContainedList, ContainedListItem, ContainedListItemEdit, ContainedListGroup, ContainedListSkeleton, Pagination |
@@ -122,6 +122,7 @@ Carbon, которые не нужны, не сделаны; сделанные 
 | `Meter` | сколько взято из предела (`kind="limit"`, к концу тон) или путь к цели (`kind="goal"`, без тона): ProgressBar Carbon — ход процесса; имена свойств — как у ProgressBar |
 | `Prose`, `ProseHtml` | длинный текст ответа ролью «чтение» |
 | `Chart` | рисунок рядов данных (у Carbon — отдельный пакет `@carbon/charts`) |
+| `Sparkbars` | малые столбики по дням в ячейке таблицы (у Carbon — sparkline): столбик не сжимается в пунктир |
 | `StatTile` | одно число с подписью и сравнением периодов (у Carbon — только ibm-products `BigNumber`) |
 | `StateView` | что показать вместо данных: первый запуск, всё сделано, ничего не найдено, нет доступа, сведения, ошибка (у Carbon — ibm-products `EmptyState`) |
 | `ChartFrame` | рамка графика: заголовок, легенда словом и видом линии, вывод словами для читалки, состояния той же высоты |

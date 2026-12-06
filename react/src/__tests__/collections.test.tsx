@@ -4,7 +4,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { ReactNode } from 'react'
-import { Button, ContainedList, ContainedListGroup, ContainedListItem, ContainedListItemEdit, ContainedListSkeleton, DataTable, DataTableSkeleton, Pagination, Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow, type DataTableHeader, type DataTableInputRow, type DataTableProps } from '../index'
+import { Button, ContainedList, Icon, ContainedListGroup, ContainedListItem, ContainedListItemEdit, ContainedListSkeleton, DataTable, DataTableSkeleton, Pagination, Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow, type DataTableHeader, type DataTableInputRow, type DataTableProps } from '../index'
 import { Add } from '../lib/icons.gen'
 import { accounts, projects } from '../stories/fixtures'
 
@@ -270,6 +270,41 @@ describe('ContainedList', () => {
     expect(rows[0]!.className, 'наживка: строка «ждёт действия» не выделена среди обычных').toContain('bg-danger-bg')
     expect(rows[1]!.className).toContain('bg-surface')
     expect(rows[1]!.querySelector('svg'), 'наживка: строка-переход без шеврона — не видно, что она открывается').not.toBeNull()
+  })
+
+  it('строка со знаком беды или внимания — на подложке своего тона; приманки: без тона и беда на «warning»', () => {
+    render(
+      <ContainedList label="Группы">
+        <ContainedListItem title="Пекарня" tone="danger">
+          <Icon tone="опасно" /> доставка сломана
+        </ContainedListItem>
+        <ContainedListItem title="Кофейня" tone="warning">
+          <Icon tone="внимание" /> тишина
+        </ContainedListItem>
+        <ContainedListItem title="Студия">
+          <Icon tone="хорошо" /> работает
+        </ContainedListItem>
+      </ContainedList>,
+    )
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(() =>
+      render(
+        <ContainedList label="Группы">
+          <ContainedListItem title="Пекарня">
+            <Icon tone="опасно" /> доставка сломана
+          </ContainedListItem>
+        </ContainedList>,
+      ),
+    ).toThrow(/подложка тона/)
+    expect(() =>
+      render(
+        <ContainedList label="Группы">
+          <ContainedListItem title="Пекарня" tone="warning">
+            <Icon tone="опасно" /> доставка сломана
+          </ContainedListItem>
+        </ContainedList>,
+      ),
+    ).toThrow(/«danger»/)
   })
 
   it('тесно на линии заголовка — первым сжимается сведение, имя последним', () => {

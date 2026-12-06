@@ -22,7 +22,7 @@ export { ContentSwitcher, Switch, type ContentSwitcherProps, type SwitchProps, t
 export { Delta, deltaText, type DeltaProps, type DeltaUnit } from './components/Delta'
 export { SkeletonText, SkeletonPlaceholder, type SkeletonTextProps, type SkeletonPlaceholderProps } from './components/SkeletonText'
 export { Prose, ProseHtml, type ProseProps } from './components/Prose'
-export { Chart, chartHasData, niceMax, ticksOf, tickIndexes, SERIES, type ChartProps, type ChartSeries, type SeriesLine } from './components/Chart'
+export { Chart, Sparkbars, chartHasData, niceMax, ticksOf, tickIndexes, SERIES, type ChartProps, type ChartSeries, type SeriesLine, type SparkbarsProps, type SparkbarsPoint } from './components/Chart'
 
 // Поля
 export { TextInput, PasswordInput, TextArea, type TextInputProps, type PasswordInputProps, type TextAreaProps } from './components/TextInput'
