@@ -2,8 +2,10 @@ import { useState, type ReactNode } from 'react'
 import type { Meta, StoryObj } from '@storybook/react-vite'
 import { accounts, allWorking, many, projects, STATUS_WORD, type ProjectRow } from '../stories/fixtures'
 import { Button } from './Button'
+import { Renew } from '../lib/icons.gen'
 import { DataTable, DataTableSkeleton, Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow, type DataTableHeader } from './DataTable'
 import { IconIndicator } from './IconIndicator'
+import { indicatorRowTone } from '../lib/rowTone'
 import { Pagination } from './Pagination'
 import { StateView } from './StateView'
 
@@ -15,10 +17,11 @@ const headers: DataTableHeader[] = [
   { key: 'checked', header: 'Проверено' },
 ]
 
-/** Проекты команд: строки в порядке данных, состояние — знаком и словом, действие строки — тихая кнопка. */
+/** Проекты команд: строки в порядке данных, состояние — знаком и словом, строка беды — на подложке тона из того же знака, действие строки — тихая кнопка. */
 function Projects({ rows = projects, selected }: { rows?: ProjectRow[]; selected?: string }) {
   const data = rows.map((r) => ({ ...r, status: <IconIndicator kind={r.status} label={STATUS_WORD[r.status] ?? r.status} />, isSelected: r.id === selected }))
   const failed = new Set(rows.filter((r) => r.status === 'failed').map((r) => r.id))
+  const tone = new Map(rows.map((r) => [r.id, indicatorRowTone(r.status)]))
   return (
     <DataTable rows={data} headers={headers}>
       {({ rows, headers, getHeaderProps, getRowProps, getTableProps, getTableContainerProps, getCellProps }) => (
@@ -38,7 +41,7 @@ function Projects({ rows = projects, selected }: { rows?: ProjectRow[]; selected
             </TableHead>
             <TableBody>
               {rows.map((row) => (
-                <TableRow key={row.id} {...getRowProps({ row })}>
+                <TableRow key={row.id} {...getRowProps({ row })} tone={tone.get(row.id)}>
                   {row.cells.map((cell) => (
                     <TableCell key={cell.id} {...getCellProps({ cell })}>
                       {cell.value as ReactNode}
@@ -46,7 +49,7 @@ function Projects({ rows = projects, selected }: { rows?: ProjectRow[]; selected
                   ))}
                   <TableCell className="text-end">
                     {failed.has(row.id) && (
-                      <Button kind="ghost" size="sm">
+                      <Button kind="secondary" size="sm" renderIcon={Renew}>
                         Починить
                       </Button>
                     )}

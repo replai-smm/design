@@ -1,13 +1,13 @@
 /**
  * Принципы дизайн-системы машиной (design/lint/principles.mjs; README «Правила — держит машина»): полки Storybook,
- * только токены, свои компоненты с именами ДС, глубокий импорт. Новое держит, старое — долг (храповик против базы PR).
+ * только токены, свои компоненты с именами ДС, глубокий импорт, облик экрана (поверхность, черта, знаки). Новое держит, старое — долг (храповик против базы PR).
  */
 import { describe, it, expect, afterAll } from 'vitest'
 import { execFileSync } from 'node:child_process'
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join, resolve } from 'node:path'
-import { storyTitle, shelfProblem, ownComponents, dsNames, deepImports, check } from '../lint/principles.mjs'
+import { storyTitle, shelfProblem, ownComponents, dsNames, deepImports, lookProblems, check } from '../lint/principles.mjs'
 
 const design = resolve(import.meta.dirname, '..')
 const cli = resolve(design, 'lint/principles.mjs')
@@ -180,5 +180,55 @@ describe('храповик против базы PR', () => {
     expect(local.code).toBe(1)
     expect(local.out).toContain('src/fresh2.stories.tsx')
     expect(local.out).not.toContain('src/fresh.stories.tsx:')
+  })
+})
+
+describe('облик экрана: поверхность (А3), черта (Б3), знаки (Б5)', () => {
+  it('приманка: своя белая коробка в рамке, своя черта, «Отправить ↗», эмодзи — красные; комментарий и no-underline — нет', () => {
+    const text = [
+      `export const A = () => <div className="rounded-surface border border-line bg-surface p-blocks shadow-overlay">x</div>`,
+      `export const B = () => <button className="text-accent underline">Удалить</button>`,
+      `export const C = () => <Button>Отправить ↗</Button>`,
+      `export const D = () => <span>🔴 упало</span>`,
+      `// стрелка → в комментарии — не видна человеку`,
+      `export const E = () => <a className="no-underline">x</a>`,
+    ].join('\n')
+    expect(lookProblems(text).map((f: any) => `${f.line} ${f.rule} ${f.value}`).sort()).toEqual([
+      '1 поверхность bg-surface',
+      '1 поверхность rounded-surface',
+      '1 поверхность shadow-overlay',
+      '2 черта underline',
+      '3 знаки ↗',
+      '4 знаки 🔴',
+    ])
+  })
+
+  it('храповик: новое держит, старое — долг; истории не смотрит', () => {
+    const dir = mkdtempSync(join(tmpdir(), 'ds-look-'))
+    const g = (...a: string[]) => execFileSync('git', ['-C', dir, ...a], { encoding: 'utf8' })
+    const put = (p: string, s: string) => {
+      mkdirSync(join(dir, p, '..'), { recursive: true })
+      writeFileSync(join(dir, p), s)
+    }
+    try {
+      g('init', '-q', '-b', 'main')
+      g('config', 'user.email', 't@t')
+      g('config', 'user.name', 't')
+      put('src/old.tsx', `export const A = () => <a className="underline">x</a>\n`)
+      g('add', '.')
+      g('commit', '-qm', 'база')
+      g('checkout', '-qb', 'pr')
+      put('src/old.tsx', `export const A = () => <a className="underline">x</a>\nexport const B = 1\n`)
+      put('src/new.tsx', `export const C = () => <div className="bg-surface">Отправить ↗</div>\n`)
+      put('src/new.stories.tsx', `export default { title: 'Экраны/SCR-01 Х' }\nexport const S = () => <div className="bg-surface" />\n`)
+      g('add', '.')
+      g('commit', '-qm', 'PR')
+      const r = check({ repo: dir, kind: 'product', roots: ['src'], base: 'main' })
+      const k = (l: any[]) => l.filter((x) => x.check === 'облик').map((x) => x.file).sort()
+      expect(k(r.block)).toEqual(['src/new.tsx', 'src/new.tsx'])
+      expect(k(r.warn)).toEqual(['src/old.tsx'])
+    } finally {
+      rmSync(dir, { recursive: true, force: true })
+    }
   })
 })

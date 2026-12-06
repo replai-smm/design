@@ -3,7 +3,8 @@
  * «Одна главная на поверхность» (П5) держит проверка в разработке (`rule()` бросает):
  * - на поверхности (страница, окно, карточка решения — `SurfaceProvider`) вторая `kind="primary"` — ошибка;
  * - в одном `ButtonSet` опасная кнопка (`danger…`) рядом с главной — ошибка (П10), две главные — ошибка;
- * - в строке списка — только `kind="ghost"`, набора кнопок в строке нет.
+ * - в строке списка и таблицы (Б4) — одно видимое действие: малая с рамкой и значком (`secondary`, `sm`, `renderIcon`),
+ *   остальное — меню «Ещё»; набора кнопок в строке нет.
  * Виды: главная — инверсия (чёрная в светлой, белая в тёмной); `secondary` — тихая с рамкой; `tertiary` — рамка цвета
  * главной; `ghost` — без рамки (инструмент, строка); `danger` — заливка тона «опасно», `danger--tertiary` — рамка,
  * `danger--ghost` — слово. Значок — `renderIcon` (компонент из входа пакета `/icons`) после слова, как у Carbon;
@@ -11,10 +12,14 @@
  * sm 32 · md 40 · lg 48; без `size` — 48 на телефоне и 40 на ноутбуке. Занятость — не свойство кнопки:
  * `InlineLoading` на её месте (паттерн «Загрузка»).
  */
-import { createContext, forwardRef, useContext, useId, useLayoutEffect, useRef, type ButtonHTMLAttributes, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
+import { createContext, forwardRef, useContext, useMemo, useId, useLayoutEffect, useRef, type ButtonHTMLAttributes, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
 import { CONTROL, DENSE, FAST, FOCUS } from '../lib/anatomy'
 import { cx, rule } from '../lib/cx'
+import { ColumnHeaderContext } from '../lib/place'
 import { BUTTON_KINDS, SIZES, isDangerKind, type ButtonKind, type IconButtonKind, type PopoverAlignment, type Size } from '../lib/vocab'
+import { joinRefs } from '../lib/ref'
+import { useShortcut } from '../lib/shortcuts'
+import { Kbd } from '../lib/kbd'
 import { useSurface } from './layout'
 import { Tooltip } from './Tooltip'
 
@@ -28,15 +33,58 @@ const KIND: Record<ButtonKind, string> = {
   'danger--tertiary': 'border border-danger bg-transparent text-danger-fg hover:bg-danger-bg',
   'danger--ghost': 'border border-transparent bg-transparent text-danger-fg hover:bg-danger-bg',
 }
+/**
+ * Выключенная кнопка остаётся своего вида, только приглушённой: залитая (главная, опасная) — заливка цвета «выключено»,
+ * с рамкой и без — рамка тихая, слово серое. Иначе выключенная главная выглядит слабее «Отмены» рядом, и человек не узнаёт
+ * в ней главное действие.
+ */
+const FILLED_OFF =
+  'disabled:border-fg-disabled disabled:bg-fg-disabled disabled:text-fg-inverse aria-disabled:border-fg-disabled aria-disabled:bg-fg-disabled aria-disabled:text-fg-inverse'
+const QUIET_OFF =
+  'disabled:border-line disabled:bg-transparent disabled:text-fg-disabled aria-disabled:border-line aria-disabled:bg-transparent aria-disabled:text-fg-disabled'
+const OFF: Record<ButtonKind, string> = {
+  primary: FILLED_OFF,
+  danger: FILLED_OFF,
+  'danger--primary': FILLED_OFF,
+  secondary: QUIET_OFF,
+  tertiary: QUIET_OFF,
+  ghost: 'disabled:bg-transparent disabled:text-fg-disabled aria-disabled:bg-transparent aria-disabled:text-fg-disabled',
+  'danger--tertiary': QUIET_OFF,
+  'danger--ghost': 'disabled:bg-transparent disabled:text-fg-disabled aria-disabled:bg-transparent aria-disabled:text-fg-disabled',
+}
 const BASE =
   `inline-flex items-center justify-center gap-items rounded-control text-body whitespace-nowrap no-underline cursor-pointer ${FAST} ${FOCUS} ` +
-  'disabled:cursor-not-allowed disabled:border-line disabled:bg-transparent disabled:text-fg-disabled ' +
-  'aria-disabled:cursor-not-allowed aria-disabled:border-line aria-disabled:bg-transparent aria-disabled:text-fg-disabled'
+  'disabled:cursor-not-allowed aria-disabled:cursor-not-allowed'
 const HEIGHT: Record<Size, string> = { sm: DENSE, md: 'min-h-control', lg: 'min-h-touch' }
 const SQUARE: Record<Size, string> = { sm: 'w-dense', md: 'w-control', lg: 'w-touch' }
 
-/** Строка списка: главной кнопки нет (П5), кнопки — только `ghost`. */
-export const RowContext = createContext(false)
+/**
+ * Строка списка или таблицы (Б4): одно видимое действие — малая кнопка с рамкой и значком (`secondary`, `sm`, `renderIcon`),
+ * остальное — меню «Ещё» (`IconButton kind="ghost"` у `OverflowMenu`). Счёт видимых кнопок — на строку.
+ */
+export interface RowState {
+  buttons: Set<string>
+}
+export const RowContext = createContext<RowState | null>(null)
+
+/** Действия одной строки: свой счёт видимых кнопок (Б4 — одна на виду, остальное в меню). */
+export function RowActions({ children }: { children?: ReactNode }) {
+  const state = useRef<RowState>({ buttons: new Set() })
+  return <RowContext.Provider value={state.current}>{children}</RowContext.Provider>
+}
+
+/**
+ * Действие над группой строк (заголовок `ContainedListGroup`, «Закрыть все»): массовое действие — малая кнопка с рамкой,
+ * а не текст; подтверждение на месте — тоже кнопками, и «Отмена» рядом — тоже с рамкой (`secondary`, Б2): без рамки она тонет
+ * рядом с красной «Да, закрыть».
+ */
+const GroupContext = createContext(false)
+
+export function GroupActions({ children }: { children?: ReactNode }) {
+  return <GroupContext.Provider value>{children}</GroupContext.Provider>
+}
+
+const GROUP_KINDS: ButtonKind[] = ['secondary', 'tertiary', 'danger', 'danger--tertiary']
 
 /** Набор кнопок: кто в нём главный и кто опасный. */
 interface SetState {
@@ -50,13 +98,32 @@ function checkSize(size: Size | undefined) {
 }
 
 /** Главная и опасная кнопка отмечаются на поверхности и в наборе — так держатся П5 и П10. */
-function useKindRules(kind: ButtonKind) {
+function useKindRules(kind: ButtonKind, row?: { size?: Size; hasIcon: boolean; iconOnly: boolean }) {
   const surface = useSurface()
   const set = useContext(SetContext)
   const inRow = useContext(RowContext)
+  const inGroup = useContext(GroupContext)
   const id = useId()
+  if (inGroup && row && !row.iconOnly)
+    rule(
+      row.size === 'sm' && GROUP_KINDS.includes(kind),
+      `действие над группой — малая кнопка с рамкой (size="sm", ${GROUP_KINDS.join(' · ')}), а не «${kind}»${row.size === 'sm' ? '' : ` размера ${String(row.size ?? 'md')}`}: массовое действие не похоже на переход`,
+    )
   rule(BUTTON_KINDS.includes(kind), `вида кнопки «${String(kind)}» нет: ${BUTTON_KINDS.join(' · ')}`)
-  rule(!inRow || kind === 'ghost', `в строке списка кнопка только kind="ghost", а не «${kind}» (П5)`)
+  if (inRow && row?.iconOnly) rule(kind === 'ghost', `в строке кнопка-значок — только меню «Ещё» (kind="ghost"), а не «${kind}» (Б4)`)
+  if (inRow && row && !row.iconOnly)
+    rule(
+      kind === 'secondary' && row.size === 'sm' && row.hasIcon,
+      `действие в строке — малая кнопка с рамкой, значком и глаголом: kind="secondary" size="sm" renderIcon, а не «${kind}»${row.hasIcon ? '' : ' без значка'} (Б4)`,
+    )
+  useLayoutEffect(() => {
+    if (!inRow || !row || row.iconOnly) return
+    inRow.buttons.add(id)
+    rule(inRow.buttons.size <= 1, 'в строке второе видимое действие (Б4): одно на виду, остальные — в меню «Ещё» (OverflowMenu)')
+    return () => {
+      inRow.buttons.delete(id)
+    }
+  }, [inRow, row?.iconOnly, id])
   const primary = kind === 'primary'
   const danger = isDangerKind(kind)
   useLayoutEffect(() => {
@@ -93,29 +160,50 @@ interface ButtonCommon {
 export interface ButtonProps extends ButtonCommon, ButtonHTMLAttributes<HTMLButtonElement> {
   /** Значок после слова — компонент значка (`renderIcon={Add}` из входа пакета `/icons`). */
   renderIcon?: ElementType
+  /**
+   * Клавиша действия (расширение сверх Carbon, Е1): видна на кнопке, нажимает её и попадает в список «?» со словом кнопки.
+   * ['E'], ['Ctrl', 'Enter']. Нужен `ShortcutProvider` вокруг приложения.
+   */
+  shortcut?: string[]
+  /** Слово для списка «?», если слово кнопки — не строка. */
+  shortcutLabel?: string
+  /**
+   * Уточнение после слова — срок или число, к которому относится действие (Б4): «Исправить · 35 мин». Тише слова, внутри
+   * кнопки: голый срок рядом с кнопками не говорит, к какой он относится.
+   */
+  note?: ReactNode
 }
 
 /** Действие по нажатию (Carbon: Button). */
 export const Button = forwardRef<HTMLButtonElement & HTMLAnchorElement, ButtonProps>(function Button(
-  { kind = 'primary', size, href, target, rel, renderIcon: RenderIcon, className, children, type, disabled, ...rest },
+  { kind = 'primary', size, href, target, rel, renderIcon: RenderIcon, shortcut, shortcutLabel, note, className, children, type, disabled, ...rest },
   ref,
 ) {
   checkSize(size)
+  const own = useRef<HTMLButtonElement & HTMLAnchorElement | null>(null)
+  const setRef = useMemo(() => joinRefs(own, ref), [ref])
+  useShortcut(shortcut, shortcutLabel ?? (typeof children === 'string' ? children : ''), () => own.current?.click(), !disabled, own)
   rule(!RenderIcon || (children !== undefined && children !== null && children !== false), 'значок без слова — IconButton с подписью label, а не Button')
-  useKindRules(kind)
-  const cls = cx(BASE, KIND[kind], size ? HEIGHT[size] : CONTROL, size === 'sm' ? 'px-compact' : 'px-blocks', className)
+  useKindRules(kind, { size, hasIcon: Boolean(RenderIcon), iconOnly: false })
+  const cls = cx(BASE, KIND[kind], OFF[kind], size ? HEIGHT[size] : CONTROL, size === 'sm' ? 'px-compact' : 'px-blocks', className)
   const body = (
     <>
       {children}
+      {note !== undefined && note !== null && (
+        <span data-part="note" className={cx('text-caption', disabled ? undefined : 'text-fg-muted')}>
+          · {note}
+        </span>
+      )}
       {RenderIcon && <RenderIcon aria-hidden="true" className="size-icon shrink-0" />}
+      {shortcut && <Kbd keys={shortcut} />}
     </>
   )
   return href !== undefined ? (
-    <a ref={ref} href={disabled ? undefined : href} target={target} rel={rel} aria-disabled={disabled || undefined} data-slot="button" data-kind={kind} className={cls} {...(rest as HTMLAttributes<HTMLAnchorElement>)}>
+    <a ref={setRef} href={disabled ? undefined : href} target={target} rel={rel} aria-disabled={disabled || undefined} data-slot="button" data-kind={kind} className={cls} {...(rest as HTMLAttributes<HTMLAnchorElement>)}>
       {body}
     </a>
   ) : (
-    <button ref={ref} data-slot="button" data-kind={kind} className={cls} type={type ?? 'button'} disabled={disabled} {...rest}>
+    <button ref={setRef} data-slot="button" data-kind={kind} aria-keyshortcuts={shortcut?.join('+')} className={cls} type={type ?? 'button'} disabled={disabled} {...rest}>
       {body}
     </button>
   )
@@ -142,8 +230,9 @@ export const IconButton = forwardRef<HTMLButtonElement & HTMLAnchorElement, Icon
 ) {
   checkSize(size)
   rule(label !== undefined && label !== null && label !== '', 'у кнопки-значка нет подписи label: читалка не узнает, что она делает')
-  useKindRules(kind)
-  const cls = cx(BASE, KIND[kind], size ? cx(HEIGHT[size], SQUARE[size]) : cx(CONTROL, 'w-touch md:w-control'), 'shrink-0', className)
+  rule(!useContext(ColumnHeaderContext), `в шапке колонки кнопка-значок «${String(label)}» (Е2): без наведения не понять, что она делает, — Button со словом и значком (renderIcon)`)
+  useKindRules(kind, { size, hasIcon: true, iconOnly: true })
+  const cls = cx(BASE, KIND[kind], OFF[kind], size ? cx(HEIGHT[size], SQUARE[size]) : cx(CONTROL, 'w-touch md:w-control'), 'shrink-0', className)
   return (
     <Tooltip label={label} align={align} enterDelayMs={enterDelayMs} defaultOpen={defaultOpen}>
       {href !== undefined ? (
@@ -165,18 +254,45 @@ export interface ButtonSetProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Набор кнопок (Carbon: ButtonSet): дети — кнопки по порядку, главная — последней (правее второстепенной). Главная одна,
- * опасной рядом с главной нет — проверка в разработке. В строке списка набора нет.
+ * Набор кнопок (Carbon: ButtonSet): дети — кнопки по порядку, главная (или залитая опасная) — первой слева, как в формах и в
+ * окне (В5, слово Саши 06.12; у Carbon — последней). Главная одна, опасной рядом с главной нет — проверка в разработке.
+ * В строке списка набора нет. Единственное исключение В5 — «Отправить» в поле ответа (`ReplyBox`): строка письма,
+ * «Отправить» в её конце; исключение держит устройство — набор поля ответа свой (`SendButtonSet`), экрану он не дан.
  */
-export function ButtonSet({ stacked = false, className, children, ...rest }: ButtonSetProps) {
+export function ButtonSet(props: ButtonSetProps) {
+  return <OrderedSet {...props} primaryAt="first" />
+}
+
+/** Набор поля ответа: «Отправить» — последней, в конце строки письма. Только для `ReplyBox` — из пакета не выходит. */
+export function SendButtonSet(props: ButtonSetProps) {
+  return <OrderedSet {...props} primaryAt="last" />
+}
+
+/** Главная набора — залитая: `primary` или опасная вместо неё (`danger`); тихие красные — не главные. */
+const MAIN_KINDS: readonly ButtonKind[] = ['primary', 'danger']
+
+function OrderedSet({ stacked = false, primaryAt, className, children, ...rest }: ButtonSetProps & { primaryAt: 'first' | 'last' }) {
   const inRow = useContext(RowContext)
   const nested = useContext(SetContext)
-  rule(!inRow, 'в строке списка нет набора кнопок и главной кнопки (П5): действие строки — kind="ghost" или нажатие на строку')
+  rule(!inRow, 'в строке списка нет набора кнопок (Б4): одно действие на виду, остальные — в меню «Ещё»')
   rule(!nested, 'набор кнопок внутри другого набора: у набора одна главная')
   const state = useRef<SetState>({ primaries: new Set(), dangers: new Set() })
+  const box = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const buttons = [...(box.current?.querySelectorAll<HTMLElement>('[data-slot="button"]') ?? [])]
+    const main = buttons.findIndex((b) => MAIN_KINDS.includes(b.dataset.kind as ButtonKind))
+    if (main < 0) return
+    rule(
+      main === (primaryAt === 'first' ? 0 : buttons.length - 1),
+      primaryAt === 'first'
+        ? 'главная кнопка набора — первой слева (В5, слово Саши 06.12): глаз идёт слева направо и первой встречает главное дело'
+        : '«Отправить» поля ответа — последней, в конце строки письма',
+    )
+  })
   return (
     <SetContext.Provider value={state.current}>
       <div
+        ref={box}
         role="group"
         data-slot="button-set"
         data-stacked={stacked || undefined}

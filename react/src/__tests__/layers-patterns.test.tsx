@@ -1,8 +1,9 @@
 /** Слои и составные: окно и шторка, подтверждение, всплывашка, меню «…»; вкладки, ряд сегментов, фильтры, три колонки, переписка, поле ответа, текст ответа. */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { render, screen, fireEvent, within, act, waitFor } from '@testing-library/react'
-import { Button, ChatThread, ConfirmProvider, ContentSwitcher, CountBadge, FilterBar, Modal, OverflowMenu, OverflowMenuItem, Prose, ReplyBox, Switch, Tab, TabList, TabPanel, TabPanels, Tabs, TextInput, ThreeColumn, Toaster, useConfirm, useToast, useUrlFilters } from '../index'
+import { render, screen, fireEvent, within, act, waitFor, cleanup } from '@testing-library/react'
+import { Button, ChatThread, ConfirmProvider, ContentSwitcher, CountBadge, FilterBar, Modal, OverflowMenu, OverflowMenuItem, Popover, PopoverContent, Prose, ReplyBox, Switch, Tab, TabList, TabPanel, TabPanels, Tabs, TextInput, ThreeColumn, Toaster, useConfirm, useToast, useUrlFilters } from '../index'
 import { chat, chatFailed } from '../stories/fixtures'
+import { Edit, TrashCan } from '../lib/icons.gen'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -155,6 +156,32 @@ describe('всплывашка и меню «…»', () => {
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'Переименовать' }))
     expect(onRename).toHaveBeenCalled()
     expect(onClose).toHaveBeenCalled()
+  })
+})
+
+describe('панель под кнопкой (Carbon: Popover)', () => {
+  // А3: поверхность слоя (край, фон, угол, тень) даёт ДС — экран своей не рисует. Приманка — панель вне Popover.
+  it('открытая панель — поверхность слоя с краем и тенью; закрытой нет', () => {
+    const { rerender } = render(
+      <Popover open>
+        <Button kind="secondary">Рамка</Button>
+        <PopoverContent aria-label="Рамка">выбор</PopoverContent>
+      </Popover>,
+    )
+    const panel = screen.getByLabelText('Рамка', { selector: '[data-slot="popover-content"]' })
+    for (const c of ['border', 'border-line', 'bg-surface', 'rounded-surface', 'shadow-raised']) expect(panel.className.split(/\s+/)).toContain(c)
+    rerender(
+      <Popover open={false}>
+        <Button kind="secondary">Рамка</Button>
+        <PopoverContent aria-label="Рамка">выбор</PopoverContent>
+      </Popover>,
+    )
+    expect(document.querySelector('[data-slot="popover-content"]')).toBeNull()
+  })
+
+  it('приманка: панель вне Popover — ошибка в разработке', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(() => render(<PopoverContent>выбор</PopoverContent>)).toThrow(/только внутри Popover/)
   })
 })
 
@@ -318,6 +345,19 @@ describe('три колонки', () => {
       window.matchMedia = mm
     }
   })
+
+  it('sheets на телефоне: шапка колонки (поиск, фильтры) — и в шторке, не только на ноутбуке', () => {
+    const mm = window.matchMedia
+    window.matchMedia = ((q: string) => ({ ...mm(q), matches: true, addEventListener() {}, removeEventListener() {} })) as typeof window.matchMedia
+    try {
+      // Приманка: шторка рисует только тело колонки — поиск первой колонки на телефоне пропадает.
+      render(<ThreeColumn {...cols} active={1} onBack={() => {}} phone="sheets" sheet={0} onSheetChange={() => {}} headers={[<Button key="f" kind="ghost" size="sm">Фильтр</Button>]} />)
+      const sheet = screen.getByRole('dialog', { name: 'Команды' })
+      expect(within(sheet).getByRole('button', { name: 'Фильтр' })).toBeTruthy()
+    } finally {
+      window.matchMedia = mm
+    }
+  })
 })
 
 describe('переписка', () => {
@@ -331,7 +371,7 @@ describe('переписка', () => {
     expect(within(msgs[3] as HTMLElement).getByText('отправляется…')).toBeTruthy()
   })
 
-  it('не ушло: знак, слово с причиной, «Повторить»; весть — плитка с меткой; в очереди — словом', () => {
+  it('не ушло: знак, слово с причиной, «Повторить»; весть — тихая строка, не плитка (А6); в очереди — словом', () => {
     const retry = vi.fn()
     const { rerender } = render(<ChatThread label="п" messages={chatFailed.map((m) => (m.status === 'error' ? { ...m, onRetry: retry } : m))} />)
     expect(screen.getByRole('alert').textContent).toContain('не отправлено: Сервер не ответил')
@@ -346,8 +386,118 @@ describe('переписка', () => {
         ]}
       />,
     )
-    expect(screen.getByText('весть').closest('[data-slot=tile]')?.getAttribute('data-mark')).toBe('info')
+    expect(screen.getByText('весть').closest('[data-slot=tile]')).toBeNull()
+    expect(screen.getByText('весть').closest('[data-part=notice]')?.className).toContain('text-caption')
     expect(screen.getByText('в очереди')).toBeTruthy()
+  })
+
+  it('действия сообщения — по правилу строки (Б4): одно на виду, второе видимое и кнопка-текст краснеют', () => {
+    const msg = (actions: React.ReactNode) => [{ id: 'o', direction: 'out' as const, time: '14:03', text: 'ответ', actions }]
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      render(
+        <ChatThread
+          label="п"
+          messages={msg(
+            <>
+              <Button kind="secondary" size="sm" renderIcon={Edit} note="35 мин">Исправить</Button>
+              <OverflowMenu aria-label="Ещё">
+                <OverflowMenuItem itemText="Удалить у собеседника" isDelete />
+              </OverflowMenu>
+            </>,
+          )}
+        />,
+      )
+      expect(screen.getByRole('button', { name: /^Исправить/ })).toBeTruthy()
+      // приманки: вторая кнопка на виду; ghost-текст вместо кнопки с рамкой
+      expect(() =>
+        render(
+          <ChatThread
+            label="п"
+            messages={msg(
+              <>
+                <Button kind="secondary" size="sm" renderIcon={Edit}>Исправить</Button>
+                <Button kind="secondary" size="sm" renderIcon={TrashCan}>Удалить</Button>
+              </>,
+            )}
+          />,
+        ),
+      ).toThrow(/второе видимое действие/)
+      expect(() => render(<ChatThread label="п" messages={msg(<Button kind="ghost">Исправить</Button>)} />)).toThrow(/малая кнопка с рамкой/)
+    } finally {
+      quiet.mockRestore()
+    }
+  })
+
+  it('срок действия — частью кнопки; голый срок рядом с кнопкой краснеет; меню без доступных пунктов не показывается (Б4)', () => {
+    const msg = (actions: React.ReactNode) => [{ id: 'o', direction: 'out' as const, time: '14:01', text: 'ок', actions }]
+    render(<ChatThread label="п" messages={msg(<Button kind="secondary" size="sm" renderIcon={Edit} note="35 мин">Исправить</Button>)} />)
+    expect(screen.getByRole('button', { name: /Исправить\s*· 35 мин/ })).toBeTruthy()
+    cleanup()
+    render(
+      <ChatThread
+        label="п"
+        messages={msg(
+          <>
+            <Button kind="secondary" size="sm" renderIcon={Edit}>Исправить</Button>
+            <OverflowMenu aria-label="Ещё">
+              <OverflowMenuItem itemText="Удалить — уже нельзя" disabled />
+            </OverflowMenu>
+          </>,
+        )}
+      />,
+    )
+    expect(screen.queryByRole('button', { name: 'Ещё' })).toBeNull()
+    cleanup()
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      // приманка: срок отдельной строкой рядом с кнопкой
+      expect(() =>
+        render(
+          <ChatThread
+            label="п"
+            messages={msg(
+              <>
+                <Button kind="secondary" size="sm" renderIcon={Edit}>Исправить</Button>
+                <span>можно ещё 35 мин</span>
+              </>,
+            )}
+          />,
+        ),
+      ).toThrow(/текст рядом с кнопками/)
+    } finally {
+      quiet.mockRestore()
+    }
+  })
+
+  it('переписка сама даёт себе поверхность: «наше» не сливается с серым холстом (А1, А6)', () => {
+    const { container } = render(<ChatThread label="п" messages={[{ id: 'o', direction: 'out', time: '14:01', text: 'ок' }]} />)
+    expect(container.querySelector('[data-slot="chat-thread"]')!.className).toMatch(/\bbg-surface\b/)
+  })
+
+  it('счётчика, которого ещё нет, нет вовсе — не «0» (Д2)', () => {
+    const { container } = render(<CountBadge count={null} />)
+    expect(container.querySelector('[data-slot="count-badge"]')).toBeNull()
+    render(<CountBadge count={0} />)
+    expect(screen.getByText('0')).toBeTruthy()
+  })
+
+  it('правленное и удалённое — словом у времени; удалённое зачёркнуто; весть отказа — знак «внимание»', () => {
+    render(
+      <ChatThread
+        label="п"
+        messages={[
+          { id: 'e', direction: 'out', time: '14:03', text: 'исправил', edited: true },
+          { id: 'd', direction: 'out', time: '14:04', text: 'лишнее', deleted: true },
+          { id: 'n', direction: 'in', variant: 'notice', tone: 'внимание', time: '14:05', text: 'не смогли' },
+        ]}
+      />,
+    )
+    expect(screen.getByText('изменено')).toBeTruthy()
+    expect(screen.getByText('удалено')).toBeTruthy()
+    expect(screen.getByText('лишнее').className).toContain('line-through')
+    expect(screen.getByText('исправил').className).not.toContain('line-through')
+    expect(screen.getByText('не смогли').closest('[data-part=notice]')?.querySelector('[data-tone="warning"]')).toBeTruthy()
   })
 
   describe('лента держится внизу', () => {

@@ -1,7 +1,7 @@
 /** Поверхности: одна анатомия (Tile) у плиток, уведомлений, состояния, кода, рамки графика; API Carbon. */
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, fireEvent, within, act } from '@testing-library/react'
-import { ActionableNotification, ChartFrame, ClickableTile, CodeSnippet, ExpandableTile, InlineNotification, StateView, StatTile, Tile, TileAboveTheFoldContent, TileBelowTheFoldContent } from '../index'
+import { ActionableNotification, ChartFrame, ThreeColumn, ClickableTile, CodeSnippet, ExpandableTile, InlineNotification, StateView, StatTile, Tile, TileAboveTheFoldContent, TileBelowTheFoldContent } from '../index'
 
 const quiet = () => vi.spyOn(console, 'error').mockImplementation(() => {})
 afterEach(() => vi.restoreAllMocks())
@@ -15,16 +15,16 @@ const tile = (above: React.ReactNode, below: React.ReactNode = 'детали', p
 )
 
 describe('одна поверхность', () => {
-  it('у всех поверхностей — та же анатомия: слой, рамка, угол; заголовок — роль heading', () => {
+  it('у всех поверхностей — та же анатомия: слой, рамка, угол; заголовок — роль heading (подложку тона у «ошибки» и «внимания» держит Г1 ниже)', () => {
     const { container } = render(
       <>
         <Tile>своё</Tile>
         <ClickableTile href="#x">переход</ClickableTile>
         {tile('Плитка')}
         <StatTile value={1} label="подпись" />
-        <InlineNotification kind="error" title="Беда" />
-        <ActionableNotification kind="error" title="Беда" actionButtonLabel="Повторить" hasFocus={false} />
-        <StateView kind="ошибка" title="Не загрузилось" />
+        <InlineNotification kind="info" title="Сведения" />
+        <ActionableNotification kind="info" title="Сведения" actionButtonLabel="Повторить" hasFocus={false} />
+        <StateView kind="ничего не найдено" title="Ничего нет" />
         <ChartFrame title="График" summary="вывод" />
       </>,
     )
@@ -69,7 +69,9 @@ describe('плитки (Carbon: Tile, ClickableTile, ExpandableTile)', () => {
     expect(error!.className).toContain('border-l-2')
     expect(error!.className).toContain('border-l-danger')
     expect(warning!.className).toContain('border-l-warning')
-    for (const t of [error!, warning!]) for (const c of ANATOMY) expect(t.className).toContain(c)
+    for (const t of [error!, warning!]) for (const c of ['rounded-surface', 'border-line']) expect(t.className).toContain(c)
+    // Подложка тона у «ошибки» и «внимания» — Г1 ниже
+    expect(quietTile!.className).toContain('bg-surface')
   })
 
   it('ClickableTile: с href — ссылка, без него — кнопка; выключенная не нажимается', () => {
@@ -164,7 +166,7 @@ describe('уведомления (Carbon: InlineNotification, ActionableNotifica
     expect(screen.queryByRole('status')).toBeNull()
   })
 
-  it('ActionableNotification: alertdialog, фокус на действии, Tab по кругу, Esc закрывает; inline — тихая кнопка, без него — с рамкой и тенью', () => {
+  it('ActionableNotification: alertdialog, фокус на действии, Tab по кругу, Esc закрывает; inline — вторая кнопка с рамкой (Б2), без него — третья и тень', () => {
     const onAction = vi.fn()
     const onClose = vi.fn()
     const { container, rerender } = render(<ActionableNotification kind="warning" title="Не загрузилось" subtitle="Сервер молчит" actionButtonLabel="Повторить" onActionButtonClick={onAction} onClose={onClose} />)
@@ -183,8 +185,62 @@ describe('уведомления (Carbon: InlineNotification, ActionableNotifica
     expect(onClose).toHaveBeenCalled()
     expect(container.querySelector('[data-slot=actionable-notification]')).toBeNull()
     rerender(<ActionableNotification key="b" inline hasFocus={false} role="status" kind="info" title="Б" actionButtonLabel="Открыть" />)
-    expect(screen.getByRole('button', { name: 'Открыть' }).dataset.kind).toBe('ghost')
+    expect(screen.getByRole('button', { name: 'Открыть' }).dataset.kind).toBe('secondary')
     expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'Открыть' }))
+  })
+})
+
+describe('Г1: ждущее человека бросается в глаза', () => {
+  it('«ошибка» и «внимание» — на подложке своего тона, сведения и успех — на поверхности; у уведомления в потоке и с действием', () => {
+    // Приманка: подложку «внимания» снова сделали белой или серой (как в эскизе до правила) — красное.
+    const bg = (el: HTMLElement) => el.className.split(/\s+/).filter((c) => c.startsWith('bg-'))
+    const cases = [
+      ['warning', 'bg-warning-bg'],
+      ['error', 'bg-danger-bg'],
+      ['info', 'bg-surface'],
+      ['success', 'bg-surface'],
+    ] as const
+    for (const [kind, want] of cases) {
+      const { unmount } = render(
+        <>
+          <InlineNotification kind={kind} title="в потоке" hideCloseButton />
+          <ActionableNotification kind={kind} inline role="status" hasFocus={false} title="с действием" actionButtonLabel="Сделать" hideCloseButton />
+        </>,
+      )
+      const boxes = [...document.querySelectorAll<HTMLElement>(`[data-kind="${kind}"][data-mark]`)]
+      expect(boxes).toHaveLength(2)
+      for (const box of boxes) expect(bg(box)).toEqual([want])
+      unmount()
+    }
+  })
+
+  it('сбой не тише «внимания»: «ошибка» состояния — подложка тона и метка, «пусто» — обычная поверхность; плитка с тоном — тоже', () => {
+    // Приманка: состояние «ошибка» снова на белой плитке с одним красным значком (ревью пачки 3, пары 16, 21, 26, 29) — красное.
+    const bg = (el: Element) => el.className.split(/\s+/).filter((c) => c.startsWith('bg-'))
+    const { container } = render(
+      <>
+        <StateView kind="ошибка" title="Не удалось загрузить" />
+        <StateView kind="ничего не найдено" title="Пусто" />
+        <Tile kind="warning">ждёт</Tile>
+      </>,
+    )
+    const [failed, empty] = container.querySelectorAll('[data-slot=state-view]')
+    expect(bg(failed)).toEqual(['bg-danger-bg'])
+    expect(failed.getAttribute('data-mark')).toBe('danger')
+    expect(bg(empty)).toEqual(['bg-surface'])
+    expect(bg(container.querySelector('[data-slot=tile]')!)).toEqual(['bg-warning-bg'])
+  })
+})
+
+describe('только чтение — не поле', () => {
+  it('плитка «только чтение» утоплена (холст), а не белая в рамке, как поле; тон у неё не ставится', () => {
+    // Приманка: «Итог» под полем снова белый в рамке — его принимают за второе поле (ревью пачки 3, пара 27) — красное.
+    const { container } = render(<Tile readOnly>итог</Tile>)
+    const box = container.querySelector('[data-slot=tile]')!
+    expect(box.getAttribute('data-readonly')).toBe('true')
+    expect(box.className).toContain('bg-canvas')
+    expect(box.className).not.toContain('bg-surface')
+    expect(() => render(<Tile readOnly kind="warning">x</Tile>)).toThrow(/только чтение/)
   })
 })
 
@@ -229,5 +285,24 @@ describe('код и рамка графика', () => {
     rerender(<ChartFrame title="Посещения" summary="вырос" state="error" error={{ title: 'Не загрузился' }} legend={[{ key: 'a', label: 'А' }]} />)
     expect(screen.getByRole('alert').textContent).toContain('Не загрузился')
     expect(screen.queryByRole('list', { name: 'Легенда' })).toBeNull()
+  })
+})
+
+describe('состояние в теле колонки', () => {
+  it('на поверхности колонки — без своей плитки (А2), вне колонки — плиткой', () => {
+    render(
+      <ThreeColumn
+        labels={['Список', 'Открытое']}
+        active={0}
+        onBack={() => {}}
+        first={<StateView kind="всё сделано" title="Пусто в колонке" />}
+        second={<span />}
+      />,
+    )
+    const inColumn = screen.getByText('Пусто в колонке').closest('[data-slot="state-view"]')!
+    expect(inColumn.getAttribute('data-place')).toBe('column')
+    expect(inColumn.closest('[data-slot="tile"]')).toBeNull()
+    render(<StateView kind="всё сделано" title="Пусто отдельно" />)
+    expect(screen.getByText('Пусто отдельно').closest('[data-slot="state-view"]')!.getAttribute('data-place')).toBeNull()
   })
 })

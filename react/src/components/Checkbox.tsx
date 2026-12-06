@@ -7,6 +7,7 @@
 import { forwardRef, useEffect, useRef, type ChangeEvent, type InputHTMLAttributes, type ReactNode } from 'react'
 import { FOCUS } from '../lib/anatomy'
 import { cx } from '../lib/cx'
+import { joinRefs } from '../lib/ref'
 import { Icon } from './Icon'
 import { FieldNote, fieldAria, fieldState, useFieldIds, type FieldMessages } from './TextInput'
 
@@ -38,11 +39,7 @@ export const Checkbox = forwardRef<HTMLInputElement, CheckboxProps>(function Che
       <div className="flex min-h-touch items-center gap-items md:min-h-dense">
         <span className="relative inline-flex size-icon shrink-0 text-fg-inverse">
           <input
-            ref={(el) => {
-              own.current = el
-              if (typeof ref === 'function') ref(el)
-              else if (ref) ref.current = el
-            }}
+            ref={joinRefs(own, ref)}
             type="checkbox"
             id={ids.id}
             disabled={disabled}

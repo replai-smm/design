@@ -68,11 +68,11 @@ describe('шкалы', () => {
     expect(['dense', 'control', 'touch'].map((k) => px(scale.size[k].value))).toEqual([32, 40, 48])
   })
 
-  it('семь ролей текста; углы — контрол 4, поверхность 6; три глубины; движение — 110 мс и 0,6 с', () => {
+  it('семь ролей текста; углы — контрол 4, поверхность 6; три глубины; движение — 110 мс и 240 мс', () => {
     expect(Object.keys(scale.text)).toHaveLength(7)
     expect([scale.radius.control.value, scale.radius.surface.value]).toEqual(['4px', '6px'])
     expect(Object.keys(scale.elevation)).toEqual(['flat', 'raised', 'overlay'])
-    expect([scale.motion.fast.value, scale.motion.move.value]).toEqual(['110ms', '600ms'])
+    expect([scale.motion.fast.value, scale.motion.move.value]).toEqual(['110ms', '240ms'])
   })
 
   it('шрифты — в пакете: Plex Sans 400 и 600, Plex Mono 400; лицензия OFL рядом', () => {

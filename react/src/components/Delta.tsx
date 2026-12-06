@@ -1,9 +1,13 @@
 /**
  * Разница двух чисел: стрелка знака тона («хорошо» — рост к лучшему, «опасно» — к худшему), число — цветом текста,
  * слово — для читалки («больше на 12,5%»). Проценты (сравнение периодов) или рубли (остаток бюджета: факт −
- * план). `tone={false}` — без тона: в широкой таблице тон отвлекает от чисел. Ноль — без стрелки, «без изменений».
+ * план). Другая мера (штуки, часы) — `text`: модуль разницы словами продукта («12», «3 ч 20 мин»). `tone={false}` — без
+ * тона: в широкой таблице тон отвлекает от чисел, а где рост не «хорошо» и не «плохо» — тон соврал бы. Ноль — без стрелки,
+ * «без изменений».
+ * Разница читается в линию с числами рядом: кегль и цвет текста — от места (ячейка таблицы, строка плитки), стрелка —
+ * во весь значок по середине строки. Свой мелкий кегль и сдвиг ниже строки — приманки теста.
  */
-import { cx } from '../lib/cx'
+import { cx, rule } from '../lib/cx'
 import { TONE } from '../lib/vocab'
 import { Icon } from './Icon'
 
@@ -25,23 +29,26 @@ export interface DeltaProps {
   unit?: DeltaUnit
   /** Стрелка тоном (по умолчанию); `false` — без тона. */
   tone?: boolean
+  /** Модуль разницы словами, когда мера — не % и не ₽: «12», «3 ч 20 мин». Тогда `unit` не задают. */
+  text?: string
 }
 
-export function Delta({ value, higherIsBetter = true, unit = '%', tone = true }: DeltaProps) {
+export function Delta({ value, higherIsBetter = true, unit, tone = true, text }: DeltaProps) {
+  rule(!(text !== undefined && unit !== undefined), 'у разницы либо единица (`unit`), либо свои слова (`text`) — не то и другое')
   const zero = unit === '₽' ? Math.round(value) === 0 : value === 0
   const up = value > 0
   const good = up === higherIsBetter
   return (
-    <span data-slot="delta" data-direction={zero ? 'none' : up ? 'up' : 'down'} className="inline-flex items-center gap-tight text-caption whitespace-nowrap text-fg-muted">
+    <span data-slot="delta" data-direction={zero ? 'none' : up ? 'up' : 'down'} className="inline-flex items-center gap-tight align-middle whitespace-nowrap">
       {zero ? (
         <span className="sr-only">без изменений,</span>
       ) : (
         <>
-          <Icon name={up ? 'caret-up' : 'caret-down'} className={cx(tone && (good ? TONE['хорошо'].mark : TONE['опасно'].mark))} />
+          <Icon name={up ? 'arrow-up' : 'arrow-down'} className={cx(tone && (good ? TONE['хорошо'].mark : TONE['опасно'].mark))} />
           <span className="sr-only">{up ? 'больше на' : 'меньше на'}</span>
         </>
       )}
-      {deltaText(value, unit)}
+      {text ?? deltaText(value, unit)}
     </span>
   )
 }

@@ -10,7 +10,7 @@
  * «Готово» — не сюда, а всплывашкой (`useToast`).
  */
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
-import { KIND_MARK, MARK, SURFACE } from '../lib/anatomy'
+import { KIND_MARK, MARK, kindSurface } from '../lib/anatomy'
 import { cx } from '../lib/cx'
 import { Close } from '../lib/icons.gen'
 import { NOTIFICATION_TONE, TONE, type NotificationKind } from '../lib/vocab'
@@ -47,7 +47,7 @@ export function NotificationIcon({ kind, description }: { kind: NotificationKind
 
 /** Каркас уведомления: метка, знак, слова и кнопки — у всех трёх видов один. */
 export function notificationFrame(kind: NotificationKind) {
-  return { 'data-kind': kind, 'data-mark': TONE[NOTIFICATION_TONE[kind]].key, className: cx('flex min-w-0 items-start gap-items p-blocks text-body', SURFACE, MARK, KIND_MARK[kind]) }
+  return { 'data-kind': kind, 'data-mark': TONE[NOTIFICATION_TONE[kind]].key, className: cx('flex min-w-0 items-start gap-items p-blocks text-body', kindSurface(kind), MARK, KIND_MARK[kind]) }
 }
 
 /** Закрыть: открыто ли и обработчик кнопки (как у Carbon: onCloseButtonClick, затем onClose). */
@@ -195,7 +195,8 @@ export function ActionableNotification({
         {children}
         {actionButtonLabel && (
           <div className="pt-tight">
-            <Button ref={action} kind={inline ? 'ghost' : 'tertiary'} size="sm" onClick={onActionButtonClick}>
+            {/* Кнопка вне строки всегда видна границей (Б2): в потоке — вторая с рамкой, у всплывшей — третья */}
+            <Button ref={action} kind={inline ? 'secondary' : 'tertiary'} size="sm" onClick={onActionButtonClick}>
               {actionButtonLabel}
             </Button>
           </div>

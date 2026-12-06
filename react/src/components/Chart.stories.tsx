@@ -1,5 +1,5 @@
 import type { Meta, StoryObj } from '@storybook/react-vite'
-import { Chart } from './Chart'
+import { Chart, Sparkbars } from './Chart'
 import { ordersPerDay, visits } from '../stories/fixtures'
 
 const days = visits.map((_, i) => `${i + 1}.10`)
@@ -34,3 +34,10 @@ export const Заливка: S = { args: { area: true, label: 'Просмотр�
 export const Столбцы: S = { args: { kind: 'bar', label: 'Заказов в день', values: true, series: [{ key: 'p', label: 'заказы', data: ordersPerDay, series: 5 }] } }
 /** Шесть рядов данных. */
 export const ШестьРядов: S = { args: { series: Array.from({ length: 6 }, (_, s) => ({ key: `s${s}`, label: `ряд ${s + 1}`, data: visits.map((v) => v + s * 6), series: s })) } }
+
+/** Малые столбики по дням в ячейке таблицы: день без данных — во всю высоту серым, ноль — чертой у основания. */
+export const Столбики_в_ячейке: S = {
+  render: () => (
+    <Sparkbars label="Ответы по дням" points={visits.slice(0, 30).map((v, i) => ({ label: `${i + 1}.10`, value: i === 4 ? null : i === 9 ? 0 : v }))} />
+  ),
+}

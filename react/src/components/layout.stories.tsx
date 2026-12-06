@@ -2,7 +2,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { Menu } from '../lib/icons.gen'
 import { Button, IconButton } from './Button'
 import { Heading } from './Heading'
-import { Column, Grid, Inline, Page, PageHeader, Section, Stack } from './layout'
+import { Column, Grid, Inline, Page, PageColumn, PageHeader, Section, Stack } from './layout'
 import { Tab, TabList, Tabs } from './Tabs'
 import { Tile } from './Tile'
 
@@ -78,5 +78,19 @@ export const СВкладками: S = {
       />
     ),
     children: <p className="m-0 text-body text-fg-muted">Содержимое выбранной вкладки.</p>,
+  },
+}
+
+/** Колонка окна (672): у левого края области, на одной линии с заголовком и вкладками страницы. */
+export const КолонкаОкна: S = {
+  args: {
+    header: <PageHeader title="Проекты" subtitle="Все проекты команды." column />,
+    children: (
+      <PageColumn>
+        <Tile>
+          <p className="m-0 text-body">Колонка окна стоит на линии заголовка.</p>
+        </Tile>
+      </PageColumn>
+    ),
   },
 }

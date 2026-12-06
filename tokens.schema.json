@@ -537,11 +537,13 @@
             "rail",
             "hint",
             "narrow",
+            "list",
             "popup",
             "form",
             "panel",
             "wide",
-            "window"
+            "window",
+            "page"
           ],
           "properties": {
             "number": {
@@ -554,6 +556,9 @@
               "$ref": "#/$defs/space"
             },
             "narrow": {
+              "$ref": "#/$defs/space"
+            },
+            "list": {
               "$ref": "#/$defs/space"
             },
             "popup": {
@@ -569,6 +574,9 @@
               "$ref": "#/$defs/space"
             },
             "window": {
+              "$ref": "#/$defs/space"
+            },
+            "page": {
               "$ref": "#/$defs/space"
             }
           }
@@ -699,7 +707,7 @@
               ],
               "properties": {
                 "value": {
-                  "const": "600ms"
+                  "const": "240ms"
                 },
                 "role": {
                   "$ref": "#/$defs/word"

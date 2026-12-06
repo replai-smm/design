@@ -173,7 +173,7 @@ export function ComboBox<Item>({
     <FieldShell slot="combo-box" ids={ids} label={titleText} disabled={disabled} readOnly={readOnly} className={className} {...messages}>
       <Popover.Root open={hasList} onOpenChange={(v) => (v ? setOpen(true) : close())}>
         <Popover.Anchor asChild>
-          <div ref={anchor} className={cx(fieldBox({ invalid: state.invalid, disabled, readOnly, within: true, size }), 'flex items-stretch overflow-hidden')}>
+          <div ref={anchor} className={cx(fieldBox({ invalid: state.invalid, warn: state.warn, disabled, readOnly, within: true, size }), 'flex items-stretch overflow-hidden')}>
             <input
               ref={input}
               id={ids.id}

@@ -1,7 +1,7 @@
 /**
  * Ссылка (Carbon: Link) — переход по адресу, а не действие: «Забыли пароль?», раздел навигации, документ. Синий — только
- * ссылка и фокус. Отдельная ссылка подчёркнута под указателем; `inline` — внутри текста, подчёркнута всегда и берёт размер
- * текста вокруг. `size`: sm 12 · md 14 (по умолчанию) · lg 16. Выключенная — без адреса, цветом выключенного.
+ * ссылка и фокус. Подчёркнута всегда — и в тексте, и отдельно стоящая (слово Саши 05.12; у Carbon отдельная — без черты):
+ * тихая кнопка тоже без рамки, и переход от действия отличает только черта. `inline` — внутри текста, берёт размер текста вокруг. `size`: sm 12 · md 14 (по умолчанию) · lg 16. Выключенная — без адреса, цветом выключенного.
  * Значок после слова — `renderIcon` (компонент из входа пакета `/icons`). Действие на месте — `Button`.
  */
 import { forwardRef, type AnchorHTMLAttributes, type ElementType } from 'react'
@@ -31,7 +31,8 @@ export const Link = forwardRef<HTMLAnchorElement, LinkProps>(function Link({ hre
       aria-disabled={disabled || undefined}
       className={cx(
         'rounded-control',
-        inline ? 'underline' : cx('inline-flex items-center gap-tight no-underline hover:underline', SIZE[size]),
+        'underline underline-offset-2',
+        !inline && cx('inline-flex items-center gap-tight', SIZE[size]),
         disabled ? 'cursor-not-allowed text-fg-disabled' : 'cursor-pointer text-accent',
         FOCUS,
         className,
