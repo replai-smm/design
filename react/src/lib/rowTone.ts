@@ -19,8 +19,12 @@ export function indicatorRowTone(kind: IconIndicatorKind): RowTone | undefined {
   return mark === 'text-danger' ? 'danger' : mark === 'text-warning' ? 'warning' : undefined
 }
 
-/** Знак беды или внимания в содержимом строки (не в её действии и не в разнице чисел) требует подложки того же тона. */
-export function useRowToneMatchesMarks(row: RefObject<HTMLElement | null>, tone: RowTone | undefined) {
+/**
+ * Знак беды или внимания в содержимом строки (не в её действии и не в разнице чисел) требует подложки того же тона.
+ * `nobodyWaits` — строка там, где ждать некого (работа остановлена намеренно): у неё нет ни подложки, ни такого знака.
+ */
+export function useRowToneMatchesMarks(row: RefObject<HTMLElement | null>, tone: RowTone | undefined, nobodyWaits = false) {
+  rule(!nobodyWaits || tone === undefined, 'ждать здесь некого (список `nobodyWaits`) — строка без подложки тона (слово Саши 06.12 (г))')
   useLayoutEffect(() => {
     const el = row.current
     if (!el) return
@@ -28,6 +32,7 @@ export function useRowToneMatchesMarks(row: RefObject<HTMLElement | null>, tone:
     // «ждёт человека», она о числах.
     const marks = [...el.querySelectorAll<SVGElement>('svg.text-danger, svg.text-warning')].filter((m) => !m.closest('[data-part="row-action"], [data-slot="delta"]'))
     if (marks.length === 0) return
+    rule(!nobodyWaits, 'ждать здесь некого (список `nobodyWaits`) — в строке нет знака беды или внимания: звать человека не к чему (слово Саши 06.12 (г))')
     const danger = marks.some((m) => m.classList.contains('text-danger'))
     rule(tone !== undefined, 'строка со знаком беды или внимания ждёт человека — нужна подложка тона (`tone`, Г1)')
     rule(!danger || tone === 'danger', 'в строке знак беды — подложка тона «danger», а не «warning» (Г1)')

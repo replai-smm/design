@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { allWorking, many, projects, type ProjectRow } from '../stories/fixtures'
 import { Add, Undo } from '../lib/icons.gen'
 import { Button } from './Button'
+import { IconIndicator } from './IconIndicator'
 import { ContainedList, ContainedListGroup, ContainedListItem, ContainedListItemEdit } from './ContainedList'
 import { OverflowMenu, OverflowMenuItem } from './OverflowMenu'
 import { SkeletonText } from './SkeletonText'
@@ -146,6 +147,16 @@ function EditInPlace() {
 export const ПравкаНаМесте: S = { render: () => <EditInPlace /> }
 
 /** Подробности строки: нажатие раскрывает под строкой числа и дела, которым тесно в справке «i»; шеврон в начале. */
+/** Ждать некого (`nobodyWaits`): работа остановлена намеренно — строки без подложки и без знака беды, только спокойное состояние. */
+export const ЖдатьНекого: S = {
+  render: () => (
+    <ContainedList label="Проекты в архиве" nobodyWaits className="max-w-wide">
+      <ContainedListItem title="Кофейня" meta={<IconIndicator kind="not-started" label="Остановлено" />} />
+      <ContainedListItem title="Студия" meta={<IconIndicator kind="not-started" label="Остановлено" />} />
+    </ContainedList>
+  ),
+}
+
 export const Подробности: S = {
   render: () => (
     <ContainedList label="Части" className="max-w-wide">

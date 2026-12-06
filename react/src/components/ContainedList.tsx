@@ -40,7 +40,7 @@ import { SkeletonText } from './SkeletonText'
 const HEIGHT: Record<Size, string> = { sm: 'min-h-dense', md: 'min-h-control', lg: 'min-h-touch' }
 const rowHeight = (size?: Size) => (size ? HEIGHT[size] : 'min-h-touch md:min-h-control')
 /** Высота строк и вид разделителей — от списка к строкам. */
-const ListContext = createContext<{ size?: Size; inset: boolean }>({ inset: false })
+const ListContext = createContext<{ size?: Size; inset: boolean; nobodyWaits: boolean }>({ inset: false, nobodyWaits: false })
 /** Свёрнутая группа в конце списка: сколько свёрнутых групп под ней — от этого её место у низа колонки. */
 const GroupStackContext = createContext<number | null>(null)
 
@@ -76,6 +76,11 @@ export interface ContainedListProps extends Omit<HTMLAttributes<HTMLDivElement>,
    * «Показать ещё» (Б2: текст без рамки за кнопку не читается). Без `onMore` — только число: больше показать нельзя.
    */
   more?: { shown: number; total: number; onMore?: () => void }
+  /**
+   * Ждать здесь некого — работа остановлена намеренно (в архиве, выключено). Строки такого списка без подложки тона
+   * и без знака беды или внимания: беда там, где делать нечего, зовёт человека зря (слово Саши 06.12 (г), Г1).
+   */
+  nobodyWaits?: boolean
   children?: ReactNode
   className?: string
 }
@@ -87,7 +92,7 @@ function listBox(kind: ContainedListKind) {
 }
 
 /** Список строк (Carbon: ContainedList). */
-export function ContainedList({ label, action, kind = 'on-page', isInset = false, size, more, children, className, 'aria-label': name, ...rest }: ContainedListProps) {
+export function ContainedList({ label, action, kind = 'on-page', isInset = false, size, more, nobodyWaits = false, children, className, 'aria-label': name, ...rest }: ContainedListProps) {
   const id = useId()
   // Два числа об одной выборке не спорят (Д2): показанных не больше, чем всего.
   rule(!more || more.shown <= more.total, `«Показаны ${more?.shown} из ${more?.total}»: показанных больше, чем всего — числа из разных выборок`)
@@ -108,7 +113,7 @@ export function ContainedList({ label, action, kind = 'on-page', isInset = false
           aria-label={label ? undefined : name}
           className={listBox(kind)}
         >
-          <ListContext.Provider value={{ size, inset: isInset }}>{stackTrailingGroups(children)}</ListContext.Provider>
+          <ListContext.Provider value={{ size, inset: isInset, nobodyWaits }}>{stackTrailingGroups(children)}</ListContext.Provider>
         </ul>
       )}
       {more && more.shown < more.total && (
@@ -159,12 +164,12 @@ export function ContainedListItem({ action, title, meta, children, disabled = fa
   rule(!navigates || Boolean(onClick), 'строка-переход (navigates) — с onClick: без него она никуда не ведёт')
   const expandable = details !== undefined && details !== null
   rule(!expandable || !onClick, 'строка с подробностями (details) сама раскрывается — onClick у неё не бывает: у строки одно нажатие')
-  const { size, inset } = useContext(ListContext)
+  const { size, inset, nobodyWaits } = useContext(ListContext)
   const [expanded, setExpanded] = useState(defaultExpanded)
   const detailsId = useId()
   const placed = title !== undefined || meta !== undefined
   const row = useRef<HTMLLIElement | null>(null)
-  useRowToneMatchesMarks(row, tone)
+  useRowToneMatchesMarks(row, tone, nobodyWaits)
   const content = (
     <>
       {expandable && <Icon name={expanded ? 'chevron-down' : 'chevron-right'} className="shrink-0 text-fg-muted" />}

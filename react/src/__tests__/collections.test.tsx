@@ -392,6 +392,39 @@ describe('ContainedList', () => {
     ).toThrow(/подложка тона/)
   })
 
+  it('список, где ждать некого (nobodyWaits): строки спокойные; приманки — подложка тона и знак внимания в такой строке', () => {
+    render(
+      <ContainedList label="Проекты в архиве" nobodyWaits>
+        <ContainedListItem title="Студия">
+          <IconIndicator kind="not-started" label="Остановлено" />
+        </ContainedListItem>
+      </ContainedList>,
+    )
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(
+      () =>
+        render(
+          <ContainedList label="Проекты в архиве" nobodyWaits>
+            <ContainedListItem title="Студия" tone="warning">
+              приём стоит
+            </ContainedListItem>
+          </ContainedList>,
+        ),
+      'наживка: подложка у строки, где ждать некого',
+    ).toThrow(/без подложки тона/)
+    expect(
+      () =>
+        render(
+          <ContainedList label="Проекты в архиве" nobodyWaits>
+            <ContainedListItem title="Студия">
+              <IconIndicator kind="caution-major" label="Тишина" />
+            </ContainedListItem>
+          </ContainedList>,
+        ),
+      'наживка: знак внимания у строки, где ждать некого',
+    ).toThrow(/нет знака беды или внимания/)
+  })
+
   it('строка с подробностями раскрывается нажатием: шеврон, aria-expanded, подробности под строкой; приманка — подробности и onClick вместе', () => {
     render(
       <ContainedList label="Части">
