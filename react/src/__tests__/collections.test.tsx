@@ -4,7 +4,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { ReactNode } from 'react'
-import { Button, ContainedList, Icon, ContainedListGroup, ContainedListItem, ContainedListItemEdit, ContainedListSkeleton, DataTable, DataTableSkeleton, Pagination, Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow, type DataTableHeader, type DataTableInputRow, type DataTableProps } from '../index'
+import { Button, ContainedList, Icon, IconIndicator, ContainedListGroup, ContainedListItem, ContainedListItemEdit, ContainedListSkeleton, DataTable, DataTableSkeleton, Pagination, Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow, type DataTableHeader, type DataTableInputRow, type DataTableProps } from '../index'
 import { Add } from '../lib/icons.gen'
 import { accounts, projects } from '../stories/fixtures'
 
@@ -305,6 +305,17 @@ describe('ContainedList', () => {
         </ContainedList>,
       ),
     ).toThrow(/«danger»/)
+    expect(
+      () =>
+        render(
+          <ContainedList label="Группы">
+            <ContainedListItem title="Пекарня">
+              <IconIndicator kind="caution-minor" label="Тишина" />
+            </ContainedListItem>
+          </ContainedList>,
+        ),
+      'наживка: знак индикатора состояния без подложки строки',
+    ).toThrow(/подложка тона/)
   })
 
   it('тесно на линии заголовка — первым сжимается сведение, имя последним', () => {

@@ -150,9 +150,11 @@ function useToneMatchesMarks(row: { current: HTMLLIElement | null }, tone: RowTo
   useLayoutEffect(() => {
     const el = row.current
     if (!el) return
-    const marks = [...el.querySelectorAll<HTMLElement>('[data-icon][data-tone="danger"], [data-icon][data-tone="warning"]')].filter((m) => !m.closest('[data-part="row-action"]'))
+    // Знак тона — значок цвета беды или внимания: и `Icon tone`, и знак индикатора (`IconIndicator`). Стрелка разницы — не
+    // «ждёт человека», она о числах.
+    const marks = [...el.querySelectorAll<SVGElement>('svg.text-danger, svg.text-warning')].filter((m) => !m.closest('[data-part="row-action"], [data-slot="delta"]'))
     if (marks.length === 0) return
-    const danger = marks.some((m) => m.dataset.tone === 'danger')
+    const danger = marks.some((m) => m.classList.contains('text-danger'))
     rule(tone !== undefined, 'строка со знаком беды или внимания ждёт человека — нужна подложка тона (`tone`, Г1)')
     rule(!danger || tone === 'danger', 'в строке знак беды — подложка тона «danger», а не «warning» (Г1)')
   })
