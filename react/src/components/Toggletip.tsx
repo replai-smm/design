@@ -98,7 +98,8 @@ export function ToggletipContent({ children, className }: ToggletipContentProps)
         sideOffset={4}
         collisionPadding={8}
         // Справка не выходит за экран: выше места, что осталось до края, она не растёт — длинная прокручивается внутри.
-        className={cx('ds-pop z-50 max-h-(--radix-popover-content-available-height) max-w-hint overflow-y-auto rounded-surface border border-line bg-surface p-compact text-body text-fg shadow-raised', className)}
+        // Она же опора вложенного: absolute-содержимое встаёт от справки, а не от чужого предка.
+        className={cx('ds-pop relative z-50 max-h-(--radix-popover-content-available-height) max-w-hint overflow-y-auto rounded-surface border border-line bg-surface p-compact text-body text-fg shadow-raised', className)}
       >
         {children}
       </Popover.Content>

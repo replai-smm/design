@@ -160,7 +160,7 @@ describe('DataTable: строка, которая ждёт человека', ()
     render(
       table(
         <TableRow tone="danger">
-          <TableCell>ВКонтакте</TableCell>
+          <TableCell>Склад</TableCell>
           <TableCell>
             <Icon tone="опасно" /> отвечает с ошибками
           </TableCell>

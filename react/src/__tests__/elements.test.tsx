@@ -772,11 +772,11 @@ describe('раскладка, заголовки, подсказка, справ
   it('Toggletip: справка не выходит за экран — не выше оставшегося места, длинная прокручивается внутри', () => {
     render(
       <Toggletip defaultOpen>
-        <ToggletipButton label="Подробнее: ВКонтакте" />
+        <ToggletipButton label="Подробнее: срок хранения" />
         <ToggletipContent>Длинная справка</ToggletipContent>
       </Toggletip>,
     )
-    const cls = screen.getByRole('dialog', { name: 'Подробнее: ВКонтакте' }).className
+    const cls = screen.getByRole('dialog', { name: 'Подробнее: срок хранения' }).className
     expect(cls, 'наживка: справка растёт за низ экрана, конец не долистать').toContain('max-h-(--radix-popover-content-available-height)')
     expect(cls).toContain('overflow-y-auto')
   })

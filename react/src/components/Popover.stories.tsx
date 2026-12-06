@@ -12,10 +12,10 @@ const meta = {
     style: { minHeight: 240 },
     children: (
       <>
-        <Button kind="secondary">Все клиенты</Button>
+        <Button kind="secondary">Все записи</Button>
         <PopoverContent aria-label="Рамка">
           <div className="flex flex-col p-compact">
-            <Checkbox id="p-all" labelText="Все клиенты" />
+            <Checkbox id="p-all" labelText="Все записи" />
             <Checkbox id="p-a" labelText="Батон" />
             <Checkbox id="p-b" labelText="Кофейня «Пар»" />
           </div>
