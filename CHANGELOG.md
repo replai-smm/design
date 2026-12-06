@@ -12,11 +12,15 @@
   `nobodyWaits` — строка без подложки и знака беды; действие строки — одно на виду, остальное в «Ещё» (Б4).
 - Таблица: `TableRow tone` и `indicatorRowTone` — строка, которая ждёт человека, на подложке тона; `Sparkbars`.
 - Слои: `Popover`/`PopoverContent` — панель под кнопкой, поверхность даёт ДС (А3); клавиши — `Button shortcut`,
-  `useShortcut`, `ShortcutProvider`, `ShortcutListButton`.
+  `useShortcut`, `ShortcutProvider`, `ShortcutListButton`. Клавиша действует только в своём слое: окно и
+  `SideNavPanel` гасят клавиши страницы под собой, Escape берёт верхний слой. `SideNavPanel` — как окно по фокусу:
+  фокус внутрь, Tab по кругу, после закрытия — на пункт.
 - Составные: `SelectGroup`, `ThreeColumn headers`/`views`, `HeaderNavigation`, `HeaderMenuItem`, `SideNavPanel`,
   `SideNavLink status`, `IconIndicator strong`, `Search clearable={false}`, `Delta text`, `AILabel`; знак `archive`.
 - Правила в разработке (`rule()`) и в `lint/principles.mjs` с приманками: своя поверхность, своя черта, знаки-символы
   в продукте, `FilterBar` в теле колонки, главная не первой.
+- `ThreeColumn` на телефоне: шторка колонки несёт её шапку и виды. `Page` — резиновая до предела страницы (1584,
+  В1), сторож ширин это знает. Ссылка компонента и ссылка снаружи склеены `joinRefs` — очистка React 19 не теряется.
 - Роли `canvas`, `surface`, `selected` — те же имена; `selected` чуть сильнее наведения.
 - `skill/ux-review.md` — чеклист UX-ревьюера.
 
