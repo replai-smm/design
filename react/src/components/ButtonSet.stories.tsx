@@ -11,17 +11,17 @@ const meta = {
 export default meta
 type S = StoryObj<typeof meta>
 
-/** Главная — одна и последней, правее второстепенной; опасное — без главной рядом; столбцом — `stacked`. */
+/** Главная — одна и первой слева (В5, слово Саши 06.12); опасное — без главной рядом и тоже первым; столбцом — `stacked`. */
 export const Обычное: S = {
   render: () => (
     <Stack gap={6}>
       <ButtonSet aria-label="Действия формы">
-        <Button kind="secondary">Отмена</Button>
         <Button>Сохранить</Button>
+        <Button kind="secondary">Отмена</Button>
       </ButtonSet>
       <ButtonSet aria-label="Опасное — без главной рядом">
-        <Button kind="secondary">Отмена</Button>
         <Button kind="danger">Удалить группу</Button>
+        <Button kind="secondary">Отмена</Button>
       </ButtonSet>
       <ButtonSet stacked aria-label="Столбцом" className="max-w-popup">
         <Button kind="ghost">Назад</Button>

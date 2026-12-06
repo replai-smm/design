@@ -65,10 +65,10 @@ function Settings({ error }: { error?: string }) {
       {(changes > 0 || error) && (
         <BottomBar>
           <ButtonSet aria-label="Сохранение">
-            <Button kind="ghost">Отменить</Button>
             <Button type="submit" form="notify">
               {error ? 'Повторить' : 'Сохранить'}
             </Button>
+            <Button kind="ghost">Отменить</Button>
           </ButtonSet>
           {error ? (
             <p role="alert" className="m-0 flex min-w-0 items-start gap-items text-body text-danger-fg">

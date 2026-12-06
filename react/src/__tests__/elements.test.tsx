@@ -4,7 +4,7 @@
  * строке, подсказка, справка, раскрытие, скелет, разница, график, значок.
  */
 import { describe, it, expect, vi, afterEach } from 'vitest'
-import { render, screen, fireEvent, act, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, act, waitFor, cleanup } from '@testing-library/react'
 import {
   Accordion,
   AccordionItem,
@@ -38,6 +38,7 @@ import {
   PageHeader,
   ProgressIndicator,
   ProgressStep,
+  ReplyBox,
   Section,
   SkeletonPlaceholder,
   SkeletonText,
@@ -95,8 +96,8 @@ describe('кнопки: одна главная (П5), опасное не ря�
         () =>
           render(
             <ButtonSet>
-              <Button kind={kind}>Удалить</Button>
               <Button>Сохранить</Button>
+              <Button kind={kind}>Удалить</Button>
             </ButtonSet>,
           ),
         kind,
@@ -104,11 +105,55 @@ describe('кнопки: одна главная (П5), опасное не ря�
     expect(() =>
       render(
         <ButtonSet>
+          <Button kind="danger">Удалить</Button>
+          <Button kind="secondary">Отмена</Button>
+        </ButtonSet>,
+      ),
+    ).not.toThrow()
+  })
+
+  it('В5 (слово Саши 06.12): главная набора — первой слева, в окне тоже; исключение одно — «Отправить» в поле ответа', () => {
+    quiet()
+    expect(
+      () =>
+        render(
+          <ButtonSet>
+            <Button kind="secondary">Отмена</Button>
+            <Button>Сохранить</Button>
+          </ButtonSet>,
+        ),
+      'наживка: главная правее второстепенной, как у Carbon',
+    ).toThrow(/первой слева/)
+    expect(() =>
+      render(
+        <ButtonSet>
           <Button kind="secondary">Отмена</Button>
           <Button kind="danger">Удалить</Button>
         </ButtonSet>,
       ),
+    ).toThrow(/первой слева/)
+    expect(
+      () =>
+        render(
+          <ButtonSet>
+            <Button kind="secondary">Вернуть</Button>
+            <Button kind="danger--tertiary">Удалить навсегда</Button>
+          </ButtonSet>,
+        ),
+      'тихая красная — не главная, порядок её не держит',
     ).not.toThrow()
+    cleanup()
+    render(
+      <Modal open modalHeading="Убрать из команды?" primaryButtonText="Убрать" secondaryButtonText="Отмена" danger onRequestClose={() => {}}>
+        Доступ пропадёт сразу.
+      </Modal>,
+    )
+    const footer = [...document.querySelectorAll<HTMLElement>('[data-part="footer"] [data-slot="button"]')].map((b) => b.textContent)
+    expect(footer, 'наживка: в окне главная справа').toEqual(['Убрать', 'Отмена'])
+    cleanup()
+    render(<ReplyBox labelText="Ответ" value="спасибо" onChange={() => {}} onSend={() => {}} tools={<Button kind="ghost">Шаблон</Button>} />)
+    const reply = [...document.querySelectorAll<HTMLElement>('[data-slot="button"]')].map((b) => b.textContent)
+    expect(reply.at(-1), 'исключение: «Отправить» — в конце строки письма').toBe('Отправить')
   })
 
   it('приманка: две главные в одном наборе и набор в наборе — ошибка', () => {

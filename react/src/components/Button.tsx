@@ -260,18 +260,45 @@ export interface ButtonSetProps extends HTMLAttributes<HTMLDivElement> {
 }
 
 /**
- * Набор кнопок (Carbon: ButtonSet): дети — кнопки по порядку, главная — последней (правее второстепенной). Главная одна,
- * опасной рядом с главной нет — проверка в разработке. В строке списка набора нет.
+ * Набор кнопок (Carbon: ButtonSet): дети — кнопки по порядку, главная (или залитая опасная) — первой слева, как в формах и в
+ * окне (В5, слово Саши 06.12; у Carbon — последней). Главная одна, опасной рядом с главной нет — проверка в разработке.
+ * В строке списка набора нет. Единственное исключение В5 — «Отправить» в поле ответа (`ReplyBox`): строка письма,
+ * «Отправить» в её конце; исключение держит устройство — набор поля ответа свой (`SendButtonSet`), экрану он не дан.
  */
-export function ButtonSet({ stacked = false, className, children, ...rest }: ButtonSetProps) {
+export function ButtonSet(props: ButtonSetProps) {
+  return <OrderedSet {...props} primaryAt="first" />
+}
+
+/** Набор поля ответа: «Отправить» — последней, в конце строки письма. Только для `ReplyBox` — из пакета не выходит. */
+export function SendButtonSet(props: ButtonSetProps) {
+  return <OrderedSet {...props} primaryAt="last" />
+}
+
+/** Главная набора — залитая: `primary` или опасная вместо неё (`danger`); тихие красные — не главные. */
+const MAIN_KINDS: readonly ButtonKind[] = ['primary', 'danger']
+
+function OrderedSet({ stacked = false, primaryAt, className, children, ...rest }: ButtonSetProps & { primaryAt: 'first' | 'last' }) {
   const inRow = useContext(RowContext)
   const nested = useContext(SetContext)
   rule(!inRow, 'в строке списка нет набора кнопок (Б4): одно действие на виду, остальные — в меню «Ещё»')
   rule(!nested, 'набор кнопок внутри другого набора: у набора одна главная')
   const state = useRef<SetState>({ primaries: new Set(), dangers: new Set() })
+  const box = useRef<HTMLDivElement>(null)
+  useLayoutEffect(() => {
+    const buttons = [...(box.current?.querySelectorAll<HTMLElement>('[data-slot="button"]') ?? [])]
+    const main = buttons.findIndex((b) => MAIN_KINDS.includes(b.dataset.kind as ButtonKind))
+    if (main < 0) return
+    rule(
+      main === (primaryAt === 'first' ? 0 : buttons.length - 1),
+      primaryAt === 'first'
+        ? 'главная кнопка набора — первой слева (В5, слово Саши 06.12): глаз идёт слева направо и первой встречает главное дело'
+        : '«Отправить» поля ответа — последней, в конце строки письма',
+    )
+  })
   return (
     <SetContext.Provider value={state.current}>
       <div
+        ref={box}
         role="group"
         data-slot="button-set"
         data-stacked={stacked || undefined}
