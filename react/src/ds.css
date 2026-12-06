@@ -148,6 +148,28 @@
   }
 }
 
+/* три колонки на ноутбуке — «по месту»: ширина боковой колонки считается от её области (контейнер), а не от окна.
+   Предел — мера ДС (data-max); дальше — доля области, чтобы средней колонке всегда оставалось не меньше трети:
+   при трёх колонках первая ≤ 28 %, третья ≤ 36 %; при двух первая ≤ 40 %. Без этого левая панель кабинета (16rem)
+   съедала середину: на 1280 колонке «Пост» оставалось 126 px, и её действия уходили под третью колонку. */
+@media (min-width: 64rem) {
+  [data-slot='three-column'] > [data-part='columns'] {
+    container-type: inline-size;
+  }
+  .ds-col[data-max] {
+    flex-shrink: 0;
+    width: min(var(--ds-col-max), var(--ds-col-share));
+  }
+  .ds-col[data-max='rail'] { --ds-col-max: var(--ds-measure-rail); }
+  .ds-col[data-max='narrow'] { --ds-col-max: var(--ds-measure-narrow); }
+  .ds-col[data-max='list'] { --ds-col-max: var(--ds-measure-list); }
+  .ds-col[data-max='panel'] { --ds-col-max: var(--ds-measure-panel); }
+  .ds-col[data-max='wide'] { --ds-col-max: var(--ds-measure-wide); }
+  [data-slot='three-column'][data-columns='3'] .ds-col[data-column='0'] { --ds-col-share: 28cqw; }
+  [data-slot='three-column'][data-columns='3'] .ds-col[data-column='2'] { --ds-col-share: 36cqw; }
+  [data-slot='three-column'][data-columns='2'] .ds-col[data-column='0'] { --ds-col-share: 40cqw; }
+}
+
 /* всплывашка выезжает снизу и уходит вбок по свайпу */
 .ds-toast[data-state='open'] {
   animation: ds-in-up var(--ds-motion-move) var(--ds-ease);

@@ -203,3 +203,23 @@ describe('Е1, Е2: клавиши', () => {
     expect(inside).toHaveBeenCalledTimes(1)
   })
 })
+
+describe('три колонки — по месту, а не по окну', () => {
+  // Слово Саши 05.12 (desktop — цель), решение Штаба 07.12: ширина боковых колонок — от ширины их области. Приманки:
+  // боковая колонка с шириной от окна (`lg:w-panel`) и доли боковых, съедающие середину.
+  it('боковая колонка несёт предел меры (data-max), а не ширину от окна', () => {
+    const { container } = render(<ThreeColumn labels={['Посты', 'Пост', 'Комментарий']} active={1} onBack={() => {}} firstWidth="md" thirdWidth="lg" first="а" second="б" third="в" />)
+    const cols = [...container.querySelectorAll<HTMLElement>('section.ds-col')]
+    expect(cols.map((c) => c.dataset.max)).toEqual(['narrow', undefined, 'panel'])
+    for (const c of cols) expect(c.className, 'наживка: ширина колонки от окна').not.toMatch(/lg:w-(rail|narrow|list|panel|wide)\b/)
+    expect(container.querySelector('[data-part="columns"]')).not.toBeNull()
+  })
+
+  it('область колонок — контейнер; середине всегда остаётся не меньше трети', () => {
+    const css = readFileSync(resolve(__dirname, '../ds.css'), 'utf8')
+    expect(css).toMatch(/\[data-part='columns'\]\s*\{\s*container-type: inline-size;/)
+    const share = (n: string, i: string) => Number(css.match(new RegExp(`data-columns='${n}'\\] \\.ds-col\\[data-column='${i}'\\] \\{ --ds-col-share: (\\d+)cqw`))?.[1])
+    expect(share('3', '0') + share('3', '2'), 'наживка: три колонки — середине меньше трети').toBeLessThanOrEqual(67)
+    expect(share('2', '0'), 'наживка: две колонки — список шире половины').toBeLessThanOrEqual(50)
+  })
+})

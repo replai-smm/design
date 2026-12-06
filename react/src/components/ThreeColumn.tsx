@@ -63,8 +63,9 @@ function ColumnView({ children }: { children: ReactNode }) {
   )
 }
 
-const FIRST = { sm: 'lg:w-rail', md: 'lg:w-narrow', lg: 'lg:w-list' } as const
-const THIRD = { lg: 'lg:w-panel', xl: 'lg:w-wide' } as const
+// Предел ширины боковых колонок — мера ДС; сама ширина — доля области колонок (ds.css «по месту»), а не окна.
+const FIRST = { sm: 'rail', md: 'narrow', lg: 'list' } as const
+const THIRD = { lg: 'panel', xl: 'wide' } as const
 const PHONE = '(max-width: 63.99rem)'
 
 function usePhone(): boolean {
@@ -113,7 +114,7 @@ export function ThreeColumn({ first, second, third, labels, active, onBack, firs
 
   return (
     <div data-slot="three-column" data-columns={cols.length} data-active={active} data-phone={phoneMode} className={cx('flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-canvas', className)}>
-      <div className="flex min-h-0 min-w-0 flex-1">
+      <div data-part="columns" className="flex min-h-0 min-w-0 flex-1">
         {cols.map((content, i) => {
           if (sheets && i !== 1) {
             const Sheet = i === 0 ? LeftSheet : Modal
@@ -135,14 +136,13 @@ export function ThreeColumn({ first, second, third, labels, active, onBack, firs
               data-column={i}
               data-active={on}
               data-dir={on ? dir : undefined}
+              data-max={i === 0 ? FIRST[firstWidth] : i === 2 ? THIRD[thirdWidth] : undefined}
               className={cx(
                 'ds-col min-h-0 min-w-0 flex-col bg-surface',
                 FOCUS,
                 on ? 'flex w-full' : 'hidden',
                 'lg:flex',
-                i === 0 && cx('lg:shrink-0', FIRST[firstWidth]),
                 i === 1 && cx('lg:w-auto lg:flex-1 lg:border-line', two ? 'lg:border-l' : 'lg:border-x'),
-                i === 2 && cx('lg:shrink-0', THIRD[thirdWidth]),
               )}
             >
               {i > 0 && phoneMode === 'stack' && (
