@@ -17,6 +17,7 @@ import { ArrowDown } from '../lib/icons.gen'
 import type { ReactNode } from 'react'
 import { SideNav, SideNavItems, SideNavLink } from '../components/UIShell'
 import { ShortcutProvider } from '../components/Shortcuts'
+import { Modal } from '../components/Modal'
 import { useShortcut } from '../lib/shortcuts'
 import { Link } from '../components/Link'
 
@@ -169,5 +170,36 @@ describe('Е1, Е2: клавиши', () => {
     const list = screen.getByRole('dialog')
     expect(list.textContent).toContain('Закрыть без ответа')
     expect(list.textContent).toContain('Следующая строка')
+  })
+  it('клавиша действует только в своём слое: при открытом окне кнопка и клавиша экрана за ним молчат, кнопка окна — работает', () => {
+    const behind = vi.fn()
+    const next = vi.fn()
+    const inside = vi.fn()
+    function Next() {
+      useShortcut(['J'], 'Следующая строка', next)
+      return null
+    }
+    const { rerender } = render(
+      <ShortcutProvider>
+        <Button shortcut={['E']} onClick={behind}>Закрыть без ответа</Button>
+        <Next />
+      </ShortcutProvider>,
+    )
+    // Приманка: клавиша не знает слоя — «E» за окном подтверждения закрывает задачу.
+    rerender(
+      <ShortcutProvider>
+        <Button shortcut={['E']} onClick={behind}>Закрыть без ответа</Button>
+        <Next />
+        <Modal open modalHeading="Убрать из команды?" onRequestClose={() => {}} passiveModal>
+          <Button shortcut={['Ctrl', 'Enter']} onClick={inside}>Убрать</Button>
+        </Modal>
+      </ShortcutProvider>,
+    )
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'e', code: 'KeyE' })
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'j', code: 'KeyJ' })
+    fireEvent.keyDown(screen.getByRole('dialog'), { key: 'Enter', code: 'Enter', ctrlKey: true })
+    expect(behind).not.toHaveBeenCalled()
+    expect(next).not.toHaveBeenCalled()
+    expect(inside).toHaveBeenCalledTimes(1)
   })
 })

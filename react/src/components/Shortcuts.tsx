@@ -8,7 +8,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { cx } from '../lib/cx'
 import { Keyboard } from '../lib/icons.gen'
-import { ShortcutContext, matches, type Shortcut, type ShortcutRegistry } from '../lib/shortcuts'
+import { ShortcutContext, activeLayer, layerOf, matches, type Shortcut, type ShortcutRegistry } from '../lib/shortcuts'
 import { Button } from './Button'
 import { Kbd } from '../lib/kbd'
 import { Modal } from './Modal'
@@ -56,7 +56,8 @@ export function ShortcutProvider({ children }: ShortcutProviderProps) {
         setOpen(true)
         return
       }
-      const hit = [...live.current].reverse().find((s) => matches(s.keys, e))
+      const layer = activeLayer(e.target)
+      const hit = [...live.current].reverse().find((s) => matches(s.keys, e) && layerOf(s.at?.()) === layer)
       if (!hit) return
       e.preventDefault()
       hit.run()

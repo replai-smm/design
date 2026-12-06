@@ -96,6 +96,21 @@ export function ThreeColumn({ first, second, third, labels, active, onBack, firs
     if (typeof window !== 'undefined' && window.matchMedia?.(PHONE).matches) refs.current[active]?.focus({ preventScroll: true })
   }, [active])
 
+  // Шапка, вид и тело колонки — одни и те же на ноутбуке и в шторке телефона: поиск и фильтры колонки не теряются (В4).
+  const inside = (i: number, content: ReactNode) => (
+    <>
+      {headers[i] && (
+        <div data-part="column-header" className={cx('flex min-w-0 shrink-0 flex-nowrap items-center gap-compact overflow-x-auto px-blocks py-items', !views[i] && 'border-b border-line')}>
+          <ColumnHeaderContext.Provider value>{headers[i]}</ColumnHeaderContext.Provider>
+        </div>
+      )}
+      {views[i] && <ColumnView>{views[i]}</ColumnView>}
+      <div data-part="column-body" className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
+        <ColumnBodyContext.Provider value>{content}</ColumnBodyContext.Provider>
+      </div>
+    </>
+  )
+
   return (
     <div data-slot="three-column" data-columns={cols.length} data-active={active} data-phone={phoneMode} className={cx('flex h-full min-h-0 min-w-0 flex-col overflow-hidden bg-canvas', className)}>
       <div className="flex min-h-0 min-w-0 flex-1">
@@ -104,7 +119,7 @@ export function ThreeColumn({ first, second, third, labels, active, onBack, firs
             const Sheet = i === 0 ? LeftSheet : Modal
             return (
               <Sheet key={i} passiveModal modalHeading={labels[i]} open={sheet === i} onRequestClose={() => onSheetChange?.(null)}>
-                <ColumnBodyContext.Provider value>{content}</ColumnBodyContext.Provider>
+                {inside(i, content)}
               </Sheet>
             )
           }
@@ -138,15 +153,7 @@ export function ThreeColumn({ first, second, third, labels, active, onBack, firs
                   </Button>
                 </div>
               )}
-              {headers[i] && (
-                <div data-part="column-header" className={cx('flex min-w-0 shrink-0 flex-nowrap items-center gap-compact overflow-x-auto px-blocks py-items', !views[i] && 'border-b border-line')}>
-                  <ColumnHeaderContext.Provider value>{headers[i]}</ColumnHeaderContext.Provider>
-                </div>
-              )}
-              {views[i] && <ColumnView>{views[i]}</ColumnView>}
-              <div data-part="column-body" className="relative flex min-h-0 flex-1 flex-col overflow-y-auto">
-                <ColumnBodyContext.Provider value>{content}</ColumnBodyContext.Provider>
-              </div>
+              {inside(i, content)}
             </section>
           )
         })}

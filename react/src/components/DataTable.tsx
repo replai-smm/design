@@ -15,6 +15,7 @@
 import { createContext, forwardRef, useContext, useId, useMemo, useRef, useState, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode, type TdHTMLAttributes, type ThHTMLAttributes } from 'react'
 import { FOCUS } from '../lib/anatomy'
 import { cx } from '../lib/cx'
+import { joinRefs } from '../lib/ref'
 import { SORT_STATES, type DataTableSortState, type RowTone, type Size } from '../lib/vocab'
 import { ROW_TONE_BG, useRowToneMatchesMarks } from '../lib/rowTone'
 import { RowActions } from './Button'
@@ -243,11 +244,7 @@ export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(function 
   useRowToneMatchesMarks(row, head ? undefined : tone)
   return (
     <tr
-      ref={(el) => {
-        row.current = el
-        if (typeof ref === 'function') ref(el)
-        else if (ref) ref.current = el
-      }}
+      ref={joinRefs(row, ref)}
       data-slot="table-row"
       data-selected={isSelected || undefined}
       data-tone={tone}

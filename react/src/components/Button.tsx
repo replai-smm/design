@@ -12,11 +12,12 @@
  * sm 32 · md 40 · lg 48; без `size` — 48 на телефоне и 40 на ноутбуке. Занятость — не свойство кнопки:
  * `InlineLoading` на её месте (паттерн «Загрузка»).
  */
-import { createContext, forwardRef, useCallback, useContext, useId, useLayoutEffect, useRef, type ButtonHTMLAttributes, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
+import { createContext, forwardRef, useContext, useMemo, useId, useLayoutEffect, useRef, type ButtonHTMLAttributes, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
 import { CONTROL, DENSE, FAST, FOCUS } from '../lib/anatomy'
 import { cx, rule } from '../lib/cx'
 import { ColumnHeaderContext } from '../lib/place'
 import { BUTTON_KINDS, SIZES, isDangerKind, type ButtonKind, type IconButtonKind, type PopoverAlignment, type Size } from '../lib/vocab'
+import { joinRefs } from '../lib/ref'
 import { useShortcut } from '../lib/shortcuts'
 import { Kbd } from '../lib/kbd'
 import { useSurface } from './layout'
@@ -180,15 +181,8 @@ export const Button = forwardRef<HTMLButtonElement & HTMLAnchorElement, ButtonPr
 ) {
   checkSize(size)
   const own = useRef<HTMLButtonElement & HTMLAnchorElement | null>(null)
-  const setRef = useCallback(
-    (el: (HTMLButtonElement & HTMLAnchorElement) | null) => {
-      own.current = el
-      if (typeof ref === 'function') ref(el)
-      else if (ref) ref.current = el
-    },
-    [ref],
-  )
-  useShortcut(shortcut, shortcutLabel ?? (typeof children === 'string' ? children : ''), () => own.current?.click(), !disabled)
+  const setRef = useMemo(() => joinRefs(own, ref), [ref])
+  useShortcut(shortcut, shortcutLabel ?? (typeof children === 'string' ? children : ''), () => own.current?.click(), !disabled, own)
   rule(!RenderIcon || (children !== undefined && children !== null && children !== false), 'значок без слова — IconButton с подписью label, а не Button')
   useKindRules(kind, { size, hasIcon: Boolean(RenderIcon), iconOnly: false })
   const cls = cx(BASE, KIND[kind], OFF[kind], size ? HEIGHT[size] : CONTROL, size === 'sm' ? 'px-compact' : 'px-blocks', className)

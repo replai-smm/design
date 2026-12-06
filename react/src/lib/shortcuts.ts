@@ -3,7 +3,7 @@
  * (`Button shortcut`) или экран без кнопки (`useShortcut` — «J — следующая строка»). Показанная клавиша обязана работать:
  * без `ShortcutProvider` — ошибка в разработке.
  */
-import { createContext, useContext, useEffect, useId, useRef } from 'react'
+import { createContext, useContext, useEffect, useId, useRef, type RefObject } from 'react'
 import { rule } from './cx'
 
 export interface Shortcut {
@@ -13,6 +13,8 @@ export interface Shortcut {
   /** Что сделает клавиша — словом: «Следующая задача», «Отправить». */
   label: string
   run: () => void
+  /** Элемент действия (кнопка): по нему клавиша знает свой слой. Нет — клавиша экрана, её слой — страница. */
+  at?: () => Element | null
 }
 
 export interface ShortcutRegistry {
@@ -33,8 +35,25 @@ export function matches(keys: string[], e: KeyboardEvent): boolean {
   return pressed === main || code === `key${main}` || code === main
 }
 
-/** Задать клавишу действию: работает, пока компонент на экране и `enabled`. */
-export function useShortcut(keys: string[] | undefined, label: string, run: () => void, enabled = true): void {
+/** Слой, в котором стоит элемент: открытое окно ДС или страница (`null`). */
+export const layerOf = (el: Element | null | undefined): Element | null => el?.closest('[data-slot="modal"]') ?? null
+
+/**
+ * Слой, в котором сейчас работает человек: окно с фокусом, иначе верхнее открытое окно, иначе страница. Клавиша действует
+ * только в нём — «E» кнопки за окном подтверждения не закрывает задачу, пока окно открыто.
+ */
+export function activeLayer(target: EventTarget | null): Element | null {
+  const own = target instanceof Element ? layerOf(target) : null
+  if (own) return own
+  const open = document.querySelectorAll('[data-slot="modal"]')
+  return open.length ? open[open.length - 1]! : null
+}
+
+/**
+ * Задать клавишу действию: работает, пока компонент на экране и `enabled`, и только в своём слое — `at` (элемент действия)
+ * внутри открытого окна; без `at` — на странице, когда окон нет.
+ */
+export function useShortcut(keys: string[] | undefined, label: string, run: () => void, enabled = true, at?: RefObject<Element | null>): void {
   const registry = useContext(ShortcutContext)
   const id = useId()
   const latest = useRef(run)
@@ -44,6 +63,6 @@ export function useShortcut(keys: string[] | undefined, label: string, run: () =
   const chord = keys?.join('+')
   useEffect(() => {
     if (!chord || !registry || !enabled) return
-    return registry.add({ id, keys: chord.split('+'), label, run: () => latest.current() })
-  }, [registry, chord, label, enabled, id])
+    return registry.add({ id, keys: chord.split('+'), label, run: () => latest.current(), at: at ? () => at.current : undefined })
+  }, [registry, chord, label, enabled, id, at])
 }

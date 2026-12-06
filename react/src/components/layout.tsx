@@ -194,7 +194,7 @@ export interface PageProps {
   fill?: boolean
 }
 
-/** Страница: шапка, плашка, содержимое. Резиновая: предела ширины нет, содержимое занимает всё место; поля — `blocks` на телефоне, `sections` от md. */
+/** Страница: шапка, плашка, содержимое. Резиновая до предела страницы (`max-w-page`, 1584 — В1), по центру окна шире; поля — `blocks` на телефоне, `sections` от md. */
 export function Page({ header, notice, children, className, fill = false }: PageProps) {
   return (
     <SurfaceProvider name="страница">

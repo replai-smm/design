@@ -345,6 +345,19 @@ describe('три колонки', () => {
       window.matchMedia = mm
     }
   })
+
+  it('sheets на телефоне: шапка колонки (поиск, фильтры) — и в шторке, не только на ноутбуке', () => {
+    const mm = window.matchMedia
+    window.matchMedia = ((q: string) => ({ ...mm(q), matches: true, addEventListener() {}, removeEventListener() {} })) as typeof window.matchMedia
+    try {
+      // Приманка: шторка рисует только тело колонки — поиск первой колонки на телефоне пропадает.
+      render(<ThreeColumn {...cols} active={1} onBack={() => {}} phone="sheets" sheet={0} onSheetChange={() => {}} headers={[<Button key="f" kind="ghost" size="sm">Фильтр</Button>]} />)
+      const sheet = screen.getByRole('dialog', { name: 'Команды' })
+      expect(within(sheet).getByRole('button', { name: 'Фильтр' })).toBeTruthy()
+    } finally {
+      window.matchMedia = mm
+    }
+  })
 })
 
 describe('переписка', () => {

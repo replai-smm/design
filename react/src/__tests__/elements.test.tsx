@@ -55,6 +55,7 @@ import {
   ToggletipContent,
   Tooltip,
 } from '../index'
+import { Checkbox, Search } from '../index'
 import { ICON_INDICATOR, ICON_INDICATOR_KINDS, NOTIFICATION_TONE, TAG_TYPES, TONE_ORDER } from '../lib/vocab'
 import { Add, Close, ErrorFilled } from '../lib/icons.gen'
 
@@ -835,5 +836,23 @@ describe('раскладка, заголовки, подсказка, справ
     const a = screen.getByRole('link', { name: 'Раздел' })
     expect(a.className).toContain('text-accent')
     expect(screen.getByText('Архив').hasAttribute('href')).toBe(false)
+  })
+})
+
+describe('ссылка на элемент (React 19)', () => {
+  it('очистка функции-ссылки зовётся при снятии кнопки, строки таблицы, галочки и поиска', () => {
+    // Приманка: обёртка зовёт ref(el), а возвращённую очистку теряет — наблюдатель потребителя живёт после снятия.
+    const undo = vi.fn()
+    const ref = () => undo
+    const { unmount } = render(
+      <>
+        <Button ref={ref}>Сохранить</Button>
+        <Table><TableBody><TableRow ref={ref}><TableCell>1</TableCell></TableRow></TableBody></Table>
+        <Checkbox ref={ref} id="c" labelText="Галочка" />
+        <Search ref={ref} labelText="Поиск" />
+      </>,
+    )
+    unmount()
+    expect(undo).toHaveBeenCalledTimes(4)
   })
 })

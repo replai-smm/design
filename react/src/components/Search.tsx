@@ -9,6 +9,7 @@
 import { forwardRef, useEffect, useRef, useState, type ChangeEvent, type InputHTMLAttributes, type ReactNode } from 'react'
 import { FOCUS } from '../lib/anatomy'
 import { cx } from '../lib/cx'
+import { joinRefs } from '../lib/ref'
 import type { Size } from '../lib/vocab'
 import { Icon } from './Icon'
 import { checkFieldSize, fieldBox, useFieldIds } from './TextInput'
@@ -61,11 +62,7 @@ export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
       </label>
       <Icon name="search" className={cx('pointer-events-none absolute left-compact', disabled ? 'text-fg-disabled' : 'text-fg-muted')} />
       <input
-        ref={(el) => {
-          input.current = el
-          if (typeof ref === 'function') ref(el)
-          else if (ref) ref.current = el
-        }}
+        ref={joinRefs(input, ref)}
         id={ids.id}
         type={type}
         autoComplete={autoComplete}

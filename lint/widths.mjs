@@ -4,7 +4,8 @@
 // и смотрит две вещи:
 //   прокрутка  — страница шире окна (scrollWidth больше clientWidth документа): горизонтальной прокрутки у страницы нет;
 //   за краем   — видимый текст выходит за левый или правый край окна (не считая рядов, у которых своя прокрутка или обрезка);
-//   оболочка   — у истории с `main`: страница резиновая (на пути от `main` вверх нет `max-width` меньше окна) и левая панель
+//   оболочка   — у истории с `main`: страница резиновая до предела страницы ДС (на пути от `main` вверх нет `max-width` меньше
+//                окна и меньше `measure.page` — 1584, В1) и левая панель
 //                (`data-slot="side-nav"`) идёт от шапки до низа окна.
 //   работа     — у рабочего экрана «список → открытое» (`data-slot="three-column"`) при 1440×900 первая строка работы (тело
 //                колонки списка) начинается не ниже 300 px от верха окна (В6): над работой — один ряд управления, у списка —
@@ -51,8 +52,11 @@ function serve(root) {
   return new Promise((ok) => server.listen(0, '127.0.0.1', () => ok({ url: `http://127.0.0.1:${server.address().port}`, close: () => server.close() })))
 }
 
+/** Предел ширины страницы ДС, px (`scale.json → measure.page`, В1): уже него страницу не сжимают. */
+const PAGE_PX = parseFloat(JSON.parse(readFileSync(new URL('../scale.json', import.meta.url), 'utf8')).measure.page.value) * 16
+
 /** Измерение в странице: на сколько пикселей шире окна и какой текст ушёл за край. */
-function measure() {
+function measure(pagePx) {
   const de = document.documentElement
   if (document.body.classList.contains('sb-show-errordisplay')) return { broken: true, over: 0, cut: [], shell: [] }
   const over = de.scrollWidth - de.clientWidth
@@ -90,14 +94,15 @@ function measure() {
       }
     }
   }
-  // Оболочка: страница резиновая (на пути от main к body нет max-width меньше окна), левая панель — от шапки до низа окна.
+  // Оболочка: страница резиновая до предела страницы (на пути от main к body нет max-width меньше окна и меньше предела),
+  // левая панель — от шапки до низа окна.
   const shell = []
   // вложенных `main` в странице не бывает, но обёртка истории тоже может быть `main` — берём самый глубокий
   const main = [...document.querySelectorAll('main, [role="main"]')].at(-1)
   for (let a = main; a && a !== de; a = a.parentElement) {
     const mw = getComputedStyle(a).maxWidth
-    if (mw !== 'none' && parseFloat(mw) < de.clientWidth - 1) {
-      shell.push(`страница ограничена max-width ${mw} (${(a.getAttribute('data-slot') || a.tagName.toLowerCase())}) — резиновая страница без предела`)
+    if (mw !== 'none' && parseFloat(mw) < de.clientWidth - 1 && parseFloat(mw) < pagePx - 1) {
+      shell.push(`страница ограничена max-width ${mw} (${(a.getAttribute('data-slot') || a.tagName.toLowerCase())}) — резиновая страница до предела ${pagePx}px`)
       break
     }
   }
@@ -143,7 +148,7 @@ export async function check({ storybook, widths = WIDTHS, shelf = SHELF, require
       for (const w of widths) {
         await page.setViewportSize({ width: w, height: HEIGHT })
         await page.waitForTimeout(150)
-        const r = await page.evaluate(measure)
+        const r = await page.evaluate(measure, PAGE_PX)
         const problems = []
         if (r.broken) problems.push('история не отрисовалась')
         if (r.over > 1) problems.push(`страница шире окна на ${r.over}px`)
