@@ -260,6 +260,44 @@ describe('панель у левой панели', () => {
     expect(document.activeElement).toBe(field)
   })
 
+  it('кнопка вне Tab (tabIndex −1) не край круга: Tab из последнего поля идёт на «Закрыть»', () => {
+    // Приманка: круг считает краем шаговую кнопку числового поля — Tab из поля уходит за панель.
+    render(
+      <SideNavPanel title="Пульс" expanded onClose={() => {}}>
+        <input aria-label="Сколько" />
+        <button type="button" tabIndex={-1}>
+          Больше
+        </button>
+      </SideNavPanel>,
+    )
+    const panel = document.querySelector<HTMLElement>('[data-slot="side-nav-panel"]')!
+    const field = within(panel).getByRole('textbox', { name: 'Сколько' })
+    field.focus()
+    fireEvent.keyDown(field, { key: 'Tab' })
+    expect(document.activeElement).toBe(within(panel).getByRole('button', { name: 'Закрыть' }))
+  })
+
+  it('Escape — верхнему слою: окно поверх панели и поле, уже взявшее Escape, панель не закрывают', () => {
+    // Приманка: панель слушает Escape на всём документе и закрывается вместе с окном и со списком поля.
+    const onClose = vi.fn()
+    render(
+      <>
+        <SideNavPanel title="Пульс" expanded onClose={onClose}>
+          <input aria-label="Найти" onKeyDown={(e) => e.key === 'Escape' && e.preventDefault()} />
+        </SideNavPanel>
+        <div data-slot="modal">
+          <button type="button">В окне</button>
+        </div>
+      </>,
+    )
+    fireEvent.keyDown(screen.getByRole('button', { name: 'В окне' }), { key: 'Escape' })
+    fireEvent.keyDown(screen.getByRole('textbox', { name: 'Найти' }), { key: 'Escape' })
+    expect(onClose).not.toHaveBeenCalled()
+    const panel = document.querySelector<HTMLElement>('[data-slot="side-nav-panel"]')!
+    fireEvent.keyDown(within(panel).getByRole('button', { name: 'Закрыть' }), { key: 'Escape' })
+    expect(onClose).toHaveBeenCalledTimes(1)
+  })
+
   it('клавиша кнопки за панелью молчит, пока панель открыта: панель — свой слой', () => {
     const behind = vi.fn()
     render(

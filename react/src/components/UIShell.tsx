@@ -26,6 +26,7 @@ import { ICON_INDICATOR, ICON_INDICATOR_KINDS, type IconIndicatorKind } from '..
 import { Icon } from './Icon'
 import { Close, Menu } from '../lib/icons.gen'
 import { IconButton } from './Button'
+import { activeLayer } from '../lib/shortcuts'
 
 export interface HeaderProps extends HTMLAttributes<HTMLElement> {
   /** Имя ориентира `banner` для читалки — обязательно (у Carbon тоже). */
@@ -234,7 +235,8 @@ export function SideNav({ expanded = false, onOverlayClick, onKeyDown, className
 }
 
 const FOCUSABLE = 'a[href], button:not([disabled]), input:not([disabled]):not([type="hidden"]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'
-const focusable = (root: HTMLElement | null): HTMLElement[] => (root ? [...root.querySelectorAll<HTMLElement>(FOCUSABLE)] : [])
+// Только то, куда ходит Tab: кнопка с tabIndex −1 (шаг числового поля) в круг не входит — иначе край круга мимо Tab.
+const focusable = (root: HTMLElement | null): HTMLElement[] => (root ? [...root.querySelectorAll<HTMLElement>(FOCUSABLE)].filter((el) => el.tabIndex >= 0) : [])
 
 /** Список пунктов левой панели (Carbon: SideNavItems). */
 export function SideNavItems({ className, children, ...rest }: HTMLAttributes<HTMLUListElement>) {
@@ -352,8 +354,9 @@ export function SideNavPanel({ title, expanded = false, onClose, summary, meta, 
       if (!t || box.current?.contains(t) || t.closest?.('[data-slot="side-nav"]')) return
       onClose()
     }
+    // Escape — верхнему слою: окно поверх панели закрывается само, а клавишу, которую поле уже отработало, панель не берёт.
     const esc = (e: globalThis.KeyboardEvent) => {
-      if (e.key === 'Escape') onClose()
+      if (e.key === 'Escape' && !e.defaultPrevented && activeLayer(e.target) === box.current) onClose()
     }
     document.addEventListener('pointerdown', away)
     document.addEventListener('keydown', esc)
