@@ -58,3 +58,15 @@ export const СТоном: S = {
     </Grid>
   ),
 }
+
+/** Только чтение: значение, которое смотрят, а не правят («Итог — что уедет в модель»), — утоплено, не похоже на поле. */
+export const ТолькоЧтение: S = {
+  render: () => (
+    <div className="flex max-w-wide flex-col gap-items">
+      <p className="m-0 text-label text-fg-muted">Итог — что уедет в модель</p>
+      <Tile readOnly>
+        <p className="m-0 text-body">Вежливый менеджер магазина. Отвечает коротко, на «вы», без смайлов.</p>
+      </Tile>
+    </div>
+  ),
+}

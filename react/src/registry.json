@@ -607,6 +607,14 @@
       "file": "ContainedList.tsx",
       "meaning": "строка списка"
     },
+    "ContainedListItemEdit": {
+      "level": "Коллекции",
+      "file": "ContainedList.tsx",
+      "meaning": "строка списка в режиме правки на месте: поле, «Сохранить» (Enter) видом главной и «Отмена» (Esc)",
+      "anatomy": {
+        "slot": "contained-list-item-edit"
+      }
+    },
     "ContainedListGroup": {
       "level": "Коллекции",
       "file": "ContainedList.tsx",

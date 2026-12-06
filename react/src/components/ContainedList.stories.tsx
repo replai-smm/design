@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from '@storybook/react-vite'
 import { allWorking, many, projects, type ProjectRow } from '../stories/fixtures'
 import { Add, Undo } from '../lib/icons.gen'
 import { Button } from './Button'
-import { ContainedList, ContainedListGroup, ContainedListItem } from './ContainedList'
+import { ContainedList, ContainedListGroup, ContainedListItem, ContainedListItemEdit } from './ContainedList'
 import { OverflowMenu, OverflowMenuItem } from './OverflowMenu'
 import { SkeletonText } from './SkeletonText'
 import { StateView } from './StateView'
@@ -131,3 +131,16 @@ function ShowMore() {
 }
 /** 150 строк: первые 50 и «Показать ещё» (паттерн «Обрезка содержимого»). */
 export const Много: S = { tags: ['state:много'], render: () => <ShowMore /> }
+
+/** Правка строки на месте: поле, «Сохранить» видом главной с Enter, «Отмена» с рамкой и Esc. */
+function EditInPlace() {
+  const [name, setName] = useState('акции')
+  return (
+    <ContainedList aria-label="Темы" className="max-w-wide">
+      <ContainedListItem>доставка</ContainedListItem>
+      <ContainedListItemEdit id="topic-edit" labelText="Переименовать тему «акции»" value={name} onChange={setName} onSave={() => {}} onCancel={() => setName('акции')} />
+      <ContainedListItem>кухня</ContainedListItem>
+    </ContainedList>
+  )
+}
+export const ПравкаНаМесте: S = { render: () => <EditInPlace /> }

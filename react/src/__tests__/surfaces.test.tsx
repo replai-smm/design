@@ -24,7 +24,7 @@ describe('одна поверхность', () => {
         <StatTile value={1} label="подпись" />
         <InlineNotification kind="info" title="Сведения" />
         <ActionableNotification kind="info" title="Сведения" actionButtonLabel="Повторить" hasFocus={false} />
-        <StateView kind="ошибка" title="Не загрузилось" />
+        <StateView kind="ничего не найдено" title="Ничего нет" />
         <ChartFrame title="График" summary="вывод" />
       </>,
     )
@@ -69,7 +69,9 @@ describe('плитки (Carbon: Tile, ClickableTile, ExpandableTile)', () => {
     expect(error!.className).toContain('border-l-2')
     expect(error!.className).toContain('border-l-danger')
     expect(warning!.className).toContain('border-l-warning')
-    for (const t of [error!, warning!]) for (const c of ANATOMY) expect(t.className).toContain(c)
+    for (const t of [error!, warning!]) for (const c of ['rounded-surface', 'border-line']) expect(t.className).toContain(c)
+    // Подложка тона у «ошибки» и «внимания» — Г1 ниже
+    expect(quietTile!.className).toContain('bg-surface')
   })
 
   it('ClickableTile: с href — ссылка, без него — кнопка; выключенная не нажимается', () => {
@@ -210,6 +212,35 @@ describe('Г1: ждущее человека бросается в глаза', 
       for (const box of boxes) expect(bg(box)).toEqual([want])
       unmount()
     }
+  })
+
+  it('сбой не тише «внимания»: «ошибка» состояния — подложка тона и метка, «пусто» — обычная поверхность; плитка с тоном — тоже', () => {
+    // Приманка: состояние «ошибка» снова на белой плитке с одним красным значком (ревью пачки 3, пары 16, 21, 26, 29) — красное.
+    const bg = (el: Element) => el.className.split(/\s+/).filter((c) => c.startsWith('bg-'))
+    const { container } = render(
+      <>
+        <StateView kind="ошибка" title="Не удалось загрузить" />
+        <StateView kind="ничего не найдено" title="Пусто" />
+        <Tile kind="warning">ждёт</Tile>
+      </>,
+    )
+    const [failed, empty] = container.querySelectorAll('[data-slot=state-view]')
+    expect(bg(failed)).toEqual(['bg-danger-bg'])
+    expect(failed.getAttribute('data-mark')).toBe('danger')
+    expect(bg(empty)).toEqual(['bg-surface'])
+    expect(bg(container.querySelector('[data-slot=tile]')!)).toEqual(['bg-warning-bg'])
+  })
+})
+
+describe('только чтение — не поле', () => {
+  it('плитка «только чтение» утоплена (холст), а не белая в рамке, как поле; тон у неё не ставится', () => {
+    // Приманка: «Итог» под полем снова белый в рамке — его принимают за второе поле (ревью пачки 3, пара 27) — красное.
+    const { container } = render(<Tile readOnly>итог</Tile>)
+    const box = container.querySelector('[data-slot=tile]')!
+    expect(box.getAttribute('data-readonly')).toBe('true')
+    expect(box.className).toContain('bg-canvas')
+    expect(box.className).not.toContain('bg-surface')
+    expect(() => render(<Tile readOnly kind="warning">x</Tile>)).toThrow(/только чтение/)
   })
 })
 

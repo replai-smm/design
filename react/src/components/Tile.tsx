@@ -11,7 +11,7 @@
  * Своей глубины (Carbon: Layer) нет: слоёв в ролях два — холст и поверхность; утопленное (код) — анатомия `SUNKEN`.
  */
 import { Children, createContext, forwardRef, useContext, useEffect, type ElementType, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
-import { FOCUS, KIND_MARK, MARK, SURFACE } from '../lib/anatomy'
+import { FOCUS, KIND_MARK, MARK, SUNKEN, SURFACE, kindSurface } from '../lib/anatomy'
 import { cx, rule } from '../lib/cx'
 import { Expand, chevron, useDisclosure } from '../lib/disclosure'
 import { NOTIFICATION_TONE, TONE, type NotificationKind } from '../lib/vocab'
@@ -25,6 +25,11 @@ export interface TileProps extends HTMLAttributes<HTMLDivElement> {
    * Цвет не один: слово состояния называет само содержимое плитки (заголовок раздела: «Критичные», «Плановые»).
    */
   kind?: NotificationKind
+  /**
+   * Значение только для чтения («Итог — что уедет в модель»): утопленная поверхность, а не белая в рамке — белое в рамке
+   * у нас только поле, и плитку под полем иначе принимают за второе поле.
+   */
+  readOnly?: boolean
 }
 
 /** Внутри плитки: вторая плитка здесь — коробка в коробке (А2). */
@@ -35,7 +40,8 @@ function useNotInTile(name: string) {
 }
 
 /** Слой с рамкой (Carbon: Tile); `kind` ставит метку тона слева. */
-export const Tile = forwardRef<HTMLDivElement, TileProps>(function Tile({ className, kind, children, ...rest }, ref) {
+export const Tile = forwardRef<HTMLDivElement, TileProps>(function Tile({ className, kind, readOnly = false, children, ...rest }, ref) {
+  rule(!(readOnly && kind), 'Tile: «только чтение» — без тона: значение для чтения ничего не ждёт от человека')
   useNotInTile('Tile')
   return (
     <InTileContext.Provider value>
@@ -43,8 +49,9 @@ export const Tile = forwardRef<HTMLDivElement, TileProps>(function Tile({ classN
       ref={ref}
       data-slot="tile"
       data-kind={kind}
+      data-readonly={readOnly || undefined}
       data-mark={kind ? TONE[NOTIFICATION_TONE[kind]].key : undefined}
-      className={cx('flex min-w-0 flex-col p-blocks', SURFACE, kind && cx(MARK, KIND_MARK[kind]), className)}
+      className={cx('flex min-w-0 flex-col p-blocks', readOnly ? SUNKEN : kindSurface(kind), kind && cx(MARK, KIND_MARK[kind]), className)}
       {...rest}
     >
       {children}

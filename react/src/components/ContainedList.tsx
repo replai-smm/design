@@ -14,6 +14,8 @@
  * - Строка-переход (`navigates`) — шеврон в конце: видно, что строка открывается.
  * - Заголовок раскрытой группы липнет к верху колонки, пока её строки на экране; свёрнутые группы в конце списка липнут
  *   к низу колонки: в какой я группе и как дойти до следующих — видно при любой длине списка.
+ * - Правка строки на месте (`ContainedListItemEdit`): поле и «Сохранить» видом главной, рядом «Отмена»; на кнопках — Enter и Esc,
+ *   которых человек в поле и ждёт. Главная одна на состояние (П5): пока строку правят, главное действие экрана уступает.
  * - `kind="disclosed"` — список внутри другого слоя (панель, окно): своей коробки у него нет, только линии строк (А2).
  * - Высота строки — `size` (sm 32 · md 40 · lg 48); без него — 48 на телефоне, 40 на ноутбуке.
  * Пусто, ошибка и загрузка — сборкой рядом (StateView, SkeletonText); «Показать ещё» — `more` (паттерн «Обрезка содержимого»).
@@ -23,6 +25,8 @@ import { FOCUS } from '../lib/anatomy'
 import { cx, rule } from '../lib/cx'
 import type { ContainedListKind, RowTone, Size } from '../lib/vocab'
 import { Button, GroupActions, RowActions } from './Button'
+import { Kbd } from '../lib/kbd'
+import { TextInput } from './TextInput'
 import { ChevronDown } from '../lib/icons.gen'
 import { Icon } from './Icon'
 import { SkeletonText } from './SkeletonText'
@@ -212,6 +216,68 @@ export function ContainedListItem({ action, title, meta, children, disabled = fa
           <RowActions>{action}</RowActions>
         </div>
       )}
+    </li>
+  )
+}
+
+export interface ContainedListItemEditProps {
+  /** id поля: по нему подпись и ошибка связаны с полем. */
+  id: string
+  /** Что правят: «Переименовать тему «доставка»» — имя формы и подпись поля для читалки. */
+  labelText: string
+  value: string
+  onChange(value: string): void
+  /** Enter или «Сохранить». */
+  onSave(): void
+  /** Esc или «Отмена». */
+  onCancel(): void
+  /** Сохраняется — «Сохранить» гаснет, второй раз не нажать. */
+  saving?: boolean
+  maxLength?: number
+  /** Что не так со значением — под полем словами («Назовите тему»). */
+  invalidText?: string
+}
+
+/** Строка списка в режиме правки на месте: поле, «Сохранить» (Enter) и «Отмена» (Esc). */
+export function ContainedListItemEdit({ id, labelText, value, onChange, onSave, onCancel, saving = false, maxLength, invalidText }: ContainedListItemEditProps) {
+  const { inset } = useContext(ListContext)
+  return (
+    <li data-slot="contained-list-item-edit" className={cx('flex min-w-0 bg-surface px-compact py-items', inset ? 'ds-rule-inset' : 'border-b border-line last:border-b-0')}>
+      {/* Имя у поля, а не у формы: читалка не называет одно и то же дважды */}
+      <form
+        onSubmit={(e) => {
+          e.preventDefault()
+          onSave()
+        }}
+        onKeyDown={(e) => {
+          if (e.key !== 'Escape') return
+          e.preventDefault()
+          e.stopPropagation()
+          onCancel()
+        }}
+        className="flex min-w-0 flex-1 items-start gap-items"
+      >
+        <TextInput
+          id={id}
+          labelText={labelText}
+          hideLabel
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          maxLength={maxLength}
+          invalid={Boolean(invalidText)}
+          invalidText={invalidText}
+          autoFocus
+          className="flex-1"
+        />
+        <Button kind="primary" type="submit" disabled={saving}>
+          Сохранить
+          <Kbd keys={['Enter']} />
+        </Button>
+        <Button kind="secondary" onClick={onCancel}>
+          Отмена
+          <Kbd keys={['Esc']} />
+        </Button>
+      </form>
     </li>
   )
 }

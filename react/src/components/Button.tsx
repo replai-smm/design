@@ -32,10 +32,28 @@ const KIND: Record<ButtonKind, string> = {
   'danger--tertiary': 'border border-danger bg-transparent text-danger-fg hover:bg-danger-bg',
   'danger--ghost': 'border border-transparent bg-transparent text-danger-fg hover:bg-danger-bg',
 }
+/**
+ * Выключенная кнопка остаётся своего вида, только приглушённой: залитая (главная, опасная) — заливка цвета «выключено»,
+ * с рамкой и без — рамка тихая, слово серое. Иначе выключенная главная выглядит слабее «Отмены» рядом, и человек не узнаёт
+ * в ней главное действие.
+ */
+const FILLED_OFF =
+  'disabled:border-fg-disabled disabled:bg-fg-disabled disabled:text-fg-inverse aria-disabled:border-fg-disabled aria-disabled:bg-fg-disabled aria-disabled:text-fg-inverse'
+const QUIET_OFF =
+  'disabled:border-line disabled:bg-transparent disabled:text-fg-disabled aria-disabled:border-line aria-disabled:bg-transparent aria-disabled:text-fg-disabled'
+const OFF: Record<ButtonKind, string> = {
+  primary: FILLED_OFF,
+  danger: FILLED_OFF,
+  'danger--primary': FILLED_OFF,
+  secondary: QUIET_OFF,
+  tertiary: QUIET_OFF,
+  ghost: 'disabled:bg-transparent disabled:text-fg-disabled aria-disabled:bg-transparent aria-disabled:text-fg-disabled',
+  'danger--tertiary': QUIET_OFF,
+  'danger--ghost': 'disabled:bg-transparent disabled:text-fg-disabled aria-disabled:bg-transparent aria-disabled:text-fg-disabled',
+}
 const BASE =
   `inline-flex items-center justify-center gap-items rounded-control text-body whitespace-nowrap no-underline cursor-pointer ${FAST} ${FOCUS} ` +
-  'disabled:cursor-not-allowed disabled:border-line disabled:bg-transparent disabled:text-fg-disabled ' +
-  'aria-disabled:cursor-not-allowed aria-disabled:border-line aria-disabled:bg-transparent aria-disabled:text-fg-disabled'
+  'disabled:cursor-not-allowed aria-disabled:cursor-not-allowed'
 const HEIGHT: Record<Size, string> = { sm: DENSE, md: 'min-h-control', lg: 'min-h-touch' }
 const SQUARE: Record<Size, string> = { sm: 'w-dense', md: 'w-control', lg: 'w-touch' }
 
@@ -173,7 +191,7 @@ export const Button = forwardRef<HTMLButtonElement & HTMLAnchorElement, ButtonPr
   useShortcut(shortcut, shortcutLabel ?? (typeof children === 'string' ? children : ''), () => own.current?.click(), !disabled)
   rule(!RenderIcon || (children !== undefined && children !== null && children !== false), 'значок без слова — IconButton с подписью label, а не Button')
   useKindRules(kind, { size, hasIcon: Boolean(RenderIcon), iconOnly: false })
-  const cls = cx(BASE, KIND[kind], size ? HEIGHT[size] : CONTROL, size === 'sm' ? 'px-compact' : 'px-blocks', className)
+  const cls = cx(BASE, KIND[kind], OFF[kind], size ? HEIGHT[size] : CONTROL, size === 'sm' ? 'px-compact' : 'px-blocks', className)
   const body = (
     <>
       {children}
@@ -220,7 +238,7 @@ export const IconButton = forwardRef<HTMLButtonElement & HTMLAnchorElement, Icon
   rule(label !== undefined && label !== null && label !== '', 'у кнопки-значка нет подписи label: читалка не узнает, что она делает')
   rule(!useContext(ColumnHeaderContext), `в шапке колонки кнопка-значок «${String(label)}» (Е2): без наведения не понять, что она делает, — Button со словом и значком (renderIcon)`)
   useKindRules(kind, { size, hasIcon: true, iconOnly: true })
-  const cls = cx(BASE, KIND[kind], size ? cx(HEIGHT[size], SQUARE[size]) : cx(CONTROL, 'w-touch md:w-control'), 'shrink-0', className)
+  const cls = cx(BASE, KIND[kind], OFF[kind], size ? cx(HEIGHT[size], SQUARE[size]) : cx(CONTROL, 'w-touch md:w-control'), 'shrink-0', className)
   return (
     <Tooltip label={label} align={align} enterDelayMs={enterDelayMs} defaultOpen={defaultOpen}>
       {href !== undefined ? (

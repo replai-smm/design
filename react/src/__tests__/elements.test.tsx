@@ -265,6 +265,24 @@ describe('кнопки: одна главная (П5), опасное не ря�
   })
 })
 
+describe('выключенная кнопка остаётся своего вида', () => {
+  it('выключенная главная — залита цветом «выключено», не прозрачная: не слабее «Отмены» рядом; тихая — рамкой', () => {
+    // Приманка: выключенную главную снова делают прозрачной с тихой рамкой (ревью пачки 3, пара 17) — красное.
+    render(
+      <>
+        <Button kind="primary" disabled>Создать</Button>
+        <Button kind="secondary" disabled>Отмена</Button>
+      </>,
+    )
+    const main = screen.getByRole('button', { name: 'Создать' }).className
+    const quiet = screen.getByRole('button', { name: 'Отмена' }).className
+    expect(main).toContain('disabled:bg-fg-disabled')
+    expect(main).not.toContain('disabled:bg-transparent')
+    expect(quiet).toContain('disabled:bg-transparent')
+    expect(quiet).toContain('disabled:border-line')
+  })
+})
+
 describe('метка и индикатор (Carbon: Tag, IconIndicator)', () => {
   it('Tag: цвет — пара роли, проверенная контрастом; цвета без роли — ошибка', () => {
     for (const type of TAG_TYPES) {

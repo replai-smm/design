@@ -4,7 +4,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { ReactNode } from 'react'
-import { Button, ContainedList, ContainedListGroup, ContainedListItem, ContainedListSkeleton, DataTable, DataTableSkeleton, Pagination, Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow, type DataTableHeader, type DataTableInputRow, type DataTableProps } from '../index'
+import { Button, ContainedList, ContainedListGroup, ContainedListItem, ContainedListItemEdit, ContainedListSkeleton, DataTable, DataTableSkeleton, Pagination, Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow, type DataTableHeader, type DataTableInputRow, type DataTableProps } from '../index'
 import { Add } from '../lib/icons.gen'
 import { accounts, projects } from '../stories/fixtures'
 
@@ -341,6 +341,31 @@ describe('ContainedList', () => {
     expect(screen.queryByRole('button', { name: 'просто' })).toBeNull()
     fireEvent.click(screen.getByRole('button', { name: 'выкл' }))
     expect(onClick).not.toHaveBeenCalled()
+  })
+})
+
+describe('ContainedListItemEdit: правка строки на месте', () => {
+  it('«Сохранить» — главная с Enter, «Отмена» — с рамкой и Esc; Enter сохраняет, Esc отменяет; ошибка — словами под полем', () => {
+    // Приманка: «Сохранить» снова тихий, а клавиш на кнопках нет (ревью пачки 3, пара 19.2) — красное.
+    const onSave = vi.fn()
+    const onCancel = vi.fn()
+    render(
+      <ContainedList aria-label="Темы">
+        <ContainedListItemEdit id="e" labelText="Переименовать тему «акции»" value="акции" onChange={() => {}} onSave={onSave} onCancel={onCancel} invalidText="Назовите тему" />
+      </ContainedList>,
+    )
+    const save = screen.getByRole('button', { name: /Сохранить/ })
+    const cancel = screen.getByRole('button', { name: /Отмена/ })
+    expect(save.getAttribute('data-kind')).toBe('primary')
+    expect(cancel.getAttribute('data-kind')).toBe('secondary')
+    expect(save.textContent).toContain('Enter')
+    expect(cancel.textContent).toContain('Esc')
+    const field = screen.getByRole('textbox', { name: 'Переименовать тему «акции»' })
+    fireEvent.submit(field.closest('form')!)
+    expect(onSave).toHaveBeenCalledTimes(1)
+    fireEvent.keyDown(field, { key: 'Escape' })
+    expect(onCancel).toHaveBeenCalledTimes(1)
+    expect(screen.getByText('Назовите тему')).toBeTruthy()
   })
 })
 

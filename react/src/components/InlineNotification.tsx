@@ -10,7 +10,7 @@
  * «Готово» — не сюда, а всплывашкой (`useToast`).
  */
 import { useEffect, useId, useRef, useState, type HTMLAttributes, type KeyboardEvent, type MouseEvent, type ReactNode } from 'react'
-import { KIND_MARK, MARK, SURFACE } from '../lib/anatomy'
+import { KIND_MARK, MARK, kindSurface } from '../lib/anatomy'
 import { cx } from '../lib/cx'
 import { Close } from '../lib/icons.gen'
 import { NOTIFICATION_TONE, TONE, type NotificationKind } from '../lib/vocab'
@@ -45,15 +45,9 @@ export function NotificationIcon({ kind, description }: { kind: NotificationKind
   return <Icon tone={NOTIFICATION_TONE[kind]} label={description ?? KIND_WORD[kind]} className="mt-tight shrink-0" />
 }
 
-/**
- * Подложка уведомления (Г1): «ошибка» и «внимание» ждут человека — подложка их тона, она бросается в глаза; сведения и
- * успех — поверхность. Серой или белой коробки у «внимания» не бывает: тогда настоящее «внимание» тонет.
- */
-const KIND_BG: Record<NotificationKind, string> = { error: 'bg-danger-bg', warning: 'bg-warning-bg', info: 'bg-surface', success: 'bg-surface' }
-
 /** Каркас уведомления: метка, знак, слова и кнопки — у всех трёх видов один. */
 export function notificationFrame(kind: NotificationKind) {
-  return { 'data-kind': kind, 'data-mark': TONE[NOTIFICATION_TONE[kind]].key, className: cx('flex min-w-0 items-start gap-items p-blocks text-body', SURFACE.replace('bg-surface', KIND_BG[kind]), MARK, KIND_MARK[kind]) }
+  return { 'data-kind': kind, 'data-mark': TONE[NOTIFICATION_TONE[kind]].key, className: cx('flex min-w-0 items-start gap-items p-blocks text-body', kindSurface(kind), MARK, KIND_MARK[kind]) }
 }
 
 /** Закрыть: открыто ли и обработчик кнопки (как у Carbon: onCloseButtonClick, затем onClose). */
