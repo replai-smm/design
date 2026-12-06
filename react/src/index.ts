@@ -46,7 +46,7 @@ export { ChartFrame, type ChartFrameProps, type LegendItem } from './components/
 
 // Коллекции
 export { DataTable, Table, TableContainer, TableHead, TableRow, TableHeader, TableBody, TableCell, DataTableSkeleton, type DataTableProps, type DataTableRenderProps, type DataTableHeader, type DataTableRow, type DataTableCell, type DataTableInputRow, type SortRowFn, type SortRowParams, type TableProps, type TableContainerProps, type TableHeadProps, type TableRowProps, type TableHeaderProps, type TableBodyProps, type TableCellProps, type DataTableSkeletonProps } from './components/DataTable'
-export { ContainedList, ContainedListItem, ContainedListGroup, type ContainedListProps, type ContainedListItemProps, type ContainedListGroupProps } from './components/ContainedList'
+export { ContainedList, ContainedListItem, ContainedListGroup, ContainedListSkeleton, type ContainedListProps, type ContainedListItemProps, type ContainedListGroupProps, type ContainedListSkeletonProps } from './components/ContainedList'
 export { Pagination, type PaginationProps, type PaginationPageSize } from './components/Pagination'
 
 // Слои

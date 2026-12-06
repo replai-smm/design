@@ -4,7 +4,7 @@ import { render, screen, fireEvent, within } from '@testing-library/react'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import type { ReactNode } from 'react'
-import { Button, ContainedList, ContainedListGroup, ContainedListItem, DataTable, DataTableSkeleton, Pagination, Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow, type DataTableHeader, type DataTableInputRow, type DataTableProps } from '../index'
+import { Button, ContainedList, ContainedListGroup, ContainedListItem, ContainedListSkeleton, DataTable, DataTableSkeleton, Pagination, Table, TableBody, TableCell, TableContainer, TableHead, TableHeader, TableRow, type DataTableHeader, type DataTableInputRow, type DataTableProps } from '../index'
 import { Add } from '../lib/icons.gen'
 import { accounts, projects } from '../stories/fixtures'
 
@@ -156,6 +156,25 @@ describe('DataTableSkeleton', () => {
     expect(screen.getAllByRole('columnheader').map((h) => h.textContent)).toEqual(['Счёт', 'Остаток'])
     expect(container.querySelectorAll('tbody tr')).toHaveLength(3)
     expect(container.querySelectorAll('tbody [data-slot=skeleton-text]').length).toBe(6)
+  })
+})
+
+describe('ContainedListSkeleton', () => {
+  it('та же форма, что список: та же коробка, линии строк, заглушки вместо заголовков; область занята', () => {
+    const { container } = render(
+      <>
+        <ContainedList aria-label="Темы">
+          <ContainedListItem>акции</ContainedListItem>
+        </ContainedList>
+        <ContainedListSkeleton rowCount={4} withText aria-label="Темы загружаются" />
+      </>,
+    )
+    const [list, skeleton] = [...container.querySelectorAll('ul')]
+    // Приманка: коробка списка поменялась, а у скелета — нет (или наоборот) → красное.
+    expect(skeleton!.className).toBe(list!.className)
+    expect(container.querySelector('[aria-label="Темы загружаются"]')?.getAttribute('aria-busy')).toBe('true')
+    expect(skeleton!.querySelectorAll('[data-part=skeleton-row]')).toHaveLength(4)
+    expect(skeleton!.querySelectorAll('[data-slot=skeleton-text]')).toHaveLength(8)
   })
 })
 

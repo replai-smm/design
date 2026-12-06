@@ -25,6 +25,7 @@ import type { ContainedListKind, RowTone, Size } from '../lib/vocab'
 import { Button, GroupActions, RowActions } from './Button'
 import { ChevronDown } from '../lib/icons.gen'
 import { Icon } from './Icon'
+import { SkeletonText } from './SkeletonText'
 
 const HEIGHT: Record<Size, string> = { sm: 'min-h-dense', md: 'min-h-control', lg: 'min-h-touch' }
 const rowHeight = (size?: Size) => (size ? HEIGHT[size] : 'min-h-touch md:min-h-control')
@@ -69,6 +70,12 @@ export interface ContainedListProps extends Omit<HTMLAttributes<HTMLDivElement>,
   className?: string
 }
 
+/** Коробка списка — одно место для списка и его скелета: загрузка той же формы, что список. */
+function listBox(kind: ContainedListKind) {
+  // clip, а не hidden: hidden делает список прокруткой, и заголовки групп перестают липнуть к колонке
+  return cx('m-0 list-none bg-surface p-0', kind === 'disclosed' ? 'border-y border-line' : 'overflow-clip rounded-surface border border-line')
+}
+
 /** Список строк (Carbon: ContainedList). */
 export function ContainedList({ label, action, kind = 'on-page', isInset = false, size, more, children, className, 'aria-label': name, ...rest }: ContainedListProps) {
   const id = useId()
@@ -89,8 +96,7 @@ export function ContainedList({ label, action, kind = 'on-page', isInset = false
           role="list"
           aria-labelledby={label ? `${id}-label` : undefined}
           aria-label={label ? undefined : name}
-          // clip, а не hidden: hidden делает список прокруткой, и заголовки групп перестают липнуть к колонке
-          className={cx('m-0 list-none bg-surface p-0', kind === 'disclosed' ? 'border-y border-line' : 'overflow-clip rounded-surface border border-line')}
+          className={listBox(kind)}
         >
           <ListContext.Provider value={{ size, inset: isInset }}>{stackTrailingGroups(children)}</ListContext.Provider>
         </ul>
@@ -268,5 +274,38 @@ export function ContainedListGroup({ label, count = null, expanded = true, onTog
         </ul>
       )}
     </li>
+  )
+}
+
+export interface ContainedListSkeletonProps {
+  /** Сколько строк-заглушек: столько, сколько обычно видно, а не одна строка «Загрузка…». */
+  rowCount?: number
+  /** У строк есть текст под заголовком — заглушка в две строки. */
+  withText?: boolean
+  /** Подпись списка, если она известна до данных. */
+  label?: ReactNode
+  kind?: ContainedListKind
+  size?: Size
+  /** Что грузится — для читалки. */
+  'aria-label'?: string
+}
+
+/**
+ * Место списка при загрузке — та же форма (паттерн «Загрузка», как `DataTableSkeleton` у таблицы): та же коробка и линии строк,
+ * в строке — заглушка заголовка (и текста). Коробка берётся из того же места, что у списка: скелет не разойдётся с ним видом.
+ */
+export function ContainedListSkeleton({ rowCount = 5, withText = false, label, kind = 'on-page', size, 'aria-label': name = 'Загружается' }: ContainedListSkeletonProps) {
+  return (
+    <div data-slot="contained-list-skeleton" data-kind={kind} aria-busy="true" aria-label={name} className="flex min-w-0 flex-col gap-items">
+      {label && <div className={kind === 'disclosed' ? 'text-caption text-fg-muted' : 'text-heading text-fg'}>{label}</div>}
+      <ul role="list" className={listBox(kind)}>
+        {Array.from({ length: rowCount }, (_, i) => (
+          <li key={i} data-part="skeleton-row" className={cx('flex min-w-0 flex-col justify-center gap-tight border-b border-line px-blocks py-items last:border-b-0', rowHeight(size))}>
+            <SkeletonText width={i % 2 ? '40%' : '55%'} />
+            {withText && <SkeletonText width="80%" />}
+          </li>
+        ))}
+      </ul>
+    </div>
   )
 }

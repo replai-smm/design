@@ -15,15 +15,15 @@ const tile = (above: React.ReactNode, below: React.ReactNode = 'детали', p
 )
 
 describe('одна поверхность', () => {
-  it('у всех поверхностей — та же анатомия: слой, рамка, угол; заголовок — роль heading', () => {
+  it('у всех поверхностей — та же анатомия: слой, рамка, угол; заголовок — роль heading (подложку тона у «ошибки» и «внимания» держит Г1 ниже)', () => {
     const { container } = render(
       <>
         <Tile>своё</Tile>
         <ClickableTile href="#x">переход</ClickableTile>
         {tile('Плитка')}
         <StatTile value={1} label="подпись" />
-        <InlineNotification kind="error" title="Беда" />
-        <ActionableNotification kind="error" title="Беда" actionButtonLabel="Повторить" hasFocus={false} />
+        <InlineNotification kind="info" title="Сведения" />
+        <ActionableNotification kind="info" title="Сведения" actionButtonLabel="Повторить" hasFocus={false} />
         <StateView kind="ошибка" title="Не загрузилось" />
         <ChartFrame title="График" summary="вывод" />
       </>,
@@ -164,7 +164,7 @@ describe('уведомления (Carbon: InlineNotification, ActionableNotifica
     expect(screen.queryByRole('status')).toBeNull()
   })
 
-  it('ActionableNotification: alertdialog, фокус на действии, Tab по кругу, Esc закрывает; inline — тихая кнопка, без него — с рамкой и тенью', () => {
+  it('ActionableNotification: alertdialog, фокус на действии, Tab по кругу, Esc закрывает; inline — вторая кнопка с рамкой (Б2), без него — третья и тень', () => {
     const onAction = vi.fn()
     const onClose = vi.fn()
     const { container, rerender } = render(<ActionableNotification kind="warning" title="Не загрузилось" subtitle="Сервер молчит" actionButtonLabel="Повторить" onActionButtonClick={onAction} onClose={onClose} />)
@@ -183,8 +183,33 @@ describe('уведомления (Carbon: InlineNotification, ActionableNotifica
     expect(onClose).toHaveBeenCalled()
     expect(container.querySelector('[data-slot=actionable-notification]')).toBeNull()
     rerender(<ActionableNotification key="b" inline hasFocus={false} role="status" kind="info" title="Б" actionButtonLabel="Открыть" />)
-    expect(screen.getByRole('button', { name: 'Открыть' }).dataset.kind).toBe('ghost')
+    expect(screen.getByRole('button', { name: 'Открыть' }).dataset.kind).toBe('secondary')
     expect(document.activeElement).not.toBe(screen.getByRole('button', { name: 'Открыть' }))
+  })
+})
+
+describe('Г1: ждущее человека бросается в глаза', () => {
+  it('«ошибка» и «внимание» — на подложке своего тона, сведения и успех — на поверхности; у уведомления в потоке и с действием', () => {
+    // Приманка: подложку «внимания» снова сделали белой или серой (как в эскизе до правила) — красное.
+    const bg = (el: HTMLElement) => el.className.split(/\s+/).filter((c) => c.startsWith('bg-'))
+    const cases = [
+      ['warning', 'bg-warning-bg'],
+      ['error', 'bg-danger-bg'],
+      ['info', 'bg-surface'],
+      ['success', 'bg-surface'],
+    ] as const
+    for (const [kind, want] of cases) {
+      const { unmount } = render(
+        <>
+          <InlineNotification kind={kind} title="в потоке" hideCloseButton />
+          <ActionableNotification kind={kind} inline role="status" hasFocus={false} title="с действием" actionButtonLabel="Сделать" hideCloseButton />
+        </>,
+      )
+      const boxes = [...document.querySelectorAll<HTMLElement>(`[data-kind="${kind}"][data-mark]`)]
+      expect(boxes).toHaveLength(2)
+      for (const box of boxes) expect(bg(box)).toEqual([want])
+      unmount()
+    }
   })
 })
 

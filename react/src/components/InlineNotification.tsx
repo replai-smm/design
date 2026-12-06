@@ -45,9 +45,15 @@ export function NotificationIcon({ kind, description }: { kind: NotificationKind
   return <Icon tone={NOTIFICATION_TONE[kind]} label={description ?? KIND_WORD[kind]} className="mt-tight shrink-0" />
 }
 
+/**
+ * Подложка уведомления (Г1): «ошибка» и «внимание» ждут человека — подложка их тона, она бросается в глаза; сведения и
+ * успех — поверхность. Серой или белой коробки у «внимания» не бывает: тогда настоящее «внимание» тонет.
+ */
+const KIND_BG: Record<NotificationKind, string> = { error: 'bg-danger-bg', warning: 'bg-warning-bg', info: 'bg-surface', success: 'bg-surface' }
+
 /** Каркас уведомления: метка, знак, слова и кнопки — у всех трёх видов один. */
 export function notificationFrame(kind: NotificationKind) {
-  return { 'data-kind': kind, 'data-mark': TONE[NOTIFICATION_TONE[kind]].key, className: cx('flex min-w-0 items-start gap-items p-blocks text-body', SURFACE, MARK, KIND_MARK[kind]) }
+  return { 'data-kind': kind, 'data-mark': TONE[NOTIFICATION_TONE[kind]].key, className: cx('flex min-w-0 items-start gap-items p-blocks text-body', SURFACE.replace('bg-surface', KIND_BG[kind]), MARK, KIND_MARK[kind]) }
 }
 
 /** Закрыть: открыто ли и обработчик кнопки (как у Carbon: onCloseButtonClick, затем onClose). */
@@ -195,7 +201,8 @@ export function ActionableNotification({
         {children}
         {actionButtonLabel && (
           <div className="pt-tight">
-            <Button ref={action} kind={inline ? 'ghost' : 'tertiary'} size="sm" onClick={onActionButtonClick}>
+            {/* Кнопка вне строки всегда видна границей (Б2): в потоке — вторая с рамкой, у всплывшей — третья */}
+            <Button ref={action} kind={inline ? 'secondary' : 'tertiary'} size="sm" onClick={onActionButtonClick}>
               {actionButtonLabel}
             </Button>
           </div>

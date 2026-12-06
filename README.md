@@ -42,7 +42,7 @@
 | Элементы | Icon, Button, ButtonSet, IconButton, Heading, Link, Tag, AILabel, DismissibleTag, IconIndicator, CountBadge, Avatar, InlineLoading, Meter, ProgressIndicator, ProgressStep, Tooltip, Toggletip, ToggletipLabel, ToggletipButton, ToggletipContent, Accordion, AccordionItem, ContentSwitcher, Switch, Delta, SkeletonText, SkeletonPlaceholder, Prose, ProseHtml, Chart |
 | Поля | TextInput, PasswordInput, TextArea, NumberInput, Select, SelectItem, SelectItemGroup, SelectGroup, Checkbox, CheckboxGroup, RadioButton, RadioButtonGroup, Toggle, ComboBox, FileUploader, FileUploaderItem, Search, Form, FormGroup |
 | Поверхности | Tile, ClickableTile, ExpandableTile, TileAboveTheFoldContent, TileBelowTheFoldContent, StatTile, InlineNotification, ActionableNotification, StateView, CodeSnippet, ChartFrame |
-| Коллекции | DataTable, Table, TableContainer, TableHead, TableRow, TableHeader, TableBody, TableCell, DataTableSkeleton, ContainedList, ContainedListItem, ContainedListGroup, Pagination |
+| Коллекции | DataTable, Table, TableContainer, TableHead, TableRow, TableHeader, TableBody, TableCell, DataTableSkeleton, ContainedList, ContainedListItem, ContainedListGroup, ContainedListSkeleton, Pagination |
 | Слои | Modal (окно и шторка), ConfirmProvider, ShortcutProvider, ShortcutListButton, OverflowMenu, OverflowMenuItem, Toaster |
 | Составные | Tabs, TabList, Tab, TabPanels, TabPanel, FilterBar, ThreeColumn, ChatThread, ReplyBox, Header, HeaderMenuButton, HeaderName, HeaderNavigation, HeaderMenuItem, HeaderGlobalBar, HeaderGlobalAction, HeaderPanel, SideNav, SideNavItems, SideNavLink, SideNavPanel, SideNavDivider, SkipToContent |
 

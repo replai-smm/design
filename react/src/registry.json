@@ -594,6 +594,14 @@
         "slot": "contained-list"
       }
     },
+    "ContainedListSkeleton": {
+      "level": "Коллекции",
+      "file": "ContainedList.tsx",
+      "meaning": "место списка при загрузке",
+      "anatomy": {
+        "slot": "contained-list-skeleton"
+      }
+    },
     "ContainedListItem": {
       "level": "Коллекции",
       "file": "ContainedList.tsx",
