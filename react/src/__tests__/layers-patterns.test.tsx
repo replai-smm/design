@@ -1,7 +1,7 @@
 /** Слои и составные: окно и шторка, подтверждение, всплывашка, меню «…»; вкладки, ряд сегментов, фильтры, три колонки, переписка, поле ответа, текст ответа. */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, screen, fireEvent, within, act, waitFor, cleanup } from '@testing-library/react'
-import { Button, ChatThread, ConfirmProvider, ContentSwitcher, CountBadge, FilterBar, Modal, OverflowMenu, OverflowMenuItem, Prose, ReplyBox, Switch, Tab, TabList, TabPanel, TabPanels, Tabs, TextInput, ThreeColumn, Toaster, useConfirm, useToast, useUrlFilters } from '../index'
+import { Button, ChatThread, ConfirmProvider, ContentSwitcher, CountBadge, FilterBar, Modal, OverflowMenu, OverflowMenuItem, Popover, PopoverContent, Prose, ReplyBox, Switch, Tab, TabList, TabPanel, TabPanels, Tabs, TextInput, ThreeColumn, Toaster, useConfirm, useToast, useUrlFilters } from '../index'
 import { chat, chatFailed } from '../stories/fixtures'
 import { Edit, TrashCan } from '../lib/icons.gen'
 import { readFileSync } from 'node:fs'
@@ -156,6 +156,32 @@ describe('всплывашка и меню «…»', () => {
     fireEvent.click(within(menu).getByRole('menuitem', { name: 'Переименовать' }))
     expect(onRename).toHaveBeenCalled()
     expect(onClose).toHaveBeenCalled()
+  })
+})
+
+describe('панель под кнопкой (Carbon: Popover)', () => {
+  // А3: поверхность слоя (край, фон, угол, тень) даёт ДС — экран своей не рисует. Приманка — панель вне Popover.
+  it('открытая панель — поверхность слоя с краем и тенью; закрытой нет', () => {
+    const { rerender } = render(
+      <Popover open>
+        <Button kind="secondary">Рамка</Button>
+        <PopoverContent aria-label="Рамка">выбор</PopoverContent>
+      </Popover>,
+    )
+    const panel = screen.getByLabelText('Рамка', { selector: '[data-slot="popover-content"]' })
+    for (const c of ['border', 'border-line', 'bg-surface', 'rounded-surface', 'shadow-raised']) expect(panel.className.split(/\s+/)).toContain(c)
+    rerender(
+      <Popover open={false}>
+        <Button kind="secondary">Рамка</Button>
+        <PopoverContent aria-label="Рамка">выбор</PopoverContent>
+      </Popover>,
+    )
+    expect(document.querySelector('[data-slot="popover-content"]')).toBeNull()
+  })
+
+  it('приманка: панель вне Popover — ошибка в разработке', () => {
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(() => render(<PopoverContent>выбор</PopoverContent>)).toThrow(/только внутри Popover/)
   })
 })
 

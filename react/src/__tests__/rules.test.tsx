@@ -70,6 +70,7 @@ const PROMISED: Record<string, string[]> = {
   'ContainedList.stories.tsx': ALL,
   'Pagination.stories.tsx': ['обычное', 'много'],
   'Modal.stories.tsx': ['обычное', 'загрузка', 'ошибка'],
+  'Popover.stories.tsx': ['обычное'],
   'OverflowMenu.stories.tsx': ['обычное'],
   'Toaster.stories.tsx': ['обычное'],
   'Tabs.stories.tsx': ['обычное', 'много'],

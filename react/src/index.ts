@@ -54,6 +54,7 @@ export { Modal, ConfirmProvider, useConfirm, type ModalProps, type ConfirmOption
 export { ShortcutProvider, ShortcutListButton, type ShortcutProviderProps, type ShortcutListButtonProps } from './components/Shortcuts'
 export { useShortcut } from './components/Shortcuts'
 export { OverflowMenu, OverflowMenuItem, type OverflowMenuProps, type OverflowMenuItemProps } from './components/OverflowMenu'
+export { Popover, PopoverContent, type PopoverProps, type PopoverContentProps } from './components/Popover'
 export { Toaster, useToast, type ToasterProps, type ToastNotificationProps } from './components/Toaster'
 
 // Составные

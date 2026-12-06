@@ -670,6 +670,19 @@
       "file": "OverflowMenu.tsx",
       "meaning": "пункт меню действий"
     },
+    "Popover": {
+      "level": "Слои",
+      "file": "Popover.tsx",
+      "meaning": "панель под кнопкой с любым содержимым",
+      "near": {
+        "OverflowMenu": "меню — список действий; панель — любое содержимое (выбор, дерево галочек), закрывает её тот, кто открыл (Carbon: OverflowMenu и Popover)"
+      }
+    },
+    "PopoverContent": {
+      "level": "Слои",
+      "file": "Popover.tsx",
+      "meaning": "сама панель под кнопкой"
+    },
     "Toaster": {
       "level": "Слои",
       "file": "Toaster.tsx",
