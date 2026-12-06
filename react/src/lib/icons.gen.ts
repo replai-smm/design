@@ -8,6 +8,7 @@ export const ICONS = {
   "arrow-right": {"viewBox":"0 0 16 16","parts":[["path",{"d":"M9.3 3.7 13.1 7.5 1 7.5 1 8.5 13.1 8.5 9.3 12.3 10 13 15 8 10 3z"}]]},
   "activity": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M12,29a1,1,0,0,1-.92-.62L6.33,17H2V15H7a1,1,0,0,1,.92.62L12,25.28,20.06,3.65A1,1,0,0,1,21,3a1,1,0,0,1,.93.68L25.72,15H30v2H25a1,1,0,0,1-.95-.68L21,7,12.94,28.35A1,1,0,0,1,12,29Z"}]]},
   "analytics": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M4,2H2V28a2,2,0,0,0,2,2H30V28H4Z"}],["path",{"d":"M30,9H23v2h3.59L19,18.59l-4.29-4.3a1,1,0,0,0-1.42,0L6,21.59,7.41,23,14,16.41l4.29,4.3a1,1,0,0,0,1.42,0L28,12.41V16h2Z"}]]},
+  "archive": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M14 19H18V21H14z"}],["path",{"d":"M6,2V28a2,2,0,0,0,2,2H24a2,2,0,0,0,2-2V2ZM24,28H8V16H24Zm0-14H8V10H24ZM8,8V4H24V8Z"}]]},
   "attachment": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M28.1,18.9L13.1,3.9c-2.5-2.6-6.6-2.6-9.2-0.1S1.3,10.5,3.9,13c0,0,0.1,0.1,0.1,0.1L6.8,16l1.4-1.4l-2.9-2.9\tC3.6,10,3.6,7.1,5.3,5.4s4.6-1.8,6.3-0.1c0,0,0,0,0.1,0.1l14.9,14.9c1.8,1.7,1.8,4.6,0.1,6.3c-1.7,1.8-4.6,1.8-6.3,0.1\tc0,0,0,0-0.1-0.1l-7.4-7.4c-1-1-0.9-2.6,0-3.5c1-0.9,2.5-0.9,3.5,0l4.1,4.1l1.4-1.4c0,0-4.2-4.2-4.2-4.2c-1.8-1.7-4.6-1.6-6.3,0.2\tc-1.6,1.7-1.6,4.4,0,6.2l7.5,7.5c2.5,2.6,6.6,2.6,9.2,0.1S30.7,21.5,28.1,18.9C28.1,19,28.1,18.9,28.1,18.9L28.1,18.9z"}]]},
   "chat": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M17.74,30,16,29l4-7h6a2,2,0,0,0,2-2V8a2,2,0,0,0-2-2H6A2,2,0,0,0,4,8V20a2,2,0,0,0,2,2h9v2H6a4,4,0,0,1-4-4V8A4,4,0,0,1,6,4H26a4,4,0,0,1,4,4V20a4,4,0,0,1-4,4H21.16Z"}],["path",{"d":"M8 10H24V12H8z"}],["path",{"d":"M8 16H18V18H8z"}]]},
   "edit": {"viewBox":"0 0 32 32","parts":[["path",{"d":"M2 26H30V28H2z"}],["path",{"d":"M25.4,9c0.8-0.8,0.8-2,0-2.8c0,0,0,0,0,0l-3.6-3.6c-0.8-0.8-2-0.8-2.8,0c0,0,0,0,0,0l-15,15V24h6.4L25.4,9z M20.4,4L24,7.6\tl-3,3L17.4,7L20.4,4z M6,22v-3.6l10-10l3.6,3.6l-10,10H6z"}]]},
@@ -83,6 +84,7 @@ export const ArrowLeft = icon("arrow-left", 'ArrowLeft')
 export const ArrowRight = icon("arrow-right", 'ArrowRight')
 export const Activity = icon("activity", 'Activity')
 export const Analytics = icon("analytics", 'Analytics')
+export const Archive = icon("archive", 'Archive')
 export const Attachment = icon("attachment", 'Attachment')
 export const Chat = icon("chat", 'Chat')
 export const Edit = icon("edit", 'Edit')

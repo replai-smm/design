@@ -456,6 +456,16 @@ describe('ход работы', () => {
 })
 
 describe('разница и график', () => {
+  it('разница в своей мере — словами продукта, без тона; приманка: единица и слова вместе — ошибка', () => {
+    const { container } = render(<Delta value={-200} text="3 ч 20 мин" tone={false} />)
+    const d = container.querySelector('[data-slot="delta"]')!
+    expect(d.getAttribute('data-direction')).toBe('down')
+    expect(d.textContent).toBe('меньше на3 ч 20 мин')
+    expect(d.querySelector('svg')?.getAttribute('class') ?? '').not.toMatch(/text-(success|danger)/)
+    quiet()
+    expect(() => render(<Delta value={5} unit="%" text="5" />)).toThrow(/либо единица/)
+  })
+
   it('разница: проценты и рубли словами; перерасход — знак «опасно»; ноль — без стрелки', () => {
     expect(deltaText(12.5)).toBe('12,5%')
     expect(deltaText(-1234, '₽')).toBe('1\u00a0234 ₽')
