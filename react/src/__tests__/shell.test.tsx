@@ -210,6 +210,38 @@ describe('панель у левой панели', () => {
     expect(onClose).toHaveBeenCalled()
   })
 
+  it('панель — как окно по фокусу: фокус внутрь, Tab по кругу внутри, после закрытия — обратно на пункт', () => {
+    // Приманка: фокус остаётся на пункте левой панели — на телефоне меню держит Tab у себя, до панели не дойти.
+    function Shell({ open }: { open: boolean }) {
+      return (
+        <>
+          <SideNav aria-label="Разделы" expanded>
+            <SideNavItems>
+              <SideNavLink onClick={() => {}} panelExpanded={open}>
+                Пульс
+              </SideNavLink>
+            </SideNavItems>
+          </SideNav>
+          <SideNavPanel title="Пульс" expanded={open} onClose={() => {}} footer={<button type="button">Открыть раздел</button>}>
+            <p>Срез</p>
+          </SideNavPanel>
+        </>
+      )
+    }
+    const { rerender } = render(<Shell open={false} />)
+    const item = screen.getByRole('button', { name: /Пульс/ })
+    item.focus()
+    rerender(<Shell open />)
+    const panel = document.querySelector<HTMLElement>('[data-slot="side-nav-panel"]')!
+    expect(panel.contains(document.activeElement)).toBe(true)
+    const last = within(panel).getByRole('button', { name: 'Открыть раздел' })
+    last.focus()
+    fireEvent.keyDown(last, { key: 'Tab' })
+    expect(document.activeElement).toBe(within(panel).getByRole('button', { name: 'Закрыть' }))
+    rerender(<Shell open={false} />)
+    expect(document.activeElement).toBe(item)
+  })
+
   it('пункт с открытой панелью выглядит иначе, чем открытый раздел: выбранным остаётся один пункт', () => {
     render(
       <SideNav aria-label="Разделы" expanded>

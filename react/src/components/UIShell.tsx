@@ -323,8 +323,28 @@ export interface SideNavPanelProps extends Omit<HTMLAttributes<HTMLElement>, 'ar
  * Порядок: заголовок · вывод (`summary`) со сведениями (`meta`) · тело во всю ширину · низ (`footer`). Ширина — колонка
  * `panel`; на телефоне — во всю ширину под шапкой.
  */
-export function SideNavPanel({ title, expanded = false, onClose, summary, meta, footer, className, children, ...rest }: SideNavPanelProps) {
+export function SideNavPanel({ title, expanded = false, onClose, summary, meta, footer, className, onKeyDown, children, ...rest }: SideNavPanelProps) {
   const box = useRef<HTMLElement | null>(null)
+  // Панель поверх экрана — как окно (А3): фокус внутрь, Tab по кругу внутри, после закрытия — обратно на пункт, который
+  // её открыл. Иначе фокус остаётся в левой панели, а на телефоне меню держит Tab у себя — до панели не дойти.
+  useEffect(() => {
+    if (!expanded) return
+    const from = document.activeElement instanceof HTMLElement ? document.activeElement : null
+    focusable(box.current)[0]?.focus()
+    return () => {
+      if (from?.isConnected) from.focus()
+    }
+  }, [expanded])
+  const cycle = (e: KeyboardEvent<HTMLElement>) => {
+    onKeyDown?.(e)
+    if (e.key !== 'Tab') return
+    const all = focusable(box.current)
+    const edge = e.shiftKey ? all[0] : all[all.length - 1]
+    if (all.length > 0 && document.activeElement === edge) {
+      e.preventDefault()
+      ;(e.shiftKey ? all[all.length - 1] : all[0])?.focus()
+    }
+  }
   useEffect(() => {
     if (!expanded) return
     const away = (e: PointerEvent) => {
@@ -350,6 +370,7 @@ export function SideNavPanel({ title, expanded = false, onClose, summary, meta, 
       ref={box}
       data-slot="side-nav-panel"
       aria-label={title}
+      onKeyDown={cycle}
       className={cx('fixed bottom-0 left-0 top-touch z-30 flex w-full flex-col border-r border-line bg-surface shadow-overlay ds-beside-nav lg:w-panel', className)}
       {...rest}
     >
