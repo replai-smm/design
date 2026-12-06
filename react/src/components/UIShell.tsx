@@ -328,11 +328,13 @@ export interface SideNavPanelProps extends Omit<HTMLAttributes<HTMLElement>, 'ar
 export function SideNavPanel({ title, expanded = false, onClose, summary, meta, footer, className, onKeyDown, children, ...rest }: SideNavPanelProps) {
   const box = useRef<HTMLElement | null>(null)
   // Панель поверх экрана — как окно (А3): фокус внутрь, Tab по кругу внутри, после закрытия — обратно на пункт, который
-  // её открыл. Иначе фокус остаётся в левой панели, а на телефоне меню держит Tab у себя — до панели не дойти.
+  // её открыл. Иначе фокус остаётся в левой панели, а на телефоне меню держит Tab у себя — до панели не дойти. Фокус
+  // берёт сама панель, а не первая кнопка: фокус от скрипта браузер считает клавиатурным, и у «Закрыть» всплыла бы
+  // подсказка — при каждом открытии и за краем панели.
   useEffect(() => {
     if (!expanded) return
     const from = document.activeElement instanceof HTMLElement ? document.activeElement : null
-    focusable(box.current)[0]?.focus()
+    box.current?.focus()
     return () => {
       if (from?.isConnected) from.focus()
     }
@@ -341,8 +343,9 @@ export function SideNavPanel({ title, expanded = false, onClose, summary, meta, 
     onKeyDown?.(e)
     if (e.key !== 'Tab') return
     const all = focusable(box.current)
+    // С самой панели Shift+Tab идёт на последнее внутри, а не за панель.
     const edge = e.shiftKey ? all[0] : all[all.length - 1]
-    if (all.length > 0 && document.activeElement === edge) {
+    if (all.length > 0 && (document.activeElement === edge || (e.shiftKey && document.activeElement === box.current))) {
       e.preventDefault()
       ;(e.shiftKey ? all[all.length - 1] : all[0])?.focus()
     }
@@ -373,8 +376,9 @@ export function SideNavPanel({ title, expanded = false, onClose, summary, meta, 
       ref={box}
       data-slot="side-nav-panel"
       aria-label={title}
+      tabIndex={-1}
       onKeyDown={cycle}
-      className={cx('fixed bottom-0 left-0 top-touch z-30 flex w-full flex-col border-r border-line bg-surface shadow-overlay ds-beside-nav lg:w-panel', className)}
+      className={cx('fixed bottom-0 left-0 top-touch z-30 flex w-full outline-none flex-col border-r border-line bg-surface shadow-overlay ds-beside-nav lg:w-panel', className)}
       {...rest}
     >
       <div className="flex shrink-0 items-center justify-between gap-items border-b border-line py-tight pr-tight pl-blocks">

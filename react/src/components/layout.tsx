@@ -237,7 +237,7 @@ export function PageHeader({ title, subtitle: about, pageActions, tabs, compact 
   )
   return (
     <header data-slot="page-header" data-column={column ? '' : undefined} className={cx('flex min-w-0 flex-col', compact ? 'gap-items' : 'gap-blocks', column && 'w-full max-w-window')}>
-      <div className="flex min-w-0 items-start justify-between gap-blocks">
+      <div className="flex min-w-0 flex-wrap items-start justify-between gap-x-blocks gap-y-items">
         {subtitle ? (
           <div className="flex min-w-0 flex-col gap-tight">
             {h1}
@@ -246,7 +246,7 @@ export function PageHeader({ title, subtitle: about, pageActions, tabs, compact 
         ) : (
           h1
         )}
-        {pageActions && <div className="flex shrink-0 items-center gap-items">{pageActions}</div>}
+        {pageActions && <div className="flex min-w-0 flex-wrap items-center gap-items">{pageActions}</div>}
       </div>
       {tabs}
     </header>
