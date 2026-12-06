@@ -33,6 +33,7 @@ import {
   Modal,
   niceMax,
   Page,
+  PageColumn,
   PageHeader,
   ProgressIndicator,
   ProgressStep,
@@ -558,6 +559,25 @@ describe('раскладка, заголовки, подсказка, справ
     render(<PageHeader title="Условия оплаты" subtitle="Когда и как списываются деньги." pageActions={<Button kind="ghost">Ещё</Button>} />)
     expect(screen.getByRole('heading', { level: 1, name: 'Условия оплаты' }).nextSibling?.textContent).toBe('Когда и как списываются деньги.')
     expect(screen.getByRole('button', { name: 'Ещё' })).toBeTruthy()
+  })
+
+  // В2, слово Саши 06.12 «окно сбоку — да»: колонка окна и её шапка стоят у левого края области работы, на одной линии.
+  // Приманка — колонка или шапка, поставленная по центру (`mx-auto`, `margin-inline: auto`).
+  it('колонка окна и её шапка — у левого края, не по центру (В2)', () => {
+    const { container } = render(
+      <Page header={<PageHeader title="Темы" column />}>
+        <PageColumn>
+          <p>Строка</p>
+        </PageColumn>
+      </Page>,
+    )
+    const column = container.querySelector<HTMLElement>('[data-slot="page-column"]')!
+    const header = container.querySelector<HTMLElement>('[data-slot="page-header"]')!
+    for (const el of [column, header]) {
+      expect(el.className).toContain('max-w-window')
+      expect(el.className).not.toMatch(/(^|\s)(mx-auto|ms-auto|ml-auto|justify-self-center|self-center)(\s|$)/)
+      expect(el.style.marginLeft + el.style.marginInline).not.toContain('auto')
+    }
   })
 
   it('липкая полоса низа — одна на страницу: вторая — ошибка в разработке', () => {

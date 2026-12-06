@@ -81,20 +81,16 @@ export const СВкладками: S = {
   },
 }
 
-/** Колонка окна (672): по центру области или у края сетки на линии заголовка — до выбора хозяина оба вида. */
+/** Колонка окна (672): у левого края области, на одной линии с заголовком и вкладками страницы. */
 export const КолонкаОкна: S = {
   args: {
-    header: <PageHeader title="Проекты" subtitle="Все проекты команды." />,
+    header: <PageHeader title="Проекты" subtitle="Все проекты команды." column />,
     children: (
-      <Stack gap={6}>
-        {(['center', 'start'] as const).map((a) => (
-          <PageColumn key={a} align={a}>
-            <Tile>
-              <p className="m-0 text-body">Колонка: {a === 'center' ? 'по центру' : 'у края сетки'}</p>
-            </Tile>
-          </PageColumn>
-        ))}
-      </Stack>
+      <PageColumn>
+        <Tile>
+          <p className="m-0 text-body">Колонка окна стоит на линии заголовка.</p>
+        </Tile>
+      </PageColumn>
     ),
   },
 }
