@@ -332,6 +332,14 @@ describe('метка и индикатор (Carbon: Tag, IconIndicator)', () => 
     expect(() => render(<IconIndicator kind="failed" label="" />)).toThrow(/нет слова/)
   })
 
+  it('IconIndicator strong: вывод экрана — жирно и цветом текста, знак того же кегля', () => {
+    const { container } = render(<IconIndicator kind="failed" label="2 беды" strong />)
+    const word = container.querySelector('strong')
+    expect(word?.textContent, 'наживка: вывод тем же тихим словом, что строки под ним').toBe('2 беды')
+    expect(word!.className).toContain('text-fg')
+    expect(container.querySelector('svg')!.getAttribute('class')).toContain(ICON_INDICATOR.failed.mark)
+  })
+
   it('«решение» — фиолетовый тон с подложкой у наших компонентов (счётчик со знаком, значок); в порядке внимания — сразу за «опасно»; у пар Carbon его нет', () => {
     const { container } = render(
       <>
@@ -714,6 +722,18 @@ describe('раскладка, заголовки, подсказка, справ
     expect(b.querySelector('svg[data-icon=information]')).toBeTruthy()
     fireEvent.click(b)
     expect(screen.getByRole('dialog', { name: 'Подробнее: срок' }).textContent).toBe('Сколько дней хранятся записи.')
+  })
+
+  it('Toggletip: справка не выходит за экран — не выше оставшегося места, длинная прокручивается внутри', () => {
+    render(
+      <Toggletip defaultOpen>
+        <ToggletipButton label="Подробнее: ВКонтакте" />
+        <ToggletipContent>Длинная справка</ToggletipContent>
+      </Toggletip>,
+    )
+    const cls = screen.getByRole('dialog', { name: 'Подробнее: ВКонтакте' }).className
+    expect(cls, 'наживка: справка растёт за низ экрана, конец не долистать').toContain('max-h-(--radix-popover-content-available-height)')
+    expect(cls).toContain('overflow-y-auto')
   })
 
   it('раскрытие: кнопка во всю строку, aria-expanded и aria-controls, закрытое — inert; onHeadingClick; open меняет состояние', () => {

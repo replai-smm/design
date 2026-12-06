@@ -325,6 +325,27 @@ describe('ContainedList', () => {
     expect(rows[1]!.querySelector('svg'), 'наживка: строка-переход без шеврона — не видно, что она открывается').not.toBeNull()
   })
 
+  it('наведение заливает шапку строки целиком — вместе с колонкой действия; приманка: заливка только у кнопки строки', () => {
+    render(
+      <ContainedList label="Части">
+        <ContainedListItem title="Поток комментариев" tone="danger" details="1 из 4 групп не в порядке" action={<Button kind="secondary" size="sm" renderIcon={Add}>Переподключить</Button>}>
+          доставка сломана
+        </ContainedListItem>
+        <ContainedListGroup label="Работают" count={2} expanded={false} onToggle={() => {}} action={<Button kind="secondary" size="sm" renderIcon={Add}>Все</Button>}>
+          <ContainedListItem title="Разбор" />
+        </ContainedListGroup>
+      </ContainedList>,
+    )
+    const head = document.querySelector<HTMLElement>('[data-part="row-head"]')!
+    const press = head.querySelector<HTMLElement>('[data-part="row-press"]')!
+    expect(head.contains(head.querySelector('[data-part="row-action"]')), 'действие — в той же шапке, что и нажатие строки').toBe(true)
+    expect(head.className, 'заливка наведения — у шапки строки целиком').toContain('has-[[data-part=row-press]:enabled:hover]:bg-hover')
+    expect(press.className, 'наживка: заливка у кнопки строки обрывается перед колонкой действия').not.toContain('hover:bg-hover')
+    const group = document.querySelector<HTMLElement>('[data-part="group-head"]')!
+    expect(group.className).toContain('has-[[data-part=group-press]:hover]:bg-hover')
+    expect(group.querySelector<HTMLElement>('[data-part="group-press"]')!.className, 'наживка: заливка группы — только у её кнопки').not.toContain('hover:bg-hover')
+  })
+
   it('строка со знаком беды или внимания — на подложке своего тона; приманки: без тона и беда на «warning»', () => {
     render(
       <ContainedList label="Группы">

@@ -206,9 +206,10 @@ export function ContainedListItem({ action, title, meta, children, disabled = fa
       className={cx('relative min-w-0 aria-[current=true]:bg-selected', tone ? ROW_TONE_BG[tone] : 'bg-surface', inset ? 'ds-rule-inset' : 'border-b border-line last:border-b-0', className)}
       {...rest}
     >
-      <div className={cx('flex min-w-0 flex-wrap gap-x-items md:flex-nowrap', placed ? 'items-start' : 'items-center')}>
+      {/* Наведение на строку заливает её шапку целиком, вместе с колонкой действия: кнопка действия — часть строки, а не чужая. */}
+      <div data-part="row-head" className={cx('flex min-w-0 flex-wrap gap-x-items md:flex-nowrap has-[[data-part=row-press]:enabled:hover]:bg-hover', placed ? 'items-start' : 'items-center')}>
         {press ? (
-          <button type="button" disabled={disabled} onClick={press} aria-expanded={expandable ? expanded : undefined} aria-controls={expandable ? detailsId : undefined} className={cx(pad, 'cursor-pointer text-fg hover:bg-hover disabled:cursor-not-allowed disabled:text-fg-disabled', FOCUS)}>
+          <button type="button" data-part="row-press" disabled={disabled} onClick={press} aria-expanded={expandable ? expanded : undefined} aria-controls={expandable ? detailsId : undefined} className={cx(pad, 'cursor-pointer text-fg disabled:cursor-not-allowed disabled:text-fg-disabled', FOCUS)}>
             {content}
           </button>
         ) : (
@@ -329,9 +330,9 @@ export function ContainedListGroup({ label, count = null, expanded = true, onTog
   const pinned: CSSProperties | undefined = below === null ? undefined : { bottom: `calc(${below} * (var(--ds-size-dense) + 1px))` }
   return (
     <li data-slot="contained-list-group" data-expanded={expanded} style={pinned} className={cx('m-0 list-none border-t border-line first:border-t-0', pinned && 'sticky z-10')}>
-      <div data-part="group-head" className={cx('flex min-w-0 items-stretch bg-canvas', expanded && 'sticky top-0 z-10')}>
+      <div data-part="group-head" className={cx('flex min-w-0 items-stretch bg-canvas has-[[data-part=group-press]:hover]:bg-hover', expanded && 'sticky top-0 z-10')}>
         {onToggle ? (
-          <button type="button" aria-expanded={expanded} onClick={onToggle} className={cx(bar, 'cursor-pointer hover:bg-hover', FOCUS)}>
+          <button type="button" data-part="group-press" aria-expanded={expanded} onClick={onToggle} className={cx(bar, 'cursor-pointer', FOCUS)}>
             {head}
           </button>
         ) : (
