@@ -3,6 +3,7 @@ import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
 import { render, screen, fireEvent, within, act, waitFor } from '@testing-library/react'
 import { Button, ChatThread, ConfirmProvider, ContentSwitcher, CountBadge, FilterBar, Modal, OverflowMenu, OverflowMenuItem, Prose, ReplyBox, Switch, Tab, TabList, TabPanel, TabPanels, Tabs, TextInput, ThreeColumn, Toaster, useConfirm, useToast, useUrlFilters } from '../index'
 import { chat, chatFailed } from '../stories/fixtures'
+import { Edit, TrashCan } from '../lib/icons.gen'
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 
@@ -349,6 +350,63 @@ describe('переписка', () => {
     expect(screen.getByText('весть').closest('[data-slot=tile]')).toBeNull()
     expect(screen.getByText('весть').closest('[data-part=notice]')?.className).toContain('text-caption')
     expect(screen.getByText('в очереди')).toBeTruthy()
+  })
+
+  it('действия сообщения — по правилу строки (Б4): одно на виду, второе видимое и кнопка-текст краснеют', () => {
+    const msg = (actions: React.ReactNode) => [{ id: 'o', direction: 'out' as const, time: '14:03', text: 'ответ', actions }]
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      render(
+        <ChatThread
+          label="п"
+          messages={msg(
+            <>
+              <Button kind="secondary" size="sm" renderIcon={Edit}>Исправить</Button>
+              <span>можно ещё 35 мин</span>
+              <OverflowMenu aria-label="Ещё">
+                <OverflowMenuItem itemText="Удалить у собеседника" isDelete />
+              </OverflowMenu>
+            </>,
+          )}
+        />,
+      )
+      expect(screen.getByRole('button', { name: 'Исправить' })).toBeTruthy()
+      // приманки: вторая кнопка на виду; ghost-текст вместо кнопки с рамкой
+      expect(() =>
+        render(
+          <ChatThread
+            label="п"
+            messages={msg(
+              <>
+                <Button kind="secondary" size="sm" renderIcon={Edit}>Исправить</Button>
+                <Button kind="secondary" size="sm" renderIcon={TrashCan}>Удалить</Button>
+              </>,
+            )}
+          />,
+        ),
+      ).toThrow(/второе видимое действие/)
+      expect(() => render(<ChatThread label="п" messages={msg(<Button kind="ghost">Исправить</Button>)} />)).toThrow(/малая кнопка с рамкой/)
+    } finally {
+      quiet.mockRestore()
+    }
+  })
+
+  it('правленное и удалённое — словом у времени; удалённое зачёркнуто; весть отказа — знак «внимание»', () => {
+    render(
+      <ChatThread
+        label="п"
+        messages={[
+          { id: 'e', direction: 'out', time: '14:03', text: 'исправил', edited: true },
+          { id: 'd', direction: 'out', time: '14:04', text: 'лишнее', deleted: true },
+          { id: 'n', direction: 'in', variant: 'notice', tone: 'внимание', time: '14:05', text: 'не смогли' },
+        ]}
+      />,
+    )
+    expect(screen.getByText('изменено')).toBeTruthy()
+    expect(screen.getByText('удалено')).toBeTruthy()
+    expect(screen.getByText('лишнее').className).toContain('line-through')
+    expect(screen.getByText('исправил').className).not.toContain('line-through')
+    expect(screen.getByText('не смогли').closest('[data-part=notice]')?.querySelector('[data-tone="warning"]')).toBeTruthy()
   })
 
   describe('лента держится внизу', () => {

@@ -5,6 +5,10 @@
  *   `wide` — во всю ширину без рамки (ответ агента: текст, код); `notice` — весть со стороны (машина, система) — одна
  *   тихая строка со знаком и временем внутри ленты, не плитка: сведения машины не громче сообщения человека (А6).
  * - Наше — словарь хода: в очереди, отправляется, не отправлено — словом; у ошибки — знак «опасно» и «Повторить».
+ * - Действия сообщения («Исправить», «Удалить у собеседника») — по правилу строки (Б4): одно на виду — малая кнопка с
+ *   рамкой и значком, остальные — в меню «Ещё»; второе видимое — ошибка в разработке. Пояснение рядом (сколько ещё можно)
+ *   — подписью, не кнопкой.
+ * - Правленное и удалённое — словом у времени («изменено», «удалено»); текст удалённого зачёркнут и приглушён.
  * - Лента — `role="log"`: читалка слышит новое, не перечитывая старое.
  * Состояния: загрузка (скелет пузырей той же формы), ошибка, пусто, много.
  */
@@ -13,7 +17,7 @@ import { SUNKEN, SURFACE } from "../lib/anatomy";
 import { cx } from "../lib/cx";
 import type { DataState, EmptyView, ErrorView, Progress } from "../lib/vocab";
 import { ArrowUp } from "../lib/icons.gen";
-import { Button } from "./Button";
+import { Button, RowActions } from "./Button";
 import { Icon } from "./Icon";
 import { InlineLoading } from "./InlineLoading";
 import { SkeletonText } from "./SkeletonText";
@@ -41,8 +45,15 @@ export interface ChatMessage {
   /** Почему не ушло. */
   error?: ReactNode;
   onRetry?: () => void;
-  /** Тихие кнопки под сообщением. */
+  /** Действия над сообщением — по правилу строки (Б4): одно видимое `Button kind="secondary" size="sm" renderIcon`,
+   * остальные — `OverflowMenu`; подпись рядом («можно ещё 35 мин») — текстом. */
   actions?: ReactNode;
+  /** Текст правили после отправки — слово «изменено» у времени. */
+  edited?: boolean;
+  /** Сообщение удалено — слово «удалено» у времени, текст зачёркнут. */
+  deleted?: boolean;
+  /** Знак вести (`notice`): `инфо` — решение машины, `внимание` — машина не смогла. */
+  tone?: "инфо" | "внимание";
 }
 
 export interface ChatThreadProps {
@@ -95,7 +106,7 @@ function Message({ m, ownLabel }: { m: ChatMessage; ownLabel: string }) {
         data-variant={variant}
         className="flex min-w-0 items-start gap-tight text-caption text-fg-muted"
       >
-        <Icon tone="инфо" />
+        <Icon tone={m.tone ?? "инфо"} />
         <div className="flex min-w-0 flex-col gap-tight break-words">
           {body}
         </div>
@@ -132,6 +143,8 @@ function Message({ m, ownLabel }: { m: ChatMessage; ownLabel: string }) {
         >
           <span className="text-fg">{m.author ?? (out ? ownLabel : null)}</span>
           <time dateTime={m.datetime}>{m.time}</time>
+          {m.edited && <span data-part="edited">изменено</span>}
+          {m.deleted && <span data-part="deleted">удалено</span>}
         </div>
         <div
           className={cx(
@@ -147,6 +160,7 @@ function Message({ m, ownLabel }: { m: ChatMessage; ownLabel: string }) {
               ),
             variant === "wide" && "w-full",
             (m.status === "running" || m.status === "idle") && "text-fg-muted",
+            m.deleted && "text-fg-muted line-through",
           )}
         >
           {body}
@@ -173,7 +187,15 @@ function Message({ m, ownLabel }: { m: ChatMessage; ownLabel: string }) {
           </div>
         )}
         {m.actions && (
-          <div className="flex flex-wrap gap-tight">{m.actions}</div>
+          <div
+            data-part="message-actions"
+            className={cx(
+              "flex flex-wrap items-center gap-items text-caption text-fg-muted",
+              out && "flex-row-reverse",
+            )}
+          >
+            <RowActions>{m.actions}</RowActions>
+          </div>
         )}
       </div>
     </li>

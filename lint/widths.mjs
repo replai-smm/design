@@ -6,6 +6,9 @@
 //   за краем   — видимый текст выходит за левый или правый край окна (не считая рядов, у которых своя прокрутка или обрезка);
 //   оболочка   — у истории с `main`: страница резиновая (на пути от `main` вверх нет `max-width` меньше окна) и левая панель
 //                (`data-slot="side-nav"`) идёт от шапки до низа окна.
+//   работа     — у рабочего экрана «список → открытое» (`data-slot="three-column"`) при 1440×900 первая строка работы (тело
+//                колонки списка) начинается не ниже 300 px от верха окна (В6): над работой — один ряд управления, у списка —
+//                своя шапка не больше двух рядов. Предел поднят с 200 до 300 словом Саши 06.12.
 // История, которая не отрисовалась (экран Storybook «component failed to render»), — тоже нарушение: пустая страница ничего не доказывает.
 //
 //   node node_modules/@replai-smm/design/lint/widths.mjs --storybook storybook-static [--require <часть заголовка>…] [--widths 360,1024,1280,1920] [--shelf <regexp>]
@@ -23,6 +26,8 @@ import { pathToFileURL } from 'node:url'
 export const WIDTHS = [360, 1024, 1280, 1920]
 export const SHELF = /^Экраны\/SCR-\d+/
 const HEIGHT = 900
+/** В6: окно, на котором меряется рабочий экран, и предел верха первой строки работы. */
+export const WORK = { width: 1440, height: 900, top: 300 }
 const MIME = { '.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.svg': 'image/svg+xml', '.png': 'image/png', '.woff2': 'font/woff2', '.woff': 'font/woff' }
 
 /** Playwright берём у продукта (его раннер уже с браузером), иначе — свой. */
@@ -106,6 +111,12 @@ function measure() {
   return { broken: false, over, cut: [...new Set(cut)].slice(0, 4), shell }
 }
 
+/** Верх первой строки работы: тело колонки списка у раскладки «список → открытое»; null — экран не рабочий. */
+function workTop() {
+  const body = document.querySelector('[data-slot="three-column"] [data-column="0"] [data-part="column-body"]')
+  return body ? Math.round(body.getBoundingClientRect().top) : null
+}
+
 /**
  * check — прогон: { rows: [{ title, name, id, cells: { ширина: { ok, text } } }], bad: [строки нарушений], missing: [нет обязательной] }.
  * Прогон идёт одной страницей на историю: окно меняет ширину на месте, страница между измерениями не перезагружается.
@@ -141,7 +152,11 @@ export async function check({ storybook, widths = WIDTHS, shelf = SHELF, require
         cells[w] = { ok: problems.length === 0, text: problems.join('; ') }
         if (problems.length) bad.push(`${s.title} · ${s.name} @${w}: ${problems.join('; ')}`)
       }
-      rows.push({ title: s.title, name: s.name, id: s.id, cells })
+      await page.setViewportSize({ width: WORK.width, height: WORK.height })
+      await page.waitForTimeout(150)
+      const top = await page.evaluate(workTop)
+      if (top !== null && top > WORK.top) bad.push(`${s.title} · ${s.name} @${WORK.width}×${WORK.height}: первая строка работы на ${top} px, предел ${WORK.top} (В6: над работой один ряд управления)`)
+      rows.push({ title: s.title, name: s.name, id: s.id, cells, workTop: top })
     }
   } finally {
     await browser.close()
