@@ -352,3 +352,27 @@ describe('Pagination', () => {
     expect((screen.getByRole('button', { name: 'Следующая страница' }) as HTMLButtonElement).disabled).toBe(true)
   })
 })
+
+describe('список: показана не вся выборка', () => {
+  it('«Показаны N из M» и малая кнопка с рамкой «Показать ещё»; спорящие числа краснеют (Б2, Д2)', () => {
+    const more = vi.fn()
+    render(
+      <ContainedList aria-label="Разговоры" more={{ shown: 2, total: 137, onMore: more }}>
+        <ContainedListItem title="Анна" />
+        <ContainedListItem title="Борис" />
+      </ContainedList>,
+    )
+    expect(screen.getByText('Показаны 2 из 137')).toBeTruthy()
+    const btn = screen.getByRole('button', { name: /Показать ещё/ })
+    expect(btn.getAttribute('data-kind')).toBe('secondary')
+    fireEvent.click(btn)
+    expect(more).toHaveBeenCalledOnce()
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      // приманка: на экране 30, а «всего» — число другой выборки
+      expect(() => render(<ContainedList aria-label="р" more={{ shown: 30, total: 4 }} />)).toThrow(/из разных выборок/)
+    } finally {
+      quiet.mockRestore()
+    }
+  })
+})

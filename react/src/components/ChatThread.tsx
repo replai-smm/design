@@ -14,7 +14,7 @@
  */
 import { Fragment, useLayoutEffect, useRef, type ReactNode } from "react";
 import { SUNKEN, SURFACE } from "../lib/anatomy";
-import { cx } from "../lib/cx";
+import { cx, rule } from "../lib/cx";
 import type { DataState, EmptyView, ErrorView, Progress } from "../lib/vocab";
 import { ArrowUp } from "../lib/icons.gen";
 import { Button, RowActions } from "./Button";
@@ -87,6 +87,27 @@ const SEND_WORD: Record<Progress, string> = {
 };
 
 function Message({ m, ownLabel }: { m: ChatMessage; ownLabel: string }) {
+  // Действия сообщения — только кнопки и меню «Ещё»; срок — частью кнопки (`note`), отказ — `role="alert"` (Б4):
+  // голый «можно ещё 35 мин» рядом с кнопками не говорит, к чему он, а строка под каждым сообщением — шум (А6).
+  const actionsRef = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const el = actionsRef.current;
+    if (!el) return;
+    for (const n of Array.from(el.childNodes)) {
+      const loose =
+        n.nodeType === 3
+          ? Boolean(n.textContent?.trim())
+          : n instanceof HTMLElement &&
+            !n.hidden &&
+            n.getAttribute("role") !== "alert" &&
+            !n.matches('button, [data-slot="button"]') &&
+            !n.querySelector("button");
+      rule(
+        !loose,
+        "в действиях сообщения текст рядом с кнопками (Б4, А6): срок — частью кнопки (Button note), отказ — role=\"alert\"",
+      );
+    }
+  });
   const out = m.direction === "out";
   const variant = m.variant ?? "bubble";
   const bubble = variant === "bubble";
@@ -188,6 +209,7 @@ function Message({ m, ownLabel }: { m: ChatMessage; ownLabel: string }) {
         )}
         {m.actions && (
           <div
+            ref={actionsRef}
             data-part="message-actions"
             className={cx(
               "flex flex-wrap items-center gap-items text-caption text-fg-muted",
@@ -343,7 +365,8 @@ export function ChatThread({
       onScroll={onScroll}
       style={{ overflowAnchor: "none" }}
       className={cx(
-        "relative flex min-h-0 flex-col overflow-y-auto",
+        // Своя поверхность (А1, А6): «наше» — тоном темнее поверхности, и на сером холсте оно растворилось бы.
+        "relative flex min-h-0 flex-col overflow-y-auto bg-surface",
         className,
       )}
     >

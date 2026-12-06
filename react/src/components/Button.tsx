@@ -148,11 +148,16 @@ export interface ButtonProps extends ButtonCommon, ButtonHTMLAttributes<HTMLButt
   shortcut?: string[]
   /** Слово для списка «?», если слово кнопки — не строка. */
   shortcutLabel?: string
+  /**
+   * Уточнение после слова — срок или число, к которому относится действие (Б4): «Исправить · 35 мин». Тише слова, внутри
+   * кнопки: голый срок рядом с кнопками не говорит, к какой он относится.
+   */
+  note?: ReactNode
 }
 
 /** Действие по нажатию (Carbon: Button). */
 export const Button = forwardRef<HTMLButtonElement & HTMLAnchorElement, ButtonProps>(function Button(
-  { kind = 'primary', size, href, target, rel, renderIcon: RenderIcon, shortcut, shortcutLabel, className, children, type, disabled, ...rest },
+  { kind = 'primary', size, href, target, rel, renderIcon: RenderIcon, shortcut, shortcutLabel, note, className, children, type, disabled, ...rest },
   ref,
 ) {
   checkSize(size)
@@ -172,6 +177,11 @@ export const Button = forwardRef<HTMLButtonElement & HTMLAnchorElement, ButtonPr
   const body = (
     <>
       {children}
+      {note !== undefined && note !== null && (
+        <span data-part="note" className={cx('text-caption', disabled ? undefined : 'text-fg-muted')}>
+          · {note}
+        </span>
+      )}
       {RenderIcon && <RenderIcon aria-hidden="true" className="size-icon shrink-0" />}
       {shortcut && <Kbd keys={shortcut} />}
     </>

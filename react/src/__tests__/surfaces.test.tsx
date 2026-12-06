@@ -1,7 +1,7 @@
 /** Поверхности: одна анатомия (Tile) у плиток, уведомлений, состояния, кода, рамки графика; API Carbon. */
 import { describe, it, expect, vi, afterEach } from 'vitest'
 import { render, screen, fireEvent, within, act } from '@testing-library/react'
-import { ActionableNotification, ChartFrame, ClickableTile, CodeSnippet, ExpandableTile, InlineNotification, StateView, StatTile, Tile, TileAboveTheFoldContent, TileBelowTheFoldContent } from '../index'
+import { ActionableNotification, ChartFrame, ThreeColumn, ClickableTile, CodeSnippet, ExpandableTile, InlineNotification, StateView, StatTile, Tile, TileAboveTheFoldContent, TileBelowTheFoldContent } from '../index'
 
 const quiet = () => vi.spyOn(console, 'error').mockImplementation(() => {})
 afterEach(() => vi.restoreAllMocks())
@@ -229,5 +229,24 @@ describe('код и рамка графика', () => {
     rerender(<ChartFrame title="Посещения" summary="вырос" state="error" error={{ title: 'Не загрузился' }} legend={[{ key: 'a', label: 'А' }]} />)
     expect(screen.getByRole('alert').textContent).toContain('Не загрузился')
     expect(screen.queryByRole('list', { name: 'Легенда' })).toBeNull()
+  })
+})
+
+describe('состояние в теле колонки', () => {
+  it('на поверхности колонки — без своей плитки (А2), вне колонки — плиткой', () => {
+    render(
+      <ThreeColumn
+        labels={['Список', 'Открытое']}
+        active={0}
+        onBack={() => {}}
+        first={<StateView kind="всё сделано" title="Пусто в колонке" />}
+        second={<span />}
+      />,
+    )
+    const inColumn = screen.getByText('Пусто в колонке').closest('[data-slot="state-view"]')!
+    expect(inColumn.getAttribute('data-place')).toBe('column')
+    expect(inColumn.closest('[data-slot="tile"]')).toBeNull()
+    render(<StateView kind="всё сделано" title="Пусто отдельно" />)
+    expect(screen.getByText('Пусто отдельно').closest('[data-slot="state-view"]')!.getAttribute('data-place')).toBeNull()
   })
 })

@@ -4,8 +4,10 @@
  * меню стоит и в строке списка (П5). Сюда уносят редкое и опасное — подальше от главной (П10): `isDelete` — опасный
  * пункт, `hasDivider` — черта над ним. Клавиатура — стрелки, Enter, Esc; фокус возвращается на кнопку.
  * `direction` — снизу (по умолчанию) или сверху, `flipped` — меню к правому краю кнопки.
+ * Нет ни одного доступного пункта — нет и кнопки: открыть меню ради серого «уже нельзя» — пустой клик (Б4). Почему
+ * нельзя — подсказкой у видимого действия.
  */
-import { useEffect, useState, type ElementType, type MouseEvent, type ReactNode } from 'react'
+import { Children, isValidElement, useEffect, useState, type ElementType, type MouseEvent, type ReactNode } from 'react'
 import { DropdownMenu } from 'radix-ui'
 import { FAST, SURFACE } from '../lib/anatomy'
 import { cx } from '../lib/cx'
@@ -57,6 +59,7 @@ export function OverflowMenu({
 }: OverflowMenuProps) {
   const [open, setOpen] = useState(openProp)
   useEffect(() => setOpen(openProp), [openProp])
+  if (!hasEnabledItem(children)) return null
   return (
     <DropdownMenu.Root
       open={open}
@@ -84,6 +87,11 @@ export function OverflowMenu({
       </DropdownMenu.Portal>
     </DropdownMenu.Root>
   )
+}
+
+/** Есть ли хоть один пункт, который можно нажать. Пункты — `OverflowMenuItem` (или обёртки — их считаем доступными). */
+function hasEnabledItem(children: ReactNode): boolean {
+  return Children.toArray(children).some((c) => isValidElement<{ disabled?: boolean }>(c) && !c.props.disabled)
 }
 
 export interface OverflowMenuItemProps {

@@ -16,13 +16,14 @@
  *   к низу колонки: в какой я группе и как дойти до следующих — видно при любой длине списка.
  * - `kind="disclosed"` — список внутри другого слоя (панель, окно): своей коробки у него нет, только линии строк (А2).
  * - Высота строки — `size` (sm 32 · md 40 · lg 48); без него — 48 на телефоне, 40 на ноутбуке.
- * Пусто, ошибка, загрузка и «Показать ещё» — сборкой рядом (StateView, SkeletonText, паттерн «Обрезка содержимого»).
+ * Пусто, ошибка и загрузка — сборкой рядом (StateView, SkeletonText); «Показать ещё» — `more` (паттерн «Обрезка содержимого»).
  */
 import { Children, createContext, isValidElement, useContext, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
 import { FOCUS } from '../lib/anatomy'
 import { cx, rule } from '../lib/cx'
 import type { ContainedListKind, RowTone, Size } from '../lib/vocab'
-import { GroupActions, RowActions } from './Button'
+import { Button, GroupActions, RowActions } from './Button'
+import { ChevronDown } from '../lib/icons.gen'
 import { Icon } from './Icon'
 
 const HEIGHT: Record<Size, string> = { sm: 'min-h-dense', md: 'min-h-control', lg: 'min-h-touch' }
@@ -59,13 +60,20 @@ export interface ContainedListProps extends Omit<HTMLAttributes<HTMLDivElement>,
   /** Разделители строк с отступом от края. */
   isInset?: boolean
   size?: Size
+  /**
+   * Показана не вся выборка (паттерн «Обрезка содержимого»): под списком «Показаны N из M» и малая кнопка с рамкой
+   * «Показать ещё» (Б2: текст без рамки за кнопку не читается). Без `onMore` — только число: больше показать нельзя.
+   */
+  more?: { shown: number; total: number; onMore?: () => void }
   children?: ReactNode
   className?: string
 }
 
 /** Список строк (Carbon: ContainedList). */
-export function ContainedList({ label, action, kind = 'on-page', isInset = false, size, children, className, 'aria-label': name, ...rest }: ContainedListProps) {
+export function ContainedList({ label, action, kind = 'on-page', isInset = false, size, more, children, className, 'aria-label': name, ...rest }: ContainedListProps) {
   const id = useId()
+  // Два числа об одной выборке не спорят (Д2): показанных не больше, чем всего.
+  rule(!more || more.shown <= more.total, `«Показаны ${more?.shown} из ${more?.total}»: показанных больше, чем всего — числа из разных выборок`)
   return (
     <div data-slot="contained-list" data-kind={kind} data-size={size} data-inset={isInset || undefined} className={cx('flex min-w-0 flex-col gap-items', className)} {...rest}>
       {label && (
@@ -86,6 +94,18 @@ export function ContainedList({ label, action, kind = 'on-page', isInset = false
         >
           <ListContext.Provider value={{ size, inset: isInset }}>{stackTrailingGroups(children)}</ListContext.Provider>
         </ul>
+      )}
+      {more && more.shown < more.total && (
+        <div data-part="more" className="flex flex-col items-center gap-tight py-items">
+          <p className="text-caption text-fg-muted">
+            Показаны {more.shown} из {more.total}
+          </p>
+          {more.onMore && (
+            <Button kind="secondary" size="sm" renderIcon={ChevronDown} onClick={more.onMore}>
+              Показать ещё
+            </Button>
+          )}
+        </div>
       )}
     </div>
   )

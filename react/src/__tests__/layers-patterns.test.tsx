@@ -1,6 +1,6 @@
 /** Слои и составные: окно и шторка, подтверждение, всплывашка, меню «…»; вкладки, ряд сегментов, фильтры, три колонки, переписка, поле ответа, текст ответа. */
 import { describe, it, expect, vi, afterEach, beforeEach } from 'vitest'
-import { render, screen, fireEvent, within, act, waitFor } from '@testing-library/react'
+import { render, screen, fireEvent, within, act, waitFor, cleanup } from '@testing-library/react'
 import { Button, ChatThread, ConfirmProvider, ContentSwitcher, CountBadge, FilterBar, Modal, OverflowMenu, OverflowMenuItem, Prose, ReplyBox, Switch, Tab, TabList, TabPanel, TabPanels, Tabs, TextInput, ThreeColumn, Toaster, useConfirm, useToast, useUrlFilters } from '../index'
 import { chat, chatFailed } from '../stories/fixtures'
 import { Edit, TrashCan } from '../lib/icons.gen'
@@ -361,8 +361,7 @@ describe('переписка', () => {
           label="п"
           messages={msg(
             <>
-              <Button kind="secondary" size="sm" renderIcon={Edit}>Исправить</Button>
-              <span>можно ещё 35 мин</span>
+              <Button kind="secondary" size="sm" renderIcon={Edit} note="35 мин">Исправить</Button>
               <OverflowMenu aria-label="Ещё">
                 <OverflowMenuItem itemText="Удалить у собеседника" isDelete />
               </OverflowMenu>
@@ -370,7 +369,7 @@ describe('переписка', () => {
           )}
         />,
       )
-      expect(screen.getByRole('button', { name: 'Исправить' })).toBeTruthy()
+      expect(screen.getByRole('button', { name: /^Исправить/ })).toBeTruthy()
       // приманки: вторая кнопка на виду; ghost-текст вместо кнопки с рамкой
       expect(() =>
         render(
@@ -389,6 +388,59 @@ describe('переписка', () => {
     } finally {
       quiet.mockRestore()
     }
+  })
+
+  it('срок действия — частью кнопки; голый срок рядом с кнопкой краснеет; меню без доступных пунктов не показывается (Б4)', () => {
+    const msg = (actions: React.ReactNode) => [{ id: 'o', direction: 'out' as const, time: '14:01', text: 'ок', actions }]
+    render(<ChatThread label="п" messages={msg(<Button kind="secondary" size="sm" renderIcon={Edit} note="35 мин">Исправить</Button>)} />)
+    expect(screen.getByRole('button', { name: /Исправить\s*· 35 мин/ })).toBeTruthy()
+    cleanup()
+    render(
+      <ChatThread
+        label="п"
+        messages={msg(
+          <>
+            <Button kind="secondary" size="sm" renderIcon={Edit}>Исправить</Button>
+            <OverflowMenu aria-label="Ещё">
+              <OverflowMenuItem itemText="Удалить — уже нельзя" disabled />
+            </OverflowMenu>
+          </>,
+        )}
+      />,
+    )
+    expect(screen.queryByRole('button', { name: 'Ещё' })).toBeNull()
+    cleanup()
+    const quiet = vi.spyOn(console, 'error').mockImplementation(() => {})
+    try {
+      // приманка: срок отдельной строкой рядом с кнопкой
+      expect(() =>
+        render(
+          <ChatThread
+            label="п"
+            messages={msg(
+              <>
+                <Button kind="secondary" size="sm" renderIcon={Edit}>Исправить</Button>
+                <span>можно ещё 35 мин</span>
+              </>,
+            )}
+          />,
+        ),
+      ).toThrow(/текст рядом с кнопками/)
+    } finally {
+      quiet.mockRestore()
+    }
+  })
+
+  it('переписка сама даёт себе поверхность: «наше» не сливается с серым холстом (А1, А6)', () => {
+    const { container } = render(<ChatThread label="п" messages={[{ id: 'o', direction: 'out', time: '14:01', text: 'ок' }]} />)
+    expect(container.querySelector('[data-slot="chat-thread"]')!.className).toMatch(/\bbg-surface\b/)
+  })
+
+  it('счётчика, которого ещё нет, нет вовсе — не «0» (Д2)', () => {
+    const { container } = render(<CountBadge count={null} />)
+    expect(container.querySelector('[data-slot="count-badge"]')).toBeNull()
+    render(<CountBadge count={0} />)
+    expect(screen.getByText('0')).toBeTruthy()
   })
 
   it('правленное и удалённое — словом у времени; удалённое зачёркнуто; весть отказа — знак «внимание»', () => {
