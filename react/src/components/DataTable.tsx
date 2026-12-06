@@ -5,16 +5,18 @@
  * - Строки — в порядке данных. Сортировка — выбор человека: `isSortable` у таблицы или у заголовка, нажатие по кругу
  *   NONE → ASC → DESC → NONE; сравнение — `sortRow` (по умолчанию как у Carbon: числа как числа, строки `localeCompare`).
  * - Строка — `TableRow`: главной кнопки в ней нет (П5) — только `kind="ghost"` и меню «…» (`OverflowMenu`);
- *   выбранная — `isSelected` (роль «выбрано»).
+ *   выбранная — `isSelected` (роль «выбрано»); ждущая человека — `tone`, подложка тона из того же места, что у строки списка
+ *   (знак беды или внимания в ячейке без тона — ошибка в разработке).
  * - Колонка чисел — `isNumeric` у заголовка: геттеры несут это и заголовку, и ячейкам — правый край ставится одним местом.
  * - Широкая не ужимается: не влезает — прокрутка вбок внутри `TableContainer`, первая колонка стоит.
  * - Загрузка — `DataTableSkeleton` той же формы; пусто и ошибка — `StateView` на месте таблицы (сборка — в истории).
  * Геттеры не отдают `key`: React 19 ругается на `key` в разворачивании — ключ ставят сами (`key={row.id}`).
  */
-import { createContext, forwardRef, useContext, useId, useMemo, useState, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode, type TdHTMLAttributes, type ThHTMLAttributes } from 'react'
+import { createContext, forwardRef, useContext, useId, useMemo, useRef, useState, type HTMLAttributes, type MouseEvent, type ReactElement, type ReactNode, type TdHTMLAttributes, type ThHTMLAttributes } from 'react'
 import { FOCUS } from '../lib/anatomy'
 import { cx } from '../lib/cx'
-import { SORT_STATES, type DataTableSortState, type Size } from '../lib/vocab'
+import { SORT_STATES, type DataTableSortState, type RowTone, type Size } from '../lib/vocab'
+import { ROW_TONE_BG, useRowToneMatchesMarks } from '../lib/rowTone'
 import { RowActions } from './Button'
 import { Icon } from './Icon'
 import { SkeletonPlaceholder, SkeletonText } from './SkeletonText'
@@ -227,13 +229,31 @@ export function TableBody(props: TableBodyProps) {
 export interface TableRowProps extends HTMLAttributes<HTMLTableRowElement> {
   /** Выбранная строка — роль «выбрано». */
   isSelected?: boolean
+  /**
+   * Строка ждёт действия человека — подложка тона, как у строки списка (Г1): `danger` — беда, `warning` — внимание. Знак беды
+   * или внимания в ячейке без тона строки — ошибка в разработке: в широкой таблице знак в одной ячейке глаз не находит.
+   */
+  tone?: RowTone
 }
 
 /** Строка таблицы (Carbon: TableRow): одно видимое действие — малая с рамкой и значком, остальное — меню «⋯» (Б4). */
-export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(function TableRow({ isSelected, className, children, ...rest }, ref) {
+export const TableRow = forwardRef<HTMLTableRowElement, TableRowProps>(function TableRow({ isSelected, tone, className, children, ...rest }, ref) {
   const head = useContext(HeadContext)
+  const row = useRef<HTMLTableRowElement | null>(null)
+  useRowToneMatchesMarks(row, head ? undefined : tone)
   return (
-    <tr ref={ref} data-slot="table-row" data-selected={isSelected || undefined} className={cx('border-b border-line', !head && 'last:border-b-0', isSelected ? 'bg-selected' : head ? 'bg-canvas' : 'bg-surface', className)} {...rest}>
+    <tr
+      ref={(el) => {
+        row.current = el
+        if (typeof ref === 'function') ref(el)
+        else if (ref) ref.current = el
+      }}
+      data-slot="table-row"
+      data-selected={isSelected || undefined}
+      data-tone={tone}
+      className={cx('border-b border-line', !head && 'last:border-b-0', isSelected ? 'bg-selected' : head ? 'bg-canvas' : tone ? ROW_TONE_BG[tone] : 'bg-surface', className)}
+      {...rest}
+    >
       <RowActions>{children}</RowActions>
     </tr>
   )

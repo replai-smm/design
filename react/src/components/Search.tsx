@@ -3,6 +3,8 @@
  * на экране — подсказка в поле (`placeholder`, по умолчанию «Поиск»). `onChange(event)` — событие поля; «очистить» и Esc
  * стирают набранное, зовут `onChange` с пустым значением и `onClear()`, фокус остаётся в поле (Carbon). Рамка — та же,
  * что у поля ввода.
+ * У поиска один сброс: когда у списка свой сброс на виду («Сбросить поиск» в «ничего не найдено»), поле своего «×» не рисует
+ * (`clearable={false}`) — две кнопки об одном и том же человек сравнивает, а не жмёт. Esc стирает набранное и тогда.
  */
 import { forwardRef, useEffect, useRef, useState, type ChangeEvent, type InputHTMLAttributes, type ReactNode } from 'react'
 import { FOCUS } from '../lib/anatomy'
@@ -20,6 +22,8 @@ export interface SearchProps extends Omit<InputHTMLAttributes<HTMLInputElement>,
   onClear?: () => void
   /** Подпись кнопки «очистить» для читалки. */
   closeButtonLabelText?: string
+  /** Своё «×» в поле; `false` — у списка свой сброс на виду, второго не рисуем. */
+  clearable?: boolean
   size?: Size
   className?: string
 }
@@ -28,7 +32,7 @@ const has = (v: string | number | undefined) => v !== undefined && v !== null &&
 
 /** Поиск по списку (Carbon: Search). */
 export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
-  { id, labelText, value, defaultValue, onChange, onClear, onKeyDown, closeButtonLabelText = 'Очистить поиск', placeholder = 'Поиск', size, disabled, autoComplete = 'off', type = 'search', className, ...rest },
+  { id, labelText, value, defaultValue, onChange, onClear, onKeyDown, closeButtonLabelText = 'Очистить поиск', clearable = true, placeholder = 'Поиск', size, disabled, autoComplete = 'off', type = 'search', className, ...rest },
   ref,
 ) {
   checkFieldSize(size)
@@ -83,7 +87,7 @@ export const Search = forwardRef<HTMLInputElement, SearchProps>(function Search(
         {...rest}
         className={cx(fieldBox({ disabled, size }), 'pr-control pl-sections [&::-webkit-search-cancel-button]:hidden')}
       />
-      {filled && !disabled && (
+      {clearable && filled && !disabled && (
         <button
           type="button"
           aria-label={closeButtonLabelText}

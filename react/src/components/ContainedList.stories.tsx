@@ -144,3 +144,36 @@ function EditInPlace() {
   )
 }
 export const ПравкаНаМесте: S = { render: () => <EditInPlace /> }
+
+/** Подробности строки: нажатие раскрывает под строкой числа и дела, которым тесно в справке «i»; шеврон в начале. */
+export const Подробности: S = {
+  render: () => (
+    <ContainedList label="Части" className="max-w-wide">
+      <ContainedListItem title="Фоновая работа" meta="проверено 19:32" defaultExpanded details={<p>Задачи ждут очереди 12 мин — обычно до 1 мин. Последняя выполнена в 19:05.</p>}>
+        Задачи ждут дольше обычного
+      </ContainedListItem>
+      <ContainedListItem title="Разбор машиной" details={<p>3 задачи без разметки дольше 30 минут.</p>}>
+        Разметка отстаёт
+      </ContainedListItem>
+    </ContainedList>
+  ),
+}
+
+/** Длинный текст строки кончается у колонки действия: под кнопку не заходит; на телефоне кнопка — своей строкой под текстом. */
+export const ДлинныйТекст: S = {
+  render: () => (
+    <ContainedList label="Беды" className="max-w-wide">
+      <ContainedListItem
+        title="Поток комментариев"
+        meta="с 20.09 14:14"
+        action={
+          <Button kind="secondary" size="sm" renderIcon={Undo}>
+            Переподключить
+          </Button>
+        }
+      >
+        Пекарня на Мойке: доставка комментариев остановилась — сервер Replai удалён из группы ВКонтакте, новые комментарии не приходят
+      </ContainedListItem>
+    </ContainedList>
+  ),
+}

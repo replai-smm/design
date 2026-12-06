@@ -151,6 +151,6 @@ export type DataTableSortState = keyof typeof SORT_STATES
 export const CONTAINED_LIST_KINDS = ['on-page', 'disclosed'] as const
 export type ContainedListKind = (typeof CONTAINED_LIST_KINDS)[number]
 
-/** Тон строки списка, которая ждёт действия: `danger` — беда, `warning` — внимание. */
+/** Тон строки списка и таблицы, которая ждёт действия: `danger` — беда, `warning` — внимание. */
 export const ROW_TONES = ['danger', 'warning'] as const
 export type RowTone = (typeof ROW_TONES)[number]

@@ -9,7 +9,10 @@
  *   (роль «выбрано», полоса слева).
  * - Действие строки (`action`, Б4) — одно видимое: малая кнопка с рамкой, значком и глаголом результата
  *   (`kind="secondary" size="sm" renderIcon`), остальное — в меню «⋯» (`OverflowMenu`). Проверка в разработке. У строки с
- *   заголовком действие стоит на линии заголовка, а текст под ним идёт на всю ширину: кнопка не съедает строку.
+ *   заголовком действие — своей колонкой справа у верха строки: длинный текст под кнопку не заходит, справка в конце текста
+ *   остаётся у текста. На телефоне действие уходит своей строкой под содержимое: кнопка не съедает строку.
+ * - Подробности строки (`details`) — раскрываются под ней нажатием на строку, шеврон в начале: числа и дела, которым тесно
+ *   в справке «i». Строка с подробностями — кнопка раскрытия, другого нажатия у неё нет.
  * - Строка, которая ждёт действия человека («ответ не ушёл»), — на подложке тона (`tone`): важное видно среди обычных.
  *   Знак беды или внимания в строке и есть «ждёт человека»: такая строка без `tone` (или знак беды при `tone="warning"`)
  *   — ошибка в разработке. Глаз находит строку по подложке, а не по кнопке (Г1).
@@ -22,10 +25,11 @@
  * - Высота строки — `size` (sm 32 · md 40 · lg 48); без него — 48 на телефоне, 40 на ноутбуке.
  * Пусто, ошибка и загрузка — сборкой рядом (StateView, SkeletonText); «Показать ещё» — `more` (паттерн «Обрезка содержимого»).
  */
-import { Children, createContext, isValidElement, useContext, useId, useLayoutEffect, useRef, useState, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
+import { Children, createContext, isValidElement, useContext, useId, useRef, useState, type CSSProperties, type ElementType, type HTMLAttributes, type ReactNode } from 'react'
 import { FOCUS } from '../lib/anatomy'
 import { cx, rule } from '../lib/cx'
 import type { ContainedListKind, RowTone, Size } from '../lib/vocab'
+import { ROW_TONE_BG, useRowToneMatchesMarks } from '../lib/rowTone'
 import { Button, GroupActions, RowActions } from './Button'
 import { Kbd } from '../lib/kbd'
 import { TextInput } from './TextInput'
@@ -140,59 +144,34 @@ export interface ContainedListItemProps extends Omit<HTMLAttributes<HTMLLIElemen
   tone?: RowTone
   /** Строка открывает другое место — шеврон в конце (только с `onClick`). */
   navigates?: boolean
+  /**
+   * Подробности строки — раскрываются под ней нажатием на строку (шеврон в начале, `aria-expanded`): числа, шаги, дела.
+   * Строка с подробностями сама — кнопка раскрытия, поэтому `onClick` и `navigates` с ними не бывают.
+   */
+  details?: ReactNode
+  /** Подробности раскрыты с самого начала. */
+  defaultExpanded?: boolean
   className?: string
 }
 
-const TONE_BG = { danger: 'bg-danger-bg', warning: 'bg-warning-bg' } as const
-
-/** Знак беды или внимания в содержимом строки (не в её действии) требует подложки того же тона. */
-function useToneMatchesMarks(row: { current: HTMLLIElement | null }, tone: RowTone | undefined) {
-  useLayoutEffect(() => {
-    const el = row.current
-    if (!el) return
-    // Знак тона — значок цвета беды или внимания: и `Icon tone`, и знак индикатора (`IconIndicator`). Стрелка разницы — не
-    // «ждёт человека», она о числах.
-    const marks = [...el.querySelectorAll<SVGElement>('svg.text-danger, svg.text-warning')].filter((m) => !m.closest('[data-part="row-action"], [data-slot="delta"]'))
-    if (marks.length === 0) return
-    const danger = marks.some((m) => m.classList.contains('text-danger'))
-    rule(tone !== undefined, 'строка со знаком беды или внимания ждёт человека — нужна подложка тона (`tone`, Г1)')
-    rule(!danger || tone === 'danger', 'в строке знак беды — подложка тона «danger», а не «warning» (Г1)')
-  })
-}
-
-/** Ширина действия строки: на линии заголовка под него оставлено место, текст под ним — во всю ширину. */
-function useActionWidth(on: boolean) {
-  const box = useRef<HTMLDivElement | null>(null)
-  const [width, setWidth] = useState(0)
-  useLayoutEffect(() => {
-    const el = box.current
-    if (!on || !el) return
-    const measure = () => setWidth(el.offsetWidth)
-    measure()
-    if (typeof ResizeObserver === 'undefined') return
-    const watch = new ResizeObserver(measure)
-    watch.observe(el)
-    return () => watch.disconnect()
-  }, [on])
-  return { box, width }
-}
-
 /** Строка списка (Carbon: ContainedListItem). */
-export function ContainedListItem({ action, title, meta, children, disabled = false, onClick, renderIcon: RenderIcon, tone, navigates = false, className, ...rest }: ContainedListItemProps) {
+export function ContainedListItem({ action, title, meta, children, disabled = false, onClick, renderIcon: RenderIcon, tone, navigates = false, details, defaultExpanded = false, className, ...rest }: ContainedListItemProps) {
   rule(!navigates || Boolean(onClick), 'строка-переход (navigates) — с onClick: без него она никуда не ведёт')
+  const expandable = details !== undefined && details !== null
+  rule(!expandable || !onClick, 'строка с подробностями (details) сама раскрывается — onClick у неё не бывает: у строки одно нажатие')
   const { size, inset } = useContext(ListContext)
+  const [expanded, setExpanded] = useState(defaultExpanded)
+  const detailsId = useId()
   const placed = title !== undefined || meta !== undefined
-  const onTitleLine = placed && Boolean(action)
-  const { box, width } = useActionWidth(onTitleLine)
   const row = useRef<HTMLLIElement | null>(null)
-  useToneMatchesMarks(row, tone)
-  const titleLine: CSSProperties | undefined = onTitleLine ? { paddingInlineEnd: width } : undefined
+  useRowToneMatchesMarks(row, tone)
   const content = (
     <>
+      {expandable && <Icon name={expanded ? 'chevron-down' : 'chevron-right'} className="shrink-0 text-fg-muted" />}
       {RenderIcon && <RenderIcon aria-hidden="true" className="size-icon shrink-0" />}
       {placed ? (
         <div className="flex min-w-0 flex-1 flex-col gap-tight">
-          <div className="flex min-w-0 items-baseline gap-items" style={titleLine}>
+          <div className="flex min-w-0 items-baseline gap-items">
             {/* Имя сжимается последним: держит свою ширину (не шире строки), а сведение забирает остаток и обрезается первым. */}
             <span data-part="row-title" className="max-w-full shrink-0 truncate text-heading">
               {title}
@@ -216,24 +195,34 @@ export function ContainedListItem({ action, title, meta, children, disabled = fa
     </>
   )
   const pad = cx('flex min-w-0 flex-1 items-center gap-items px-compact py-items text-start text-body', placed && 'px-blocks', rowHeight(size))
+  const press = onClick ?? (expandable ? () => setExpanded((v) => !v) : undefined)
   return (
     <li
       ref={row}
       data-slot="contained-list-item"
       data-tone={tone}
-      className={cx('relative flex min-w-0 items-center gap-items aria-[current=true]:bg-selected', tone ? TONE_BG[tone] : 'bg-surface', inset ? 'ds-rule-inset' : 'border-b border-line last:border-b-0', className)}
+      // Действие — своей колонкой справа у верха строки: текст под кнопку не заходит. На телефоне колонке не хватает места —
+      // действие уходит своей строкой под содержимое и строку не съедает.
+      className={cx('relative min-w-0 aria-[current=true]:bg-selected', tone ? ROW_TONE_BG[tone] : 'bg-surface', inset ? 'ds-rule-inset' : 'border-b border-line last:border-b-0', className)}
       {...rest}
     >
-      {onClick ? (
-        <button type="button" disabled={disabled} onClick={onClick} className={cx(pad, 'cursor-pointer text-fg hover:bg-hover disabled:cursor-not-allowed disabled:text-fg-disabled', FOCUS)}>
-          {content}
-        </button>
-      ) : (
-        <div className={cx(pad, disabled ? 'text-fg-disabled' : 'text-fg')}>{content}</div>
-      )}
-      {action && (
-        <div ref={box} data-part="row-action" className={cx('flex shrink-0 items-center gap-tight pr-items', onTitleLine && 'absolute top-tight right-0')}>
-          <RowActions>{action}</RowActions>
+      <div className={cx('flex min-w-0 flex-wrap gap-x-items md:flex-nowrap', placed ? 'items-start' : 'items-center')}>
+        {press ? (
+          <button type="button" disabled={disabled} onClick={press} aria-expanded={expandable ? expanded : undefined} aria-controls={expandable ? detailsId : undefined} className={cx(pad, 'cursor-pointer text-fg hover:bg-hover disabled:cursor-not-allowed disabled:text-fg-disabled', FOCUS)}>
+            {content}
+          </button>
+        ) : (
+          <div className={cx(pad, disabled ? 'text-fg-disabled' : 'text-fg')}>{content}</div>
+        )}
+        {action && (
+          <div data-part="row-action" className={cx('flex shrink-0 items-center gap-tight pr-items', placed ? 'basis-full pb-items pl-blocks md:basis-auto md:pt-tight md:pb-0 md:pl-0' : '')}>
+            <RowActions>{action}</RowActions>
+          </div>
+        )}
+      </div>
+      {expandable && expanded && (
+        <div id={detailsId} data-part="row-details" className="px-blocks pb-items pl-sections text-body text-fg">
+          {details}
         </div>
       )}
     </li>

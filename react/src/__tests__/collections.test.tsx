@@ -150,6 +150,54 @@ describe('DataTable: колонка чисел', () => {
   })
 })
 
+describe('DataTable: строка, которая ждёт человека', () => {
+  const table = (row: ReactNode) => (
+    <Table>
+      <TableBody>{row}</TableBody>
+    </Table>
+  )
+  it('тон строки — та же подложка, что у строки списка; приманки: знак беды без тона и беда на «warning»', () => {
+    render(
+      table(
+        <TableRow tone="danger">
+          <TableCell>ВКонтакте</TableCell>
+          <TableCell>
+            <Icon tone="опасно" /> отвечает с ошибками
+          </TableCell>
+        </TableRow>,
+      ),
+    )
+    const tr = document.querySelector<HTMLElement>('[data-slot="table-row"]')!
+    expect(tr.getAttribute('data-tone')).toBe('danger')
+    expect(tr.className).toContain('bg-danger-bg')
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(
+      () =>
+        render(
+          table(
+            <TableRow>
+              <TableCell>
+                <Icon tone="опасно" /> отвечает с ошибками
+              </TableCell>
+            </TableRow>,
+          ),
+        ),
+      'наживка: знак беды в одной ячейке широкой таблицы, строка без подложки',
+    ).toThrow(/подложка тона/)
+    expect(() =>
+      render(
+        table(
+          <TableRow tone="warning">
+            <TableCell>
+              <IconIndicator kind="failed" label="Беда" />
+            </TableCell>
+          </TableRow>,
+        ),
+      ),
+    ).toThrow(/«danger»/)
+  })
+})
+
 describe('DataTableSkeleton', () => {
   it('та же форма: заголовки колонок видны, строки — скелетами', () => {
     const { container } = render(<DataTableSkeleton headers={H} rowCount={3} showHeader={false} showToolbar={false} />)
@@ -254,7 +302,7 @@ describe('ContainedList', () => {
     expect(list.className, 'наживка: overflow-hidden делает список прокруткой — липкость пропадает').not.toContain('overflow-hidden')
   })
 
-  it('строка с заголовком: действие на линии заголовка, текст под ним во всю ширину; ждущая действия — на подложке тона', () => {
+  it('строка с заголовком: действие своей колонкой у верха строки, на телефоне — строкой под содержимым; ждущая действия — на подложке тона', () => {
     render(
       <ContainedList label="Сделано">
         <ContainedListItem title="Георгий Ли" meta="12:30" tone="danger" onClick={() => {}} action={<Button kind="secondary" size="sm" renderIcon={Add}>Отправить снова</Button>}>
@@ -264,8 +312,13 @@ describe('ContainedList', () => {
       </ContainedList>,
     )
     const rows = [...document.querySelectorAll<HTMLElement>('[data-slot="contained-list-item"]')]
-    const action = rows[0]!.querySelector('[data-part="row-action"]')!
-    expect(action.className, 'наживка: кнопка стоит колонкой справа и съедает строку').toContain('absolute')
+    const action = rows[0]!.querySelector<HTMLElement>('[data-part="row-action"]')!
+    const cls = action.className.split(' ')
+    expect(cls, 'наживка: кнопка поверх строки — длинный текст заходит под неё').not.toContain('absolute')
+    expect(action.parentElement!.className, 'действие и содержимое — соседи в одном ряду: текст кончается у колонки действия').toContain('md:flex-nowrap')
+    expect(action.parentElement!.className, 'действие у верха строки, а не по середине многострочного текста').toContain('items-start')
+    expect(cls, 'на телефоне действие своей строкой — кнопка не съедает строку').toContain('basis-full')
+    expect(cls).toContain('md:basis-auto')
     expect(rows[0]!.getAttribute('data-tone')).toBe('danger')
     expect(rows[0]!.className, 'наживка: строка «ждёт действия» не выделена среди обычных').toContain('bg-danger-bg')
     expect(rows[1]!.className).toContain('bg-surface')
@@ -316,6 +369,33 @@ describe('ContainedList', () => {
         ),
       'наживка: знак индикатора состояния без подложки строки',
     ).toThrow(/подложка тона/)
+  })
+
+  it('строка с подробностями раскрывается нажатием: шеврон, aria-expanded, подробности под строкой; приманка — подробности и onClick вместе', () => {
+    render(
+      <ContainedList label="Части">
+        <ContainedListItem title="Фоновая работа" details={<p>задачи ждут 12 мин</p>}>
+          Задачи ждут дольше обычного
+        </ContainedListItem>
+      </ContainedList>,
+    )
+    const press = screen.getByRole('button', { name: /Фоновая работа/ })
+    expect(press.getAttribute('aria-expanded')).toBe('false')
+    expect(screen.queryByText('задачи ждут 12 мин'), 'свёрнутая — подробностей не видно').toBeNull()
+    fireEvent.click(press)
+    expect(press.getAttribute('aria-expanded')).toBe('true')
+    const details = screen.getByText('задачи ждут 12 мин').closest<HTMLElement>('[data-part="row-details"]')!
+    expect(press.getAttribute('aria-controls')).toBe(details.id)
+    fireEvent.click(press)
+    expect(screen.queryByText('задачи ждут 12 мин')).toBeNull()
+    vi.spyOn(console, 'error').mockImplementation(() => {})
+    expect(() =>
+      render(
+        <ContainedList label="Части">
+          <ContainedListItem title="Фоновая работа" details="подробности" onClick={() => {}} />
+        </ContainedList>,
+      ),
+    ).toThrow(/одно нажатие/)
   })
 
   it('тесно на линии заголовка — первым сжимается сведение, имя последним', () => {

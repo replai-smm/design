@@ -408,7 +408,7 @@
     "Search": {
       "level": "Поля",
       "file": "Search.tsx",
-      "meaning": "поиск по списку"
+      "meaning": "поиск по списку; `clearable={false}` — у списка свой сброс на виду, второго «×» нет"
     },
     "Form": {
       "level": "Поля",
@@ -570,7 +570,7 @@
     "TableRow": {
       "level": "Коллекции",
       "file": "DataTable.tsx",
-      "meaning": "строка таблицы"
+      "meaning": "строка таблицы; `tone` — ждёт человека, подложка тона из той же записи, что у строки списка (`indicatorRowTone`)"
     },
     "TableHeader": {
       "level": "Коллекции",
@@ -611,7 +611,7 @@
     "ContainedListItem": {
       "level": "Коллекции",
       "file": "ContainedList.tsx",
-      "meaning": "строка списка"
+      "meaning": "строка списка; действие — своей колонкой у верха строки; `details` — подробности раскрываются под строкой"
     },
     "ContainedListItemEdit": {
       "level": "Коллекции",

@@ -508,6 +508,14 @@ describe('Search', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Очистить поиск' }))
     expect(f.value).toBe('')
   })
+
+  it('у списка свой сброс — поле своего «×» не рисует (один сброс), Esc стирает набранное', () => {
+    const onClear = vi.fn()
+    render(<Search labelText="Поиск" value="склад" clearable={false} onClear={onClear} />)
+    expect(screen.queryByRole('button', { name: 'Очистить поиск' }), 'наживка: «×» в поле рядом со «Сбросить поиск» — два сброса').toBeNull()
+    fireEvent.keyDown(screen.getByRole('searchbox', { name: 'Поиск' }), { key: 'Escape' })
+    expect(onClear).toHaveBeenCalledOnce()
+  })
 })
 
 describe('Form, FormGroup', () => {
