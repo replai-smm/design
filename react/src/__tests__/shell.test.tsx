@@ -234,7 +234,11 @@ describe('панель у левой панели', () => {
     item.focus()
     rerender(<Shell open />)
     const panel = document.querySelector<HTMLElement>('[data-slot="side-nav-panel"]')!
-    expect(panel.contains(document.activeElement)).toBe(true)
+    // Фокус — на самой панели, а не на «Закрыть»: фокус от скрипта браузер считает клавиатурным, и у кнопки всплыла бы
+    // подсказка при каждом открытии. Приманка — фокус на первой кнопке.
+    expect(document.activeElement).toBe(panel)
+    fireEvent.keyDown(panel, { key: 'Tab', shiftKey: true })
+    expect(document.activeElement, 'Shift+Tab с панели — на последнее внутри, не за панель').toBe(within(panel).getByRole('button', { name: 'Открыть раздел' }))
     const last = within(panel).getByRole('button', { name: 'Открыть раздел' })
     last.focus()
     fireEvent.keyDown(last, { key: 'Tab' })

@@ -652,6 +652,16 @@ describe('раскладка, заголовки, подсказка, справ
     expect(screen.getByRole('button', { name: 'Ещё' })).toBeTruthy()
   })
 
+  it('шапка: тесно — действия переносятся под заголовок, а не выталкивают страницу за окно', () => {
+    // Приманка — строка шапки без переноса и действия, которые не сжимаются: на 360 два действия шире окна.
+    const { container } = render(<PageHeader title="Инбокс" compact pageActions={<Button kind="ghost">Клавиши</Button>} />)
+    const row = container.querySelector('[data-slot="page-header"] > div')!
+    expect(row.className.split(' ')).toContain('flex-wrap')
+    const actions = screen.getByRole('button', { name: 'Клавиши' }).parentElement!
+    expect(actions.className.split(' ')).toContain('flex-wrap')
+    expect(actions.className.split(' ')).not.toContain('shrink-0')
+  })
+
   // В2, слово Саши 06.12 «окно сбоку — да»: колонка окна и её шапка стоят у левого края области работы, на одной линии.
   // Приманка — колонка или шапка, поставленная по центру (`mx-auto`, `margin-inline: auto`).
   it('колонка окна и её шапка — у левого края, не по центру (В2)', () => {
